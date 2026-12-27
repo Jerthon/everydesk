@@ -1,0 +1,40 @@
+# Imagem OCI do Control Plane. Build offline, como no RPM: o contexto traz só o snapshot dos
+# fontes e o vendor do Cargo.lock (packaging/local-build/cp-image.sh monta os dois). Migrações, modelos
+# do console e arquivos estáticos já vão embutidos no binário.
+ARG FEDORA_VERSION=44
+
+FROM registry.fedoraproject.org/fedora:${FEDORA_VERSION} AS build
+ARG VERSION
+ARG CARGO_BUILD_JOBS=4
+RUN dnf -y -q install --setopt=install_weak_deps=False cargo rust gcc && dnf -q clean all
+WORKDIR /src
+COPY everydesk-src.tar.gz vendor.tar.gz /tmp/
+RUN tar -xzf /tmp/everydesk-src.tar.gz --strip-components=1 \
+    && tar -xzf /tmp/vendor.tar.gz \
+    && mkdir -p .cargo \
+    && printf '[source.crates-io]\nreplace-with = "vendored-sources"\n\n[source.vendored-sources]\ndirectory = "vendor"\n' \
+        > .cargo/config.toml
+# Caminhos neutros no binário, como no release.yml.
+RUN RUSTFLAGS="--remap-path-prefix=/src=/build --remap-path-prefix=/src/vendor=/cargo" \
+    cargo build --release --locked --offline -j "${CARGO_BUILD_JOBS}" -p everydesk-cp
+
+FROM registry.fedoraproject.org/fedora-minimal:${FEDORA_VERSION}
+ARG VERSION
+LABEL org.opencontainers.image.title="EveryDesk Control Plane" \
+      org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.description="Control Plane self-hosted do EveryDesk (API, console e revogação)" \
+      org.opencontainers.image.licenses="MIT"
+# UID fixo: o kit entrega chave de assinatura, TLS e segredos com dono 10001 e modo 0600, e o CP
+# recusa arquivo de segredo legível por outros.
+RUN useradd --system --uid 10001 --user-group --home-dir /var/lib/everydesk-cp \
+        --shell /sbin/nologin everydesk-cp \
+    && install -d -m 0750 -o everydesk-cp -g everydesk-cp /var/lib/everydesk-cp \
+    && install -d -m 0755 /etc/everydesk-cp /etc/everydesk-cp/trust
+COPY --from=build /src/target/release/everydesk-cp /usr/bin/everydesk-cp
+COPY --from=build /src/packaging/oci/entrypoint.sh /usr/libexec/everydesk-cp/entrypoint
+USER 10001:10001
+# Raízes públicas do sistema + CA privada montada em /etc/everydesk-cp/trust (IdP interno, kit de teste).
+ENV SSL_CERT_DIR=/etc/pki/ca-trust/extracted/pem/directory-hash:/etc/everydesk-cp/trust
+EXPOSE 8443
+ENTRYPOINT ["/usr/libexec/everydesk-cp/entrypoint"]
+CMD ["serve"]

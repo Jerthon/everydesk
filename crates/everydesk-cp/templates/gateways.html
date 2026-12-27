@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block actions %}
+{%- if layout.is_admin %}
+  <div class="page-actions"><a class="button" href="/console/gateways/new">{% include "icons/plus.svg" %}{{ t.gw_new() }}</a></div>
+{%- endif %}
+{%- endblock %}
+{% block content %}
+<section class="panel">
+{%- if gateways.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.gw_empty() }}</span></p></div>
+{%- else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_name() }}</th><th scope="col">{{ t.col_address() }}</th><th scope="col">{{ t.col_transport() }}</th><th scope="col">{{ t.col_route() }}</th><th scope="col">{{ t.col_pinned_cert() }}</th><th scope="col" class="num">{{ t.col_hosts() }}</th><th scope="col">{{ t.col_updated() }}</th>{% if layout.is_admin %}<th scope="col"><span class="sr-only">{{ t.col_actions() }}</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {%- for g in gateways %}
+    <tr>
+      <td><a class="cell-main" href="/console/gateways/{{ g.id }}">{{ g.name }}</a></td>
+      <td><code>{{ g.target }}</code></td>
+      <td>{{ g.transport }}</td>
+      <td>{{ g.route }}</td>
+      <td>{% if g.cert.is_empty() %}<span class="muted">—</span>{% else %}<code class="fp">{% for c in g.cert %}<span>{{ c }}</span>{% if !loop.last %}<wbr>{% endif %}{% endfor %}</code>{% endif %}</td>
+      <td class="num">{{ g.hosts }}</td>
+      <td>{{ g.updated }}</td>
+      {%- if layout.is_admin %}
+      <td class="actions">{% if g.hosts == 0 %}<form method="post" action="/console/gateways/{{ g.id }}/delete"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><button type="submit" class="danger small">{{ t.action_delete() }}</button></form>{% endif %}</td>
+      {%- endif %}
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+{%- endif %}
+</section>
+
+<p class="notice">{% include "icons/info.svg" %}<span>{{ t.gw_lead() }} (<code>ED-ROUTE-001</code>).</span></p>
+{% endblock %}

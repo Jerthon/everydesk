@@ -1,0 +1,1 @@
+rm_conffile /etc/xdg/autostart/everydesk-panel.desktop 0.1.0+30~

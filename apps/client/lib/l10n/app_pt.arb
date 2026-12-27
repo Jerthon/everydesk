@@ -1,0 +1,823 @@
+{
+  "@@locale": "pt",
+  "appTitle": "EveryDesk",
+  "adjustingResolution": "Ajustando a resolução para {width}×{height}…",
+  "@adjustingResolution": {
+    "placeholders": {
+      "width": {
+        "type": "int"
+      },
+      "height": {
+        "type": "int"
+      }
+    }
+  },
+  "audioDevicesNote": "A escolha de microfone e alto-falante e os medidores dependem do motor de áudio; nesta versão o sistema usa os dispositivos padrão.",
+  "audioOutput": "Saída de áudio",
+  "audioOutputName": "{value, select, local{Neste aparelho} remote{No computador remoto} off{Desligada} other{{value}}}",
+  "@audioOutputName": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "autoReconnect": "Reconectar automaticamente",
+  "autoReconnectHelp": "Após queda de rede, tenta retomar a mesma sessão por até 15 s.",
+  "back": "Voltar",
+  "badgeAuto": "Automático",
+  "badgePrivateExisting": "Sua sessão, privada",
+  "badgeSeparate": "Sessão separada",
+  "badgeShadow": "Observação",
+  "badgeShared": "Compartilhada",
+  "cancel": "Cancelar",
+  "captureOff": "Captura de atalhos desligada",
+  "captureOn": "Captura de atalhos ligada",
+  "captureShortcuts": "Capturar atalhos do sistema",
+  "captureShortcutsHelp": "Super, Alt+Tab e similares vão para o computador remoto quando a janela da sessão está em foco.",
+  "certificatePinned": "Certificado fixado",
+  "certificatePinnedValue": "Impressão fixada",
+  "certificatePresented": "Impressão apresentada pelo servidor",
+  "certIssuer": "Emissor",
+  "certPolicyHelp": "A cadeia é validada pelas CAs do sistema; sem confiança, a conexão pede fixação ou é recusada conforme a política.",
+  "certPolicyName": "{kind, select, system_ca{CAs do sistema} enterprise_ca{CA corporativa} pinned{Certificado fixado} other{{kind}}}",
+  "@certPolicyName": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "certSubject": "Titular",
+  "certValidity": "Validade",
+  "change": "Alterar",
+  "channelState": "{state, select, not_requested{Não solicitado} negotiating{Negociando} negotiated{Ativo} refused_by_server{Recusado pelo servidor} blocked_by_policy{Bloqueado pela política} no_os_permission{Sem permissão do sistema} unsupported_by_engine{Não suportado por este motor} failed{Falhou} closed{Encerrado} other{{state}}}",
+  "@channelState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "clearHistory": "Limpar histórico",
+  "clearHistoryBody": "Remove todos os registros do histórico pessoal deste dispositivo.",
+  "clearHistoryTitle": "Limpar o histórico?",
+  "clientName": "Nome do cliente",
+  "clientNameHelp": "Enviado ao servidor no handshake; não use o nome da máquina nem o seu.",
+  "clipboard": "Área de transferência",
+  "clipboardDirections": "{direction, select, both{Copiar e colar nos dois sentidos.} to_host{Só deste computador para o remoto.} from_host{Só do computador remoto para este.} other{Bloqueada pela política ou sem suporte neste motor.}}",
+  "@clipboardDirections": {
+    "placeholders": {
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "clipboardFromHost": "Copiar do computador remoto para este",
+  "clipboardPolicyNote": "A política pode restringir as direções permitidas.",
+  "clipboardToHost": "Copiar deste computador para o remoto",
+  "clipboardTooLarge": "O texto copiado passa de 4 MB e não foi enviado ao computador remoto.",
+  "close": "Fechar",
+  "closeWithSessionsAction": "Desconectar e fechar",
+  "closeWithSessionsBody": "{count, plural, =1{Há 1 conexão aberta.} other{Há {count} conexões abertas.}} Fechar a janela desconecta e deixa o EveryDesk na bandeja.",
+  "@closeWithSessionsBody": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeWithSessionsTitle": "Fechar a janela?",
+  "connect": "Conectar",
+  "connectFailed": "Falha ao conectar",
+  "connecting": "Conectando",
+  "connectingTo": "Conectando a {name}",
+  "@connectingTo": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "connectionPhase": "{phase, select, connecting{Conectando…} connected{Conectada} reconnecting{Reconectando…} failed{Falhou} closed{Encerrada} other{{phase}}}",
+  "@connectionPhase": {
+    "placeholders": {
+      "phase": {
+        "type": "String"
+      }
+    }
+  },
+  "continueAction": "Continuar",
+  "copy": "Copiar",
+  "cpDeviceId": "Dispositivo: {id}",
+  "@cpDeviceId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "cpDeviceName": "Nome deste dispositivo (opcional)",
+  "cpDeviceNameHelp": "Aparece para o administrador; evite dados pessoais.",
+  "cpEnroll": "Registrar",
+  "cpEnrolledAt": "Registrado em {url}",
+  "@cpEnrolledAt": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "cpEnrollIntro": "Para acessar computadores da empresa, registre este dispositivo com o token de uso único fornecido pelo administrador. A chave do dispositivo nasce aqui e fica no cofre do sistema.",
+  "cpErrorKind": "{kind, select, login_required{Entre no Control Plane para continuar.} login_expired{O código de login expirou; comece de novo.} login_denied{O provedor de identidade recusou o login.} no_native_client{O Control Plane não publica cliente para o app; fale com o administrador.} not_enrolled{Este dispositivo ainda não foi registrado no Control Plane.} insecure_url{O endereço do Control Plane precisa usar https.} refused{O Control Plane recusou o pedido.} network{Sem resposta do Control Plane; verifique a rede.} protocol{Resposta inesperada do Control Plane.} missing_pin{O Control Plane não informou o certificado do host; a conexão foi recusada.} vault{Cofre do sistema indisponível.} other{{kind}}}",
+  "@cpErrorKind": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      }
+    }
+  },
+  "cpHostsTitle": "Computadores da empresa",
+  "cpHostUnavailable": "Nenhum acesso disponível agora. O administrador vê o motivo no console, na página do host.",
+  "cpLoggedIn": "Sessão iniciada. Os computadores liberados para você aparecem em Acessar.",
+  "cpLoggedOut": "Sessão do Control Plane encerrada neste dispositivo.",
+  "cpLoginAction": "Entrar",
+  "cpLoginCodeLabel": "Código de verificação",
+  "cpLoginNeeded": "Entre no Control Plane para ver os computadores liberados para você.",
+  "cpLoginStep1": "1. Abra este endereço em qualquer navegador:",
+  "cpLoginStep2": "2. Quando o navegador pedir, digite este código e faça o login da empresa (com MFA):",
+  "cpLoginTitle": "Entrar no Control Plane",
+  "cpLoginWaiting": "Aguardando a confirmação no navegador...",
+  "cpLogout": "Sair do Control Plane",
+  "cpNoHosts": "Nenhum computador liberado para você.",
+  "cpToken": "Token de uso único",
+  "cpTokenHelp": "Vale para um único registro; não é guardado.",
+  "cpUrl": "Endereço do Control Plane",
+  "cpUrlHelp": "https://cp.empresa.exemplo",
+  "credentialFor": "Credencial para {name}. A senha não é exibida nem registrada.",
+  "@credentialFor": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "credentialsForgotten": "Credencial removida do cofre.",
+  "delete": "Excluir",
+  "deleteProfileBody": "Excluir \"{name}\" e as credenciais guardadas no cofre?",
+  "@deleteProfileBody": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "deleteProfileTitle": "Excluir conexão",
+  "disconnect": "Desconectar",
+  "disconnectBody": "A sessão remota continua protegida no host: a tela física segue bloqueada.",
+  "disconnectTitle": "Desconectar?",
+  "doNotTrust": "Não confiar",
+  "dynamicResolution": "Ajustar resolução ao tamanho da janela",
+  "edit": "Editar",
+  "editConnection": "Editar conexão",
+  "emptyProfilesBody": "Cadastre o primeiro computador para acessar a sua sessão de qualquer lugar.",
+  "emptyProfilesTitle": "Nenhuma conexão cadastrada",
+  "engineInfo": "Motor RDP: {engine}",
+  "@engineInfo": {
+    "placeholders": {
+      "engine": {
+        "type": "String"
+      }
+    }
+  },
+  "errorUnknown": "Erro desconhecido.",
+  "exitFullscreen": "Sair da tela cheia",
+  "exportProfile": "Copiar perfil (JSON)",
+  "fieldRequired": "Campo obrigatório",
+  "fileReadFailed": "Não foi possível ler o arquivo: {detail}",
+  "@fileReadFailed": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "fileReceived": "Arquivo recebido do computador remoto: {bytes} bytes, na pasta de troca.",
+  "@fileReceived": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      }
+    }
+  },
+  "fileRefused": "Arquivo recusado: {reason}.",
+  "@fileRefused": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "fileRemoved": "Arquivo do computador remoto removido da pasta de troca: {reason}.",
+  "@fileRemoved": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "fileSent": "Arquivo enviado: {bytes} bytes, SHA-256 {sha}. Ele está na unidade “EveryDesk” do computador remoto.",
+  "@fileSent": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "filesOff": "Transferência de arquivos desligada nesta sessão. No perfil pessoal, ligue em Configurações; precisa do motor FreeRDP.",
+  "filesReceiveOnly": "Envio desligado pela política: só chegam arquivos do computador remoto.",
+  "fileTransferCorporate": "No perfil corporativo a transferência de arquivos fica desligada.",
+  "fileTransferHelp": "Cada sessão ganha uma pasta de troca, que aparece no computador remoto como a unidade “EveryDesk” (só com o motor FreeRDP). Sua pasta pessoal nunca é compartilhada. Vale a partir da próxima conexão.",
+  "fingerprintInvalid": "A impressão SHA-256 deve ter 64 dígitos hexadecimais.",
+  "fingerprintSha256": "Impressão SHA-256",
+  "forgetGatewayPassword": "Esquecer senha do gateway",
+  "forgetHostPassword": "Esquecer senha do computador remoto",
+  "fullscreen": "Tela cheia",
+  "gatewayAccount": "Conta do gateway",
+  "gatewayAccountHelp": "Identidade separada da conta do computador remoto.",
+  "gatewayAccountTitle": "Conta do gateway",
+  "gatewayHost": "Endereço do RD Gateway",
+  "gatewayReuse": "Usar a mesma conta do computador remoto",
+  "gatewayReuseHelp": "Só quando o gateway e o host confiam no mesmo domínio.",
+  "gatewayTransport": "Transporte do gateway",
+  "gatewayTransportName": "{t, select, auto{Automático} http{HTTP} websocket{WebSocket} other{{t}}}",
+  "@gatewayTransportName": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "height": "Altura",
+  "hidePanel": "Ocultar painel",
+  "hidePassword": "Ocultar senha",
+  "historyEmpty": "Nenhum registro ainda.",
+  "historyEvent": "{event, select, connect_requested{Conexão solicitada} session_established{Sessão estabelecida} session_ended{Sessão encerrada} stage_failed{Falha na conexão} certificate_pinned{Certificado fixado} certificate_rejected{Certificado recusado} reconnect_gave_up{Reconexão abandonada} vault_unavailable{Cofre indisponível} session_expired{Sessão expirada} session_idle{Sessão encerrada por inatividade} file_sent{Arquivo enviado} file_received{Arquivo recebido} file_refused{Arquivo recusado} other{{event}}}",
+  "@historyEvent": {
+    "placeholders": {
+      "event": {
+        "type": "String"
+      }
+    }
+  },
+  "historyRetentionNote": "O histórico fica só neste dispositivo, sem senhas nem conteúdo de tela, e é apagado após 90 dias.",
+  "historyTitle": "Histórico",
+  "hostAccount": "Conta do computador remoto",
+  "hostAccountHelp": "usuario, DOMINIO\\usuario ou usuario@dominio",
+  "hostAccountTitle": "Conta do computador remoto",
+  "hostAddress": "Endereço (nome ou IP)",
+  "hostAddressHelp": "Use o FQDN que consta no certificado do host.",
+  "hostKind": "Tipo de computador",
+  "hostKindLinux": "Linux com EveryDesk Agent",
+  "hostKindOther": "Windows ou outro",
+  "identityDomainUser": "Domínio {domain}, usuário {user}",
+  "@identityDomainUser": {
+    "placeholders": {
+      "domain": {
+        "type": "String"
+      },
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "identityUserOnly": "Usuário {user}, sem domínio",
+  "@identityUserOnly": {
+    "placeholders": {
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "importEmptyClipboard": "A área de transferência não tem um perfil.",
+  "importFailed": "Falha ao importar",
+  "importProfile": "Importar perfil da área de transferência",
+  "internalNetworks": "Redes internas",
+  "internalNetworksHelp": "CIDRs em que a rota \"gateway só fora da rede interna\" não usa o gateway, um por linha.",
+  "keyWin": "Win/Super",
+  "language": "Idioma",
+  "languageName": "{lang, select, system{Do sistema} pt{Português (Brasil)} en{English} es{Español} other{{lang}}}",
+  "@languageName": {
+    "placeholders": {
+      "lang": {
+        "type": "String"
+      }
+    }
+  },
+  "limitingFactor": "{f, select, none{nenhum} network{rede} server{servidor} local_decode{decodificação local} other{{f}}}",
+  "@limitingFactor": {
+    "placeholders": {
+      "f": {
+        "type": "String"
+      }
+    }
+  },
+  "loading": "Carregando",
+  "metricBitrate": "Taxa",
+  "metricCodec": "Codec",
+  "metricDecode": "Decodificação",
+  "metricFps": "Quadros/s",
+  "metricLimiting": "Fator limitante",
+  "metricRtt": "Latência (RTT)",
+  "metricsPending": "Aguardando medições...",
+  "microphone": "Microfone",
+  "microphoneHelp": "Envia o microfone deste aparelho; o do computador remoto nunca é aberto.",
+  "microphoneInUse": "Microfone em uso pelo computador remoto",
+  "microphoneSourceHint": "Em computador com o EveryDesk, escolha no programa a entrada “EveryDesk (microfone do acesso remoto)”.",
+  "microphoneState": "{state, select, not_requested{Desligado. Ligar refaz a conexão e vale também para as próximas} negotiating{Pronto: só abre quando um programa do computador remoto gravar} negotiated{Em uso pelo computador remoto} muted{Mudo: o computador remoto recebe silêncio} refused_by_server{Recusado pelo servidor} blocked_by_policy{Bloqueado pela política} no_os_permission{Sem permissão: libere o microfone do EveryDesk nos ajustes do sistema} unsupported_by_engine{Não disponível nesta plataforma} failed{Não abriu; o app segue tentando} closed{Encerrado} other{{state}}}",
+  "@microphoneState": {"placeholders": {"state": {"type": "String"}}},
+  "camera": "Câmera",
+  "cameraHelp": "Programas no computador remoto (navegador, OBS) podem usar a câmera deste computador durante o acesso; ela só liga quando um deles pede, e o host também precisa permitir.",
+  "cameraUnsupported": "Esta versão do EveryDesk ainda não leva a câmera ao computador remoto.",
+  "cameraDevice": "Câmera usada",
+  "cameraAutomatic": "A primeira disponível",
+  "cameraMissing": "Câmera escolhida (não encontrada agora)",
+  "minutes": "{count} min",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modeName": "{mode, select, AUTO{Automático} PRIVATE_EXISTING{Minha sessão, privada (recomendado)} SHARED_ASSISTANCE{Minha sessão, compartilhada com a tela física} REMOTE_LOGIN{Novo login (sessão separada)} VIRTUAL_HEADLESS{Sessão virtual sem monitor (separada)} SHADOW{Observar sessão} other{{mode}}}",
+  "@modeName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "moreActions": "Mais ações",
+  "multimonitor": "Usar todos os monitores",
+  "muteMic": "Silenciar microfone",
+  "navAccess": "Acessar",
+  "navThisComputer": "Este computador",
+  "networkProfile": "Perfil de rede",
+  "networkProfileName": "{p, select, auto{Automático} crisp_text{Texto nítido} data_saver{Economia de dados} smooth_video{Vídeo fluido} low_latency{Baixa latência} other{{p}}}",
+  "@networkProfileName": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "newConnection": "Nova conexão",
+  "notifyFailClosedBody": "A sessão foi bloqueada por segurança porque a privacidade não pôde ser confirmada.",
+  "notifyPrivateBody": "Monitores físicos protegidos; a entrada local não controla esta sessão.",
+  "notifySharedBody": "Pessoas diante do computador podem ver esta sessão. Para revogar, use o ícone do EveryDesk na bandeja.",
+  "offline": "Offline",
+  "online": "Online",
+  "openFolder": "Abrir pasta",
+  "openFolderFailed": "Não foi possível abrir o gerenciador de arquivos. Pasta: {path}",
+  "@openFolderFailed": {
+    "placeholders": {
+      "path": {
+        "type": "String"
+      }
+    }
+  },
+  "openSession": "Abrir",
+  "panelAudio": "Áudio e câmera",
+  "panelClipboard": "Arquivos e área de transferência",
+  "panelConnection": "Conexão",
+  "panelKeyboard": "Teclado",
+  "panelPrivacy": "Privacidade",
+  "password": "Senha",
+  "passwordInVaultNote": "Senhas nunca ficam no perfil: são pedidas na conexão e, se você permitir, guardadas no cofre do sistema.",
+  "pin": "Fixar",
+  "pinCompareWarning": "Compare a impressão com a exibida no host (everydeskctl status) por outro canal antes de confiar.",
+  "pinExplanation": "O certificado de {server} não é confiável pelas CAs deste computador. Se você confirmar, ele fica fixado e qualquer troca futura será bloqueada.",
+  "@pinExplanation": {
+    "placeholders": {
+      "server": {
+        "type": "String"
+      }
+    }
+  },
+  "pinGatewayTitle": "Confiar no certificado do gateway?",
+  "pinHostTitle": "Confiar no certificado do computador remoto?",
+  "pinManualBody": "Cole a impressão SHA-256 conferida fora de banda.",
+  "pinManualTitle": "Fixar impressão manualmente",
+  "policyDowngradeBody": "O perfil pessoal permite fixar certificados não confiáveis e relaxa restrições de cópia. Use só fora da gestão corporativa.",
+  "policyDowngradeTitle": "Trocar para o perfil pessoal?",
+  "policyName": "{p, select, personal{Pessoal} corporate{Corporativo} other{{p}}}",
+  "@policyName": {
+    "placeholders": {
+      "p": {
+        "type": "String"
+      }
+    }
+  },
+  "policyProfile": "Perfil de política",
+  "policyProfileHelp": "Corporativo: sem fixação manual nem confiança no primeiro acesso.",
+  "port": "Porta",
+  "portInvalid": "Porta entre 1 e 65535",
+  "privacyFromHost": "Estado informado pelo host ao Control Plane.",
+  "privacyKeptWhileReconnecting": "A tela física do host continua protegida durante a reconexão.",
+  "privacyStateName": "{state, select, LOCAL_ONLY{Só local: nenhuma sessão remota} PREPARING{Preparando a proteção da tela física} PRIVATE_ACTIVE{Privado: a tela física do host está protegida} SHARED_EXPLICIT{Compartilhado: a tela física mostra a sessão} LOCKED_DISCONNECTED{Desconectado com a sessão bloqueada} LOCAL_RECLAIM{O titular está retomando no computador} UNSUPPORTED{Modo privado não suportado neste host} ERROR_FAIL_CLOSED{Proteção falhou: o host bloqueou a sessão por segurança} other{{state}}}",
+  "@privacyStateName": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "privacyStateUnknown": "Aguardando o estado informado pelo host",
+  "profileExported": "Perfil copiado para a área de transferência (sem senhas).",
+  "profileImported": "Perfil importado.",
+  "profileName": "Nome da conexão",
+  "profileRemoved": "Perfil removido",
+  "profilesLoadFailed": "Não foi possível carregar as conexões.",
+  "quitAction": "Encerrar",
+  "quitAgentKept": "O EveryDesk foi encerrado, mas o agente continua em execução: a senha de administrador não foi informada.",
+  "quitBody": "O app fecha e o serviço para: o servidor de acesso desta sessão e o agente do EveryDesk. Este computador deixa de aceitar acesso remoto até o serviço ser iniciado de novo pelo app, ou até o computador reiniciar. Parar o agente pede a senha de administrador.",
+  "quitTitle": "Encerrar o EveryDesk?",
+  "reconnect": "Reconectar",
+  "reconnectingAttempt": "Reconectando (tentativa {attempt})...",
+  "@reconnectingAttempt": {
+    "placeholders": {
+      "attempt": {
+        "type": "int"
+      }
+    }
+  },
+  "refresh": "Atualizar",
+  "releaseKey": "Tecla para liberar a captura",
+  "releaseKeyHint": "{key, select, rightCtrl{Ctrl direito alterna a captura.} ctrlAltHome{Ctrl+Alt+Home alterna a captura.} other{{key}}}",
+  "@releaseKeyHint": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "releaseKeyName": "{key, select, rightCtrl{Ctrl direito} ctrlAltHome{Ctrl+Alt+Home} other{{key}}}",
+  "@releaseKeyName": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "remediation": "Como resolver",
+  "rememberInVault": "Guardar no cofre do sistema",
+  "remoteAudio": "Áudio do computador remoto",
+  "remoteScreenLabel": "Tela remota de {name}",
+  "@remoteScreenLabel": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "retry": "Tentar novamente",
+  "routeLabel": "{route, select, direct{Conexão direta} via_gateway{Via RD Gateway} other{{route}}}",
+  "@routeLabel": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "routeName": "{route, select, gateway_always{Sempre pelo gateway} external_only{Gateway só fora da rede interna} never{Nunca} other{{route}}}",
+  "@routeName": {
+    "placeholders": {
+      "route": {
+        "type": "String"
+      }
+    }
+  },
+  "routePreference": "Quando usar o gateway",
+  "save": "Salvar",
+  "scale": "Escala",
+  "scrollSpeed": "Sensibilidade da rolagem",
+  "scrollSpeedHelp": "Quanto a janela do computador remoto rola ao arrastar dois dedos na sessão. Em 1×, ela anda mais ou menos o mesmo que os dedos.",
+  "scrollSpeedValue": "{speed}×",
+  "@scrollSpeedValue": {
+    "placeholders": {
+      "speed": {
+        "type": "double",
+        "format": "decimalPattern"
+      }
+    }
+  },
+  "searchConnections": "Buscar conexões",
+  "sectionAbout": "Sobre",
+  "sectionAppearance": "Aparência",
+  "sectionAudio": "Áudio e câmera",
+  "sectionCertificate": "Certificado do host",
+  "sectionClipboard": "Área de transferência",
+  "sectionControlPlane": "Control Plane (empresa)",
+  "sectionDestination": "Destino",
+  "sectionFileTransfer": "Transferência de arquivos",
+  "sectionGateway": "RD Gateway",
+  "sectionIdentity": "Identidade no computador remoto",
+  "sectionPerformance": "Desempenho",
+  "sectionPrivacy": "Privacidade",
+  "sectionQuality": "Qualidade e tela",
+  "sectionTouch": "Toque",
+  "sendFile": "Enviar ao computador remoto",
+  "sendFileHelp": "Caminho completo do arquivo neste computador.",
+  "sendFileLabel": "Arquivo para enviar",
+  "separateAck": "Entendo que isto não é a minha sessão existente: abre outra sessão no computador remoto.",
+  "separateAckRequired": "Confirme que entende que o modo escolhido abre uma sessão separada.",
+  "sessionMode": "Modo de sessão",
+  "sessionModes": "Modos de sessão",
+  "sessionModesHelp": "Marque os modos que o computador oferece. Com mais de um, o app pergunta qual usar a cada conexão.",
+  "chooseModeTitle": "Como você quer acessar?",
+  "settingsSaved": "Configurações salvas.",
+  "settingsTitle": "Configurações",
+  "sftpDone": "Transferência concluída: {bytes} bytes, SHA-256 {sha}.",
+  "@sftpDone": {
+    "placeholders": {
+      "bytes": {
+        "type": "int"
+      },
+      "sha": {
+        "type": "String"
+      }
+    }
+  },
+  "sftpDownload": "Baixar",
+  "sftpList": "Listar",
+  "sftpLocalPath": "Arquivo local",
+  "sftpLocalPathHelp": "Para enviar, o arquivo a mandar; para baixar, o destino (padrão: ~/Downloads).",
+  "sftpRemotePath": "Pasta remota",
+  "sftpTitle": "Arquivos (SFTP)",
+  "sftpUpload": "Enviar",
+  "shareConfirmNote": "A confirmação final é do titular, com senha, na sessão remota.",
+  "shareControl": "Controle",
+  "shareDuration": "Duração",
+  "shareNeedsControlPlane": "Liberar a tela física exige o estado informado pelo host via Control Plane, ainda não disponível neste cliente.",
+  "sharePhysicalScreen": "Compartilhar com a tela física",
+  "shareRequest": "Pedir compartilhamento com a tela física",
+  "shareRequestBody": "O cliente EveryDesk pediu para deixar quem está diante do computador {scope, select, control{ver e controlar} other{ver}} esta sessão por {minutes} min. Para autorizar, use o menu do EveryDesk na bandeja; sua senha será pedida.",
+  "@shareRequestBody": {
+    "placeholders": {
+      "scope": {
+        "type": "String"
+      },
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "shareRequested": "Pedido enviado (estado: {status}).",
+  "@shareRequested": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "shareRequestTitle": "Pedido de compartilhamento",
+  "shareStop": "Encerrar compartilhamento",
+  "shareViewOnly": "Só visualizar",
+  "showMetrics": "Mostrar medições na sessão",
+  "showPanel": "Mostrar painel",
+  "showPassword": "Mostrar senha",
+  "sshCredentials": "Credencial no cofre",
+  "sshCredentialsNote": "Credenciais e política do SSH são independentes das do RDP.",
+  "sshExited": "A sessão remota terminou (código {status}).",
+  "@sshExited": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "sshGenerateKey": "Gerar chave Ed25519",
+  "sshHostKeyBody": "Primeiro acesso a {host}. Se você confirmar, a chave fica fixada e uma troca futura será recusada (ED-SSH-001).",
+  "@sshHostKeyBody": {
+    "placeholders": {
+      "host": {
+        "type": "String"
+      }
+    }
+  },
+  "sshHostKeyCompare": "Compare com `ssh-keygen -lf` no servidor, por outro canal, antes de confiar.",
+  "sshHostKeyPinned": "Chave do host fixada: {fingerprint}",
+  "@sshHostKeyPinned": {
+    "placeholders": {
+      "fingerprint": {
+        "type": "String"
+      }
+    }
+  },
+  "sshHostKeyTitle": "Confiar na chave do host SSH?",
+  "sshImportKey": "Importar chave",
+  "sshNewProfile": "Novo perfil SSH",
+  "sshPassphrase": "Senha da chave (só para importar)",
+  "sshPasswordRejected": "O servidor recusou a senha; esta é a última tentativa.",
+  "sshPasswordTitle": "Senha SSH de {name}",
+  "@sshPasswordTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sshPickProfile": "Escolha um perfil e conecte para abrir o terminal.",
+  "sshPrivateKey": "Chave privada",
+  "sshPrivateKeyPem": "Chave privada (OpenSSH, PKCS#8 ou PPK)",
+  "sshPublicKey": "Chave pública para o authorized_keys",
+  "sshTerminalLabel": "Terminal SSH remoto",
+  "sshTitle": "Terminal SSH",
+  "sshUnavailableBody": "O núcleo SSH (everydesk-ssh) ainda não está exposto pela biblioteca do cliente nesta versão.",
+  "sshUser": "Usuário SSH",
+  "stageName": "{stage, select, route{Rota} gateway{RD Gateway} tls{TLS e certificado} nla{Autenticação (NLA)} channels{Canais} session{Sessão} other{{stage}}}",
+  "@stageName": {
+    "placeholders": {
+      "stage": {
+        "type": "String"
+      }
+    }
+  },
+  "stageStatus": "{status, select, pending{aguardando} started{em andamento} succeeded{ok} skipped{não se aplica} failed{falhou} other{{status}}}",
+  "@stageStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "startupErrorBody": "A biblioteca do núcleo do EveryDesk (libeverydesk_ffi) não foi carregada. Reinstale o pacote; sem ela o cliente não opera.",
+  "startupErrorTitle": "Não foi possível iniciar",
+  "statusFromHostNote": "O estado confirmado pelo host aparece quando ele estiver gerido pelo Control Plane.",
+  "statusNotPrivate": "Modo pedido: {mode}",
+  "@statusNotPrivate": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "statusPrivate": "Privado: a tela física do host fica protegida",
+  "systemLogin": "Entrar com a senha da conta do computador",
+  "systemLoginHelp": "Para hosts EveryDesk com essa opção ligada. Esse login não tem NLA: a senha segue pela conexão TLS, depois de o certificado ser conferido.",
+  "textMode": "Modo texto (IME)",
+  "textModeHelp": "Para acentos compostos, idiomas asiáticos e teclados virtuais; o texto vai como Unicode.",
+  "textModeLabel": "Digite aqui para enviar ao computador remoto",
+  "theme": "Tema",
+  "themeName": "{t, select, system{Do sistema} light{Claro} dark{Escuro} highContrast{Alto contraste} other{{t}}}",
+  "@themeName": {
+    "placeholders": {
+      "t": {
+        "type": "String"
+      }
+    }
+  },
+  "transferAllowed": "Extensões permitidas",
+  "transferAllowedHelp": "Separadas por vírgula, sem ponto. Vazio: todas as que não estiverem bloqueadas.",
+  "transferBlocked": "Extensões bloqueadas",
+  "transferBlockedHelp": "Executáveis e scripts vêm bloqueados por padrão.",
+  "transferFolder": "Pasta de troca",
+  "transferFolderHelp": "No computador remoto ela aparece como a unidade “EveryDesk”. O que o host gravar nela chega aqui, conferido pela política.",
+  "transferMaxMb": "Tamanho máximo por arquivo (MB)",
+  "transferReceive": "Receber arquivos do computador remoto",
+  "transferSend": "Enviar arquivos ao computador remoto",
+  "transferViolation": "{violation, select, direction_blocked{a política não permite essa direção} extension_blocked{extensão bloqueada pela política} too_large{acima do tamanho máximo da política} not_regular_file{só arquivos comuns, sem links nem dispositivos} other{recusado pela política}}",
+  "@transferViolation": {
+    "placeholders": {
+      "violation": {
+        "type": "String"
+      }
+    }
+  },
+  "trayAgentStopped": "Serviço parado: sem acesso remoto",
+  "trayAgentUnavailable": "Agente do EveryDesk indisponível",
+  "trayOpen": "Abrir o EveryDesk",
+  "trayQuit": "Encerrar o EveryDesk",
+  "trayRevoke": "Revogar o compartilhamento agora",
+  "trayShare": "Compartilhar com a tela física…",
+  "trayShareControl": "Permitir interação local — {minutes} min",
+  "@trayShareControl": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trayShareViewOnly": "Somente visualizar — {minutes} min",
+  "@trayShareViewOnly": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "trayStartService": "Iniciar o serviço do EveryDesk",
+  "trustAndPin": "Confiar e fixar",
+  "unmuteMic": "Ativar microfone",
+  "unpin": "Remover fixação",
+  "useAccountPassword": "Entrar com a senha da conta",
+  "useAccountPasswordHelp": "Marca “Entrar com a senha da conta do computador” nesta conexão e conecta de novo.",
+  "useGateway": "Usar RD Gateway",
+  "useGatewayHelp": "Para acessar pela Internet sem expor a porta RDP.",
+  "viaGateway": "Via RD Gateway",
+  "videoCopyP50": "Conversão do quadro (p50)",
+  "videoCopyP95": "Conversão do quadro (p95)",
+  "videoDiagnostics": "Diagnóstico de vídeo",
+  "videoPathFallback": "Caminho: cópia da superfície (sem textura nativa)",
+  "videoPathTexture": "Caminho: textura nativa com buffer duplo",
+  "videoRasterP95": "Rasterização com upload (p95)",
+  "viewOnly": "Somente visualização",
+  "viewOnlyHelp": "Teclado e mouse não vão ao host; o imposto pela política não pode ser desligado.",
+  "vpnPrefixes": "Prefixos de interface VPN",
+  "vpnPrefixesHelp": "Interfaces com esses prefixos contam como rede interna (ex.: wg, tun).",
+  "waitingFirstFrame": "Aguardando o primeiro quadro",
+  "warningSeparateSession": "Isto NÃO é a sua sessão existente: o computador remoto abre outra sessão, separada da que está na tela física.",
+  "warningShadow": "Modo de observação: a sessão é vista por outra pessoa.",
+  "warningSharedVisible": "Sua sessão existente ficará visível na tela física do computador remoto enquanto o compartilhamento durar.",
+  "width": "Largura",
+  "recentAccesses": "Últimos acessos",
+  "savedHosts": "Computadores salvos",
+  "lastAccessAt": "Último acesso: {when}",
+  "@lastAccessAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "touchMode": "Toque direto",
+  "trackpadMode": "Trackpad",
+  "touchModeHelp": "Toque: clique · Toque longo: botão direito · Toque longo e arraste: arrastar · Um dedo: mover a imagem ampliada · Dois dedos: rolar · Pinça: zoom",
+  "trackpadModeHelp": "Um dedo: mover o ponteiro · Toque: clique · Toque longo ou toque com dois dedos: botão direito · Toque longo e arraste: arrastar · Dois dedos: rolar · Pinça: zoom",
+  "showKeyboard": "Teclado",
+  "extraKeys": "Teclas extras",
+  "extraKeysHelp": "Ctrl, Alt, Shift e Win: um toque vale para a próxima tecla ou clique; dois toques travam até tocar de novo.",
+  "modifierOnce": "{key}: próxima tecla",
+  "@modifierOnce": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "modifierLocked": "{key}: travada",
+  "@modifierLocked": {
+    "placeholders": {
+      "key": {
+        "type": "String"
+      }
+    }
+  },
+  "remoteScreens": "Telas do computador",
+  "allScreens": "Todas as telas",
+  "screenNumber": "Tela {number}",
+  "@screenNumber": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "primaryScreen": "Tela {number} (principal)",
+  "@primaryScreen": {
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "nextScreen": "Próxima tela",
+  "fitToScreen": "Ajustar à tela",
+  "sessionPanel": "Painel da sessão",
+  "hideToolbar": "Esconder a barra",
+  "showToolbar": "Mostrar a barra",
+  "moveToolbar": "Arraste para mover a barra",
+  "gestureHelp": "Gestos",
+  "hostRefused": "{name} recusou a conexão. Confira se esta conta tem permissão de acesso remoto nesse computador.",
+  "@hostRefused": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "hostRefusedMode": "{name} recusou a conexão. Confira, nesse computador, se o acesso remoto está ligado para o modo escolhido e se não há uma sessão aberta no outro modo, nem outra pessoa usando o monitor.",
+  "@hostRefusedMode": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionOpenNotice": "Sessão remota aberta",
+  "sessionOpenNoticeText": "O EveryDesk continua conectado. Toque para voltar."
+}

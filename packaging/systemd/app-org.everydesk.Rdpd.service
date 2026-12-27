@@ -1,0 +1,33 @@
+# Servidor RDP próprio (SPEC §6.18), um por titular. O nome da unit é o app id do portal
+# (org.everydesk.Rdpd), que casa com a pré-autorização gravada pelo agente de sessão; só funciona com o
+# org.everydesk.Rdpd.desktop instalado. Sem [Install]: quem liga e desliga é o agente de sessão, a
+# pedido do agentd, enquanto houver endpoint habilitado.
+[Unit]
+Description=EveryDesk — servidor de área de trabalho remota da sessão
+PartOf=graphical-session.target
+After=graphical-session.target
+# Captura e entrada pelo portal: fora de uma sessão gráfica não há o que servir.
+Requisite=graphical-session.target
+
+[Service]
+Type=exec
+# Porta, IP, modo e par do certificado, escritos pelo agente de sessão; sem o arquivo, a partida falha.
+EnvironmentFile=%E/everydesk/rdpd.env
+ExecStart=/usr/libexec/everydesk/everydesk-rdpd --listen ${EVERYDESK_RDPD_LISTEN} --mode ${EVERYDESK_RDPD_MODE} --cert ${EVERYDESK_RDPD_CERT} --key ${EVERYDESK_RDPD_KEY} --user %u
+# O fail-closed do agentd mata o processo que não derrubou a conexão a tempo: ele volta sem ela.
+Restart=on-failure
+RestartSec=2s
+# Binário trocado por uma atualização: sem conexão no ar, o servidor sai com 75 e volta na versão nova
+# (T-235), sem constar como falha.
+SuccessExitStatus=75
+RestartForceExitStatus=75
+
+# A senha delegada e o hash NT passam pela memória do processo.
+LimitCORE=0
+UMask=0077
+# Teto de tarefas para a sessão e as frentes de rede juntas: a frente só cria thread (o seccomp nega
+# processo filho), e uma frente tomada não esgota as tarefas do titular.
+TasksMax=512
+# Sem NoNewPrivileges nem opções que criam namespace ou filtro seccomp (ProtectSystem, PrivateTmp,
+# SystemCallFilter, RestrictAddressFamilies e afins): numa unit de usuário elas ligam NoNewPrivileges,
+# que anula o setuid do unix_chkpwd, e a conferência da senha pelo PAM falharia.

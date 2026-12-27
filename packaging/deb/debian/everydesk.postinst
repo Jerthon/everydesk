@@ -1,0 +1,31 @@
+#!/bin/sh
+set -e
+
+# Gancho de retomada presencial nas pilhas do SDDM e da tela de bloqueio do KDE.
+if [ "$1" = "configure" ]; then
+    /usr/libexec/everydesk/everydesk-pam-setup install || true
+    # A bandeja passou para o app (T-236): o painel antigo, já sem o binário, sai das sessões abertas.
+    pkill -x everydesk-panel >/dev/null 2>&1 || true
+fi
+
+#DEBHELPER#
+
+# Sessões gráficas já abertas ganham o agente de sessão agora, sem esperar o próximo login: o endpoint
+# KRdp depende dele. Na atualização ele reinicia, senão a versão antiga seguiria até o próximo login
+# (o RPM faz o mesmo com %systemd_user_postun_with_restart).
+if [ "$1" = "configure" ] && [ -d /run/systemd/system ]; then
+    for uid in $(loginctl list-users --no-legend 2>/dev/null | awk '{print $1}'); do
+        if systemctl --user -M "$uid@" is-active --quiet graphical-session.target 2>/dev/null; then
+            # As units de usuário novas valem já nesta sessão, sem esperar o próximo login.
+            systemctl --user -M "$uid@" daemon-reload >/dev/null 2>&1 || true
+            systemctl --user -M "$uid@" restart everydesk-session-agent.service >/dev/null 2>&1 || true
+            # Da 0.1.0+29 em diante, o servidor próprio troca de versão sozinho quando fica sem conexão
+            # (T-235). O de antes não sabe fazer isso: nesta passagem ele reinicia, e a conexão aberta cai.
+            if [ -n "$2" ] && dpkg --compare-versions "$2" lt 0.1.0+29; then
+                systemctl --user -M "$uid@" try-restart app-org.everydesk.Rdpd.service >/dev/null 2>&1 || true
+            fi
+        fi
+    done
+fi
+
+exit 0

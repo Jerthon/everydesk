@@ -1,0 +1,28 @@
+[package]
+name = "rdp-test-server"
+description = "Servidor RDP de teste (IronRDP) para os testes de loopback dos motores do cliente."
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+publish = false
+
+# Workspace próprio: o ironrdp-server publicado (0.13) ainda usa a família antiga do IronRDP, que
+# fixa picky =7.0.0-rc.25 e curve25519-dalek =5.0.0-rc.1; dentro do workspace principal isso
+# impediria o motor IronRDP novo e o russh corrigido. Os testes rodam este binário como subprocesso.
+[workspace]
+
+[dependencies]
+anyhow = "1"
+async-trait = "0.1"
+bytes = "1"
+hex = "0.4"
+ironrdp-pdu = "0.9"
+ironrdp-server = { version = "0.13", default-features = false }
+rcgen = "0.14"
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+sha2 = "0.11"
+tokio = { version = "1", features = ["rt", "net", "macros", "time", "io-util"] }
+
+[lints.rust]
+unsafe_code = "forbid"

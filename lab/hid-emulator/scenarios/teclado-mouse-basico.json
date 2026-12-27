@@ -1,0 +1,16 @@
+{
+  "name": "teclado-mouse-basico",
+  "steps": [
+    {"at_ms": 0, "command": {"cmd": "ping"}},
+    {"at_ms": 500, "command": {"cmd": "type", "text": "everydesk teste sintetico 0123"}},
+    {"at_ms": 2000, "command": {"cmd": "key", "keys": ["ENTER"]}},
+    {"at_ms": 2500, "command": {"cmd": "key", "keys": ["LEFT_CONTROL", "A"], "action": "tap"}},
+    {"at_ms": 3000, "command": {"cmd": "move", "dx": 300, "dy": 120}},
+    {"at_ms": 3500, "command": {"cmd": "move", "dx": -300, "dy": -120}},
+    {"at_ms": 4000, "command": {"cmd": "click", "button": "left"}},
+    {"at_ms": 4500, "command": {"cmd": "click", "button": "right"}},
+    {"at_ms": 5000, "command": {"cmd": "scroll", "amount": -3}},
+    {"at_ms": 5500, "command": {"cmd": "key", "keys": ["ESCAPE"]}},
+    {"at_ms": 6000, "command": {"cmd": "release_all"}}
+  ]
+}

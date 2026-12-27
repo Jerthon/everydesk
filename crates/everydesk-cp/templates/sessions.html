@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block subtitle %}
+  <p class="subtitle">{{ t.sessions_subtitle() }}</p>
+{%- endblock %}
+{% block actions %}
+  <div class="page-actions"><span class="chip live"><span class="chip-dot" aria-hidden="true"></span>{{ t.sessions_refresh() }}</span></div>
+{%- endblock %}
+{% block content %}
+<section class="panel">
+  <div class="table-wrap tall">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_session() }}</th><th scope="col">{{ t.col_user() }}</th><th scope="col">{{ t.col_host() }}</th><th scope="col">{{ t.col_mode() }}</th><th scope="col">{{ t.col_privacy() }}</th><th scope="col">{{ t.col_started() }}</th><th scope="col" class="num"><span class="sr-only">{{ t.col_actions() }}</span></th></tr></thead>
+    <tbody id="live-rows" hx-get="/console/sessions/live" hx-trigger="every 5s" hx-swap="innerHTML" aria-live="polite">
+    {% include "sessions_rows.html" %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="notice">{% include "icons/info.svg" %}<span>{{ t.sessions_info() }}</span></p>
+{% endblock %}

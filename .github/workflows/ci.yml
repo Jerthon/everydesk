@@ -1,0 +1,309 @@
+# CI do workspace (T-001, T-412). Actions fixadas por SHA de commit: tag móvel é vetor
+# de ataque à cadeia de suprimentos.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  RUST_BACKTRACE: short
+
+jobs:
+  fmt:
+    name: Formatação
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - run: cargo fmt --all --check
+
+  clippy:
+    name: Clippy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dependências nativas (keyring → libdbus-sys, sqlx → sqlite)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev libsqlite3-dev
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo clippy --workspace --all-targets --locked -- -D warnings
+
+  test:
+    name: Testes do workspace
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dependências nativas (keyring → libdbus-sys, sqlx → sqlite)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev libsqlite3-dev
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo test --workspace --locked
+
+  deny:
+    # Cobre também o cargo-audit: a base RustSec é a mesma, e aqui só conta o que entra no grafo do produto,
+    # com as exceções justificadas no deny.toml.
+    name: cargo-deny (licenças, advisories, fontes)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: cargo-deny@0.22.0
+      - run: cargo deny --locked check
+
+  semgrep:
+    name: Semgrep (SAST)
+    runs-on: ubuntu-24.04
+    container:
+      image: semgrep/semgrep:1.183.0@sha256:2e45517a85e13a9cca14a2a00df6bb48affd66b8ebfae1b0991cd57578362fb0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Só regras versionadas: a varredura não consulta o registro semgrep.dev nem envia telemetria. As
+      # cópias de third_party/ ficam de fora: são código de terceiros, que segue as regras da origem.
+      - name: Regras locais
+        run: semgrep scan --error --metrics=off --disable-version-check --exclude third_party --config .github/semgrep/
+
+  cp-integration:
+    name: Integração do Control Plane (PostgreSQL)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: everydesk
+          POSTGRES_DB: everydesk_test
+          # Contêiner efêmero, acessível só a este job: trust evita qualquer senha no repositório.
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U everydesk -d everydesk_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 12
+    env:
+      DATABASE_URL: postgres://everydesk@localhost:5432/everydesk_test
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dependências nativas (keyring → libdbus-sys, sqlx → sqlite)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev libsqlite3-dev
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Com DATABASE_URL no build, o build.rs do CP ativa a cfg everydesk_pg e os testes com
+      # Postgres deixam de ser ignorados; #[sqlx::test] cria um banco por teste (usuário superuser).
+      - run: cargo test -p everydesk-cp --locked
+
+  flutter-apps:
+    name: App Flutter EveryDesk (acessar e Este computador, Linux)
+    runs-on: ubuntu-24.04
+    # Fedora 44 traz o freerdp-devel 3.34, uma das séries que o motor padrão do cliente (FreeRDP) aceita.
+    container:
+      image: registry.fedoraproject.org/fedora:44
+    env:
+      FLUTTER_VERSION: "3.50.1"
+      # SHA-256 publicado em releases_linux.json do canal stable; download divergente para o job.
+      FLUTTER_SHA256: 4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678
+      CARGO_TARGET_DIR: /tmp/cargo-target
+    steps:
+      - name: Dependências do sistema
+        run: >-
+          dnf -y install --setopt=install_weak_deps=False git xz tar which findutils
+          gcc gcc-c++ clang clang-devel cmake ninja-build pkgconf-pkg-config
+          gtk3-devel freerdp-devel dbus-devel rustup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: |
+          rustup-init -y --no-modify-path --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
+      - name: Flutter SDK (versão e hash fixos)
+        run: |
+          curl -fsSL -o /tmp/flutter.tar.xz \
+            "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          echo "${FLUTTER_SHA256}  /tmp/flutter.tar.xz" | sha256sum -c -
+          tar -xf /tmp/flutter.tar.xz -C /opt
+          git config --global --add safe.directory /opt/flutter
+          echo /opt/flutter/bin >> "$GITHUB_PATH"
+      - name: Telemetria do Flutter e do Dart desligada
+        run: flutter --disable-analytics && dart --disable-analytics
+      - name: Análise e testes de widget
+        run: |
+          for dir in apps/packages/everydesk_host apps/client; do
+            (cd "$dir" && flutter pub get && flutter analyze && flutter test)
+          done
+      - name: Build release (compila a libeverydesk_ffi com FreeRDP)
+        run: cd apps/client && flutter build linux --release
+      - name: Empacotar o bundle (Source10 do RPM e debian/bundles)
+        run: |
+          tar -C apps/client/build/linux/x64/release -czf everydesk-app-linux-x64.tar.gz bundle
+          sha256sum everydesk-app-linux-x64.tar.gz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: flutter-bundles-linux-x64
+          path: everydesk-*-linux-x64.tar.gz
+          if-no-files-found: error
+          retention-days: 30
+
+  lab:
+    name: Testes do workspace lab/
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: lab
+      - run: cargo test --manifest-path lab/Cargo.toml --workspace --locked
+
+  rdpd:
+    name: Servidor RDP próprio (workspace crates/everydesk-rdpd)
+    runs-on: ubuntu-24.04
+    # A captura compila contra o libpipewire com bindgen, e o teste de ponta a ponta usa o motor FreeRDP
+    # 3.34 do cliente: o fedora:44 tem os dois e é o ambiente do pacote. O openh264 vem explícito do
+    # repositório da Cisco: a libopenh264.so.8 do FreeRDP também sai do noopenh264, que não codifica.
+    container:
+      image: registry.fedoraproject.org/fedora:44
+    steps:
+      - name: Dependências do sistema
+        run: >-
+          dnf -y install --setopt=install_weak_deps=False --enablerepo=fedora-cisco-openh264 git gcc clang
+          clang-devel pkgconf-pkg-config pipewire-devel freerdp-devel dbus-daemon rustup openh264
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: |
+          rustup-init -y --no-modify-path --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: crates/everydesk-rdpd
+      - name: Formatação, clippy (com e sem a captura) e testes
+        working-directory: crates/everydesk-rdpd
+        run: |
+          cargo fmt --all --check
+          cargo clippy --workspace --all-targets --locked -- -D warnings
+          cargo clippy --workspace --all-targets --locked --no-default-features -- -D warnings
+          cargo test --workspace --locked
+      # Cliente FreeRDP contra o servidor em loopback, com agente, logind e display manager falsos num
+      # dbus-daemon privado.
+      - name: Ponta a ponta com o motor FreeRDP
+        run: cargo test -p everydesk-rdp --features freerdp --test rdpd_loopback --locked
+      # Sistema sem o H.264 da Cisco: o codificador não abre, o canal gráfico nem é oferecido e a tela
+      # segue pelo caminho clássico.
+      - name: Sem H.264 (noopenh264)
+        env:
+          EVERYDESK_NOOPENH264: "1"
+        run: |
+          # O openh264 da Cisco declara Obsoletes: noopenh264; com o repositório dele ligado, o swap volta atrás.
+          dnf -y swap --disablerepo=fedora-cisco-openh264 openh264 noopenh264
+          cargo test --manifest-path crates/everydesk-rdpd/Cargo.toml -p everydesk-h264 --locked
+          cargo test -p everydesk-rdp --features freerdp --test rdpd_loopback --locked -- screen_goes_in_h264
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: cargo-deny@0.22.0
+      - name: cargo-deny (deny.toml próprio do workspace)
+        working-directory: crates/everydesk-rdpd
+        run: cargo deny --locked check
+
+  # A libopenh264.so.7 do Ubuntu 24.04 (2.4) tem a saída numa ABI anterior à das ligações do crate,
+  # lida à parte (T-233); o IDR com SPS e PPS numa camada e o quadro na outra só volta inteiro pelo
+  # decodificador se a leitura acertar o passo das camadas.
+  rdpd-h264-ubuntu:
+    name: H.264 com a libopenh264.so.7 do Ubuntu 24.04
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: libopenh264-7 (universe)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libopenh264-7
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: crates/everydesk-rdpd
+      - name: Testes do codificador
+        env:
+          EVERYDESK_OPENH264: libopenh264.so.7
+        run: cargo test --manifest-path crates/everydesk-rdpd/Cargo.toml -p everydesk-h264 --locked
+
+  windows-agent:
+    name: Agente Windows (target gnu)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml + alvo Windows
+        run: |
+          rustup toolchain install
+          rustup target add x86_64-pc-windows-gnu
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo check --target x86_64-pc-windows-gnu -p everydesk-agent-win --all-targets --locked
+      - run: cargo clippy --target x86_64-pc-windows-gnu -p everydesk-agent-win --all-targets --locked -- -D warnings
+      # Instalador MSI do atualizador (cfg(windows)). Sem a feature de rede: o ring exigiria toolchain C
+      # do alvo; o build completo com rede acontece no runner Windows do release.yml.
+      - run: cargo clippy --target x86_64-pc-windows-gnu -p everydesk-update --lib --no-default-features --locked -- -D warnings
+
+  sbom:
+    name: SBOM CycloneDX
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: cargo-cyclonedx@0.5.10
+      # Um SBOM por binário e por alvo de distribuição (Linux e agente Windows).
+      - name: Gerar SBOMs
+        run: |
+          for target in x86_64-unknown-linux-gnu x86_64-pc-windows-msvc; do
+            cargo cyclonedx --format json --spec-version 1.5 --describe binaries \
+              --target "$target" --target-in-filename
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx
+          path: "**/*.cdx.json"
+          if-no-files-found: error
+          retention-days: 90

@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block content %}
+{%- if divergent > 0 %}
+<div class="notice bad" role="alert">{% include "icons/alert-octagon.svg" %}<div class="notice-body"><p>{{ t.cert_divergent_alert(divergent) }}</p></div></div>
+{%- endif %}
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.cert_endpoints_title() }}</h2></header>
+  {%- if rows.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.cert_endpoints_empty() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap tall">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_host_endpoint() }}</th><th scope="col">{{ t.col_fingerprints() }}</th>{% if layout.is_admin %}<th scope="col"><span class="sr-only">{{ t.col_actions() }}</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {%- for r in rows %}
+    <tr>
+      <td><a class="cell-main" href="/console/hosts/{{ r.host_id }}">{{ r.host }}</a><span class="cell-sub"><code>{{ r.local_id }}</code></span><span class="cell-sub"><code>{{ r.target }}</code></span></td>
+      <td>
+        <div class="cert-state"><span class="badge {{ r.css }}">{{ r.state }}</span>{% if !r.detail.is_empty() %}<span>{{ r.detail }}</span>{% endif %}</div>
+        <div class="fp-row"><span class="fp-label">{{ t.cert_announced() }}</span><code class="fp">{% for g in r.announced %}<span>{{ g }}</span>{% if !loop.last %}<wbr>{% endif %}{% else %}—{% endfor %}</code></div>
+        <div class="fp-row"><span class="fp-label">{{ t.cert_pinned() }}</span><code class="fp">{% for g in r.pinned %}<span>{{ g }}</span>{% if !loop.last %}<wbr>{% endif %}{% else %}—{% endfor %}</code></div>
+        {%- if !r.pinned_info.is_empty() %}
+        <span class="cell-sub">{{ r.pinned_info }}</span>
+        {%- endif %}
+        <span class="cell-sub">{{ t.cert_last_announce(r.seen) }}</span>
+      </td>
+      {%- if layout.is_admin %}
+      <td class="actions"><div class="cert-actions">
+        {%- if r.can_approve %}
+        <form method="post" action="/console/certificates/{{ r.id }}/approve"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><button type="submit" class="small">{{ t.cert_approve() }}</button></form>
+        {%- endif %}
+        <form method="post" action="/console/certificates/{{ r.id }}/pin" class="pin-form"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><label><span class="sr-only">{{ t.cert_pin_label(r.local_id) }}</span><input type="text" name="cert_sha256" maxlength="95" placeholder="{{ t.cert_pin_placeholder() }}" required autocomplete="off" spellcheck="false"></label><button type="submit" class="secondary small">{{ t.cert_pin() }}</button></form>
+      </div></td>
+      {%- endif %}
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.cert_gateways_title() }}</h2></header>
+  {%- if gateways.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.cert_gateways_empty() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_gateway() }}</th><th scope="col">{{ t.col_address() }}</th><th scope="col">{{ t.col_pinned_cert() }}</th></tr></thead>
+    <tbody>
+    {%- for g in gateways %}
+    <tr><td><a class="cell-main" href="/console/gateways/{{ g.id }}">{{ g.name }}</a></td><td><code>{{ g.target }}</code></td><td>{% if g.cert.is_empty() %}<span class="muted">{{ t.cert_ca_chain() }}</span>{% else %}<code class="fp">{% for c in g.cert %}<span>{{ c }}</span>{% if !loop.last %}<wbr>{% endif %}{% endfor %}</code>{% endif %}</td></tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+</section>
+<p class="notice">{% include "icons/info.svg" %}<span>{{ t.cert_lead_1() }} <code>ED-CERT-001</code> {{ t.cert_lead_2() }}</span></p>
+{% endblock %}

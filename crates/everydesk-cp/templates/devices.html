@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block actions %}
+{%- if layout.is_admin %}
+  <div class="page-actions"><a class="button" href="/console/devices/tokens/new">{% include "icons/plus.svg" %}{{ t.dev_new_token() }}</a></div>
+{%- endif %}
+{%- endblock %}
+{% block content %}
+{%- if let Some(c) = created %}
+<div class="notice ok" role="status">{% include "icons/check-circle.svg" %}<div class="notice-body">
+  <p><strong>{{ t.dev_token_created(c.kind) }}</strong> {% if let Some(expires) = c.expires %}{{ t.dev_token_valid_until(expires) }}{% else %}{{ t.dev_token_no_expiry_note() }}{% endif %}</p>
+  <code class="secret">{{ c.token }}</code>
+</div></div>
+{%- endif %}
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.dev_tokens_title() }}</h2><span class="panel-meta">{{ t.count_tokens(tokens.len()) }}</span></header>
+  {%- if tokens.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.dev_tokens_empty() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_token() }}</th><th scope="col">{{ t.col_label() }}</th><th scope="col">{{ t.col_kind() }}</th><th scope="col">{{ t.col_owner() }}</th><th scope="col">{{ t.col_created() }}</th><th scope="col">{{ t.col_expires() }}</th><th scope="col">{{ t.col_status() }}</th>{% if layout.is_admin %}<th scope="col"><span class="sr-only">{{ t.col_actions() }}</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {%- for tk in tokens %}
+    <tr>
+      <td><code>{{ tk.short }}</code></td>
+      <td>{{ tk.label }}</td>
+      <td>{{ tk.kind }}</td>
+      <td>{{ tk.owner }}</td>
+      <td>{{ tk.created }}</td>
+      <td>{{ tk.expires }}</td>
+      <td><span class="badge {{ tk.state_css }}">{{ tk.state }}</span></td>
+      {%- if layout.is_admin %}
+      <td class="actions">{% if tk.revocable %}<form method="post" action="/console/devices/tokens/{{ tk.id }}/revoke"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><button type="submit" class="danger small">{{ t.action_revoke() }}</button></form>{% endif %}</td>
+      {%- endif %}
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.dev_devices_title() }}</h2><span class="panel-meta">{{ t.count_devices(devices.len()) }}</span></header>
+  {%- if devices.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.dev_devices_empty() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap tall">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_id() }}</th><th scope="col">{{ t.col_kind() }}</th><th scope="col">{{ t.col_logical_name() }}</th><th scope="col">{{ t.col_owner() }}</th><th scope="col">{{ t.col_status() }}</th><th scope="col">{{ t.col_agent() }}</th><th scope="col">{{ t.col_enrolled() }}</th><th scope="col">{{ t.col_last_seen() }}</th>{% if layout.is_admin %}<th scope="col"><span class="sr-only">{{ t.col_actions() }}</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {%- for d in devices %}
+    <tr>
+      <td><code>{{ d.short }}</code></td>
+      <td>{{ d.kind }}</td>
+      <td>{% if d.is_host %}<a class="cell-main" href="/console/hosts/{{ d.id }}">{{ d.name }}</a>{% else %}<span class="nowrap">{{ d.name }}</span>{% endif %}<span class="cell-sub">{{ d.os }}</span></td>
+      <td>{{ d.owner }}</td>
+      <td><span class="badge {{ d.status_css }}">{{ d.status }}</span></td>
+      <td><code>{{ d.agent_version }}</code></td>
+      <td>{{ d.enrolled }}</td>
+      <td>{{ d.last_seen }}</td>
+      {%- if layout.is_admin %}
+      <td class="actions">{% if d.is_active %}<form method="post" action="/console/devices/{{ d.id }}/revoke"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><button type="submit" class="danger small">{{ t.action_revoke() }}</button></form>{% endif %}</td>
+      {%- endif %}
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+</section>
+{% endblock %}

@@ -1,0 +1,33 @@
+# /etc/everydesk/agent.toml — configuração do everydesk-agentd.
+# Arquivo do administrador, somente leitura para o agente. O que o agente altera em runtime
+# (endpoints, acesso não assistido, estado das sessões, certificados) fica em state_dir.
+
+state_dir = "/var/lib/everydesk"
+log_dir = "/var/log/everydesk"
+policy_path = "/etc/everydesk/policy.toml"
+
+# Matriz de compatibilidade assinada (ADR-021): limitações conhecidas por combinação de ambiente. Os modos
+# saem das sondas de cada backend; sem assinatura válida a matriz é ignorada e valem só as sondas.
+matrix_path = "/usr/share/everydesk/matrix/matrix.toml"
+trusted_keys_dir = "/etc/everydesk/matrix-keys.d"
+
+# Canal da matriz, independente do pacote: base HTTPS com matrix.toml e matrix.toml.minisig.
+# Só é instalada matriz assinada por chave confiável e com série (`serial=N` no comentário confiável)
+# maior que a vigente. Sem canal, vale só a matriz do pacote.
+# matrix_channel_url = "https://updates.example/everydesk/matrix/stable/"
+# matrix_channel_interval_secs = 21600
+
+# Manifesto assinado consultado por `everydeskctl update check` (a atualização em si vem do dnf/apt).
+# update_manifest_url = "https://updates.example/everydesk/agent-linux/stable/manifest.json"
+
+# Intervalo de reavaliação do ambiente: backend removido ou modo que deixou de existir no host (ou que a
+# matriz passou a reprovar) fecha os endpoints afetados.
+reprobe_interval_secs = 60
+
+# Endereço que o Control Plane entrega aos clientes para chegar aos endpoints deste host (IP ou nome que
+# os clientes resolvem). Sem ele vai o nome do computador, que só funciona com DNS interno.
+# cp_announce_address = "192.168.56.101"
+
+# Exporter Prometheus local, desligado por padrão. Só aceita loopback; os rótulos são
+# códigos ED-* e ids de endpoint, nunca usuário, sessão ou IP.
+# metrics_listen = "127.0.0.1:9469"

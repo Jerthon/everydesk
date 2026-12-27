@@ -1,0 +1,14 @@
+{%- for h in hosts %}
+<tr>
+  <td><a class="cell-main" href="/console/hosts/{{ h.id }}">{{ h.name }}</a><span class="cell-sub nowrap">{{ h.os }}</span><span class="cell-sub"><code>{{ h.agent_version }}</code></span></td>
+  <td><span class="cell-line nowrap">{% if h.online %}<span class="badge plain ok">{{ t.status_online() }}</span>{% else %}<span class="badge plain">{{ t.status_offline() }}</span>{% endif %}<span class="muted nowrap">{{ h.age }}</span></span><span class="cell-sub">{{ h.last_seen }}</span></td>
+  <td><span class="status {{ h.health_css }}">{{ h.health }}</span></td>
+  <td>{{ h.desktop }}</td>
+  <td><div class="stack-sm">{% for b in h.backends %}<div><code>{{ b.label }}</code>{% if b.diverges %} <span class="badge warn">{{ t.mon_diverges() }}</span>{% endif %}<span class="cell-sub">{{ t.mon_entries(b.agent_entry, b.cp_entry) }}</span></div>{% else %}<span class="muted">{{ t.mon_no_capabilities() }}</span>{% endfor %}</div></td>
+  <td><span class="badge {{ h.private_css }}" title="{{ h.private_raw }}">{{ h.private_label }}</span></td>
+  <td><span class="count">{{ h.live_sessions }}</span>{% if !h.privacy.is_empty() %}<span class="cell-sub">{{ h.privacy }}</span>{% endif %}</td>
+  <td>{% if h.cert_alerts > 0 %}<a href="/console/certificates"><span class="badge bad">{{ t.mon_cert_divergent(h.cert_alerts) }}</span></a>{% else %}<span class="badge ok">{{ t.mon_cert_ok() }}</span>{% endif %}</td>
+</tr>
+{%- else %}
+<tr><td colspan="9" class="empty">{{ t.dash_no_active_hosts() }}</td></tr>
+{%- endfor %}

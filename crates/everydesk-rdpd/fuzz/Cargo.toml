@@ -1,0 +1,85 @@
+# Alvos cargo-fuzz do servidor próprio (T-195). Workspace separado, como o `fuzz/` da raiz: exige nightly
+# e sanitizers, e as cópias locais do IronRDP entram pelo mesmo `[patch.crates-io]` do servidor. Rodar
+# daqui: `cargo +nightly fuzz run <alvo> -a -- -max_total_time=60`.
+[package]
+name = "everydesk-rdpd-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+arbitrary = { version = "1.5.0", features = ["derive"] }
+bytes = "1"
+# A conferência NTLMv2 que o agentd faz (T-193).
+everydesk-pam-client = { path = "../../everydesk-pam-client" }
+# A conferência do ticket Kerberos que o agentd faz, com a keytab de teste (T-191).
+everydesk-kerberos = { path = "../../everydesk-kerberos", features = ["testing"] }
+everydesk-rdpd = { path = "..", default-features = false }
+ironrdp-acceptor = "0.10"
+ironrdp-connector = "0.10"
+ironrdp-core = "0.2"
+ironrdp-dvc = "0.8"
+ironrdp-pdu = "0.9"
+ironrdp-server = { version = "0.13", default-features = false }
+libfuzzer-sys = "0.4.13"
+time = "0.3"
+
+[patch.crates-io]
+ironrdp-acceptor = { path = "../third_party/ironrdp-acceptor" }
+ironrdp-dvc = { path = "../third_party/ironrdp-dvc" }
+ironrdp-egfx = { path = "../third_party/ironrdp-egfx" }
+ironrdp-pdu = { path = "../third_party/ironrdp-pdu" }
+ironrdp-server = { path = "../third_party/ironrdp-server" }
+sspi = { path = "../third_party/sspi" }
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "acceptor"
+path = "fuzz_targets/acceptor.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "credssp"
+path = "fuzz_targets/credssp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "failure_limit"
+path = "fuzz_targets/failure_limit.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "rdp_input"
+path = "fuzz_targets/rdp_input.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "clipboard_text"
+path = "fuzz_targets/clipboard_text.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "canvas"
+path = "fuzz_targets/canvas.rs"
+test = false
+doc = false
+bench = false

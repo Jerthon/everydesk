@@ -1,0 +1,470 @@
+# Release (T-411, T-412, T-274). Uma tag `v*` compila os pacotes e publica a release com eles; o disparo
+# manual num branch faz o mesmo sem publicar (ensaio). Actions fixadas por SHA de commit.
+#
+# Segredos, no repositório ou no environment "release":
+# - obrigatórios: EVERYDESK_ANDROID_KEYSTORE_BASE64 e EVERYDESK_ANDROID_KEYSTORE_PASSWORD. Sem a mesma
+#   chave em toda versão, o Android recusa a atualização do app;
+# - opcionais, cada um liga a sua assinatura: GPG (RPM e repositórios dnf e apt), Authenticode (MSI),
+#   minisign (manifesto do atualizador Windows) e cosign (todos os arquivos, sem o log público do Sigstore).
+# O manifesto do atualizador só existe com a variável EVERYDESK_UPDATE_BASE_URL no repositório.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_INCREMENTAL: "0"
+  CARGO_BUILD_JOBS: "4"
+  UPDATE_CHANNEL: ${{ vars.EVERYDESK_UPDATE_CHANNEL || 'stable' }}
+  UPDATE_BASE_URL: ${{ vars.EVERYDESK_UPDATE_BASE_URL }}
+
+jobs:
+  preflight:
+    name: Versão e segredos
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-24.04
+    environment: release
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: A tag tem de ser a versão dos pacotes
+        id: version
+        run: |
+          set -euo pipefail
+          version=$(sed -n 's/^Version: *//p' packaging/rpm/everydesk.spec)
+          if [[ $GITHUB_REF == refs/tags/* && $GITHUB_REF_NAME != "v$version" ]]; then
+            echo "::error::a tag é $GITHUB_REF_NAME, mas packaging/rpm/everydesk.spec está na versão $version"
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - name: Chave de assinatura do app Android
+        env:
+          KEYSTORE_BASE64: ${{ secrets.EVERYDESK_ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.EVERYDESK_ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -z $KEYSTORE_BASE64 || -z $KEYSTORE_PASSWORD ]]; then
+            echo "::error::cadastre EVERYDESK_ANDROID_KEYSTORE_BASE64 e EVERYDESK_ANDROID_KEYSTORE_PASSWORD em Settings > Secrets and variables > Actions e rode de novo"
+            exit 1
+          fi
+
+  rpm:
+    name: RPM (Fedora 44)
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    environment: release
+    env:
+      GPG_PRIVATE_KEY: ${{ secrets.EVERYDESK_RPM_GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.EVERYDESK_RPM_GPG_PASSPHRASE }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-toolchain
+      - name: Compilar e empacotar
+        run: packaging/local-build/rpm.sh
+      - name: Assinar os pacotes e montar o repositório dnf
+        if: env.GPG_PRIVATE_KEY != ''
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends rpm createrepo-c gnupg
+          out=dist/$VERSION/fedora-44
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          keyid=$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec/ {print $5; exit}')
+          for rpm in "$out"/*.rpm; do
+            rpmsign --addsign --define "_gpg_name $keyid" \
+              --define "__gpg_sign_cmd %{__gpg} gpg --batch --pinentry-mode loopback --passphrase-fd 3 --no-armor -u %{_gpg_name} -sbo %{__signature_filename} %{__plaintext_filename}" \
+              "$rpm" 3<<<"$GPG_PASSPHRASE"
+          done
+          mkdir -p repo
+          cp "$out"/*.rpm repo/
+          createrepo_c repo
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 --detach-sign --armor -u "$keyid" repo/repodata/repomd.xml 3<<<"$GPG_PASSPHRASE"
+          gpg --batch --armor --export "$keyid" > repo/RPM-GPG-KEY-everydesk
+          tar czf "$out/everydesk-$VERSION-dnf-repo.tar.gz" -C repo .
+          rm -rf "$GNUPGHOME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fedora
+          path: |
+            dist/*/fedora-44/*.rpm
+            dist/*/fedora-44/*.tar.gz
+          if-no-files-found: error
+
+  deb:
+    name: DEB (Ubuntu 24.04 e KDE Neon)
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    environment: release
+    env:
+      GPG_PRIVATE_KEY: ${{ secrets.EVERYDESK_APT_GPG_PRIVATE_KEY }}
+      GPG_PASSPHRASE: ${{ secrets.EVERYDESK_APT_GPG_PASSPHRASE }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-toolchain
+      - name: Compilar, empacotar e instalar num Ubuntu limpo
+        run: packaging/local-build/deb.sh
+      - name: Montar o repositório apt assinado
+        if: env.GPG_PRIVATE_KEY != ''
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends apt-utils gnupg
+          out=$PWD/dist/$VERSION/ubuntu-24.04
+          GNUPGHOME=$(mktemp -d)
+          export GNUPGHOME
+          printf '%s\n' "$GPG_PRIVATE_KEY" | gpg --batch --import
+          keyid=$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^sec/ {print $5; exit}')
+          mkdir -p repo
+          cp "$out"/*.deb repo/
+          cd repo
+          apt-ftparchive packages . > Packages
+          gzip -9kn Packages
+          apt-ftparchive -o APT::FTPArchive::Release::Origin=EveryDesk -o APT::FTPArchive::Release::Suite=stable release . > Release
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 -u "$keyid" --clearsign -o InRelease Release 3<<<"$GPG_PASSPHRASE"
+          gpg --batch --pinentry-mode loopback --passphrase-fd 3 -u "$keyid" -abs -o Release.gpg Release 3<<<"$GPG_PASSPHRASE"
+          gpg --batch --armor --export "$keyid" > everydesk-archive-keyring.asc
+          tar czf "$out/everydesk-$VERSION-apt-repo.tar.gz" .
+          rm -rf "$GNUPGHOME"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: ubuntu
+          path: |
+            dist/*/ubuntu-24.04/*.deb
+            dist/*/ubuntu-24.04/*.tar.gz
+          if-no-files-found: error
+
+  android:
+    name: APK (Android)
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    environment: release
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-toolchain
+      - name: Alvos do Android e cargo-ndk
+        run: |
+          rustup target add aarch64-linux-android x86_64-linux-android
+          cargo install cargo-ndk --version 4.1.2 --locked
+      - name: Compilar e assinar
+        env:
+          KEYSTORE_BASE64: ${{ secrets.EVERYDESK_ANDROID_KEYSTORE_BASE64 }}
+          EVERYDESK_ANDROID_KEYSTORE_PASSWORD: ${{ secrets.EVERYDESK_ANDROID_KEYSTORE_PASSWORD }}
+          EVERYDESK_ANDROID_KEY_PASSWORD: ${{ secrets.EVERYDESK_ANDROID_KEYSTORE_PASSWORD }}
+          EVERYDESK_ANDROID_KEY_ALIAS: everydesk
+        run: |
+          set -euo pipefail
+          export EVERYDESK_ANDROID_KEYSTORE=$RUNNER_TEMP/release.p12
+          trap 'rm -f "$EVERYDESK_ANDROID_KEYSTORE"' EXIT
+          (umask 077; printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$EVERYDESK_ANDROID_KEYSTORE")
+          packaging/local-build/android.sh
+          apksigner=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          "$apksigner" verify --print-certs dist/*/android/*.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android
+          path: dist/*/android/*.apk
+          if-no-files-found: error
+
+  control-plane:
+    name: Control Plane (imagem OCI e kit)
+    needs: preflight
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/build-toolchain
+        with:
+          flutter: "false"
+      - run: packaging/local-build/cp-image.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: control-plane
+          path: |
+            dist/*/control-plane/*.tar
+            dist/*/control-plane/*.tar.gz
+          if-no-files-found: error
+
+  msi:
+    name: MSI do agente Windows
+    needs: preflight
+    runs-on: windows-2025
+    timeout-minutes: 60
+    environment: release
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+      # Certificado de assinatura de código (PFX em base64) e senha; sem a URL do carimbo de tempo, a
+      # assinatura sai sem carimbo.
+      PFX_BASE64: ${{ secrets.EVERYDESK_CODESIGN_PFX_BASE64 }}
+      PFX_PASSWORD: ${{ secrets.EVERYDESK_CODESIGN_PFX_PASSWORD }}
+      TSA_URL: ${{ vars.EVERYDESK_AUTHENTICODE_TSA_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Compilar agente e atualizador
+        shell: pwsh
+        run: |
+          $env:RUSTFLAGS = "--remap-path-prefix=$env:GITHUB_WORKSPACE=C:\build"
+          cargo build --release --locked --target x86_64-pc-windows-msvc -p everydesk-agent-win -p everydesk-update
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: WiX
+        run: |
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.Util.wixext/5.0.2
+      - name: Gerar MSI
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          wix build -arch x64 -ext WixToolset.Util.wixext `
+            -d AgentExe=target\x86_64-pc-windows-msvc\release\everydesk-agent-win.exe `
+            -d UpdaterExe=target\x86_64-pc-windows-msvc\release\everydesk-update.exe `
+            -o "dist\EveryDesk-Agent-$env:VERSION-x64.msi" packaging\msi\everydesk-agent.wxs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+      - name: Authenticode
+        if: env.PFX_BASE64 != ''
+        shell: pwsh
+        run: |
+          $pfx = Join-Path $env:RUNNER_TEMP "codesign.pfx"
+          [IO.File]::WriteAllBytes($pfx, [Convert]::FromBase64String($env:PFX_BASE64))
+          try {
+            $signtool = Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe" | Sort-Object FullName | Select-Object -Last 1
+            $signArgs = @("sign", "/fd", "SHA256", "/f", $pfx, "/p", $env:PFX_PASSWORD)
+            if ($env:TSA_URL) { $signArgs += @("/tr", $env:TSA_URL, "/td", "SHA256") }
+            Get-ChildItem dist\*.msi | ForEach-Object { & $signtool.FullName @signArgs $_.FullName; if ($LASTEXITCODE) { exit $LASTEXITCODE } }
+          } finally {
+            Remove-Item $pfx
+          }
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: windows
+          path: dist/*.msi
+          if-no-files-found: error
+
+  sbom:
+    name: SBOM CycloneDX
+    needs: preflight
+    runs-on: ubuntu-24.04
+    env:
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: cargo-cyclonedx@0.5.10
+      - name: Um SBOM por binário e alvo
+        run: |
+          set -euo pipefail
+          for target in x86_64-unknown-linux-gnu x86_64-pc-windows-msvc; do
+            cargo cyclonedx --format json --spec-version 1.5 --describe binaries --target "$target" --target-in-filename
+          done
+          mkdir -p sbom
+          find crates -name '*.cdx.json' -exec cp {} sbom/ \;
+          tar czf "everydesk-$VERSION-sbom.tar.gz" sbom
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom
+          path: everydesk-*-sbom.tar.gz
+          if-no-files-found: error
+
+  update-manifest:
+    name: Manifesto do atualizador Windows (minisign)
+    needs: [preflight, msi]
+    if: startsWith(github.ref, 'refs/tags/v') && vars.EVERYDESK_UPDATE_BASE_URL != ''
+    runs-on: ubuntu-24.04
+    environment: release
+    env:
+      MINISIGN_KEY: ${{ secrets.EVERYDESK_RELEASE_MINISIGN_KEY }}
+      MINISIGN_PASSWORD: ${{ secrets.EVERYDESK_RELEASE_MINISIGN_PASSWORD }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: windows
+          path: dist
+      - name: Gerar manifesto (validade de 14 dias)
+        run: |
+          python3 - <<'PY'
+          import datetime, hashlib, json, os, pathlib
+          msi = next(pathlib.Path("dist").glob("*.msi"))
+          data = msi.read_bytes()
+          now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+          stamp = lambda t: t.isoformat().replace("+00:00", "Z")
+          manifest = {
+              "schema": 1,
+              "product": "everydesk-agent-win",
+              "channel": os.environ["UPDATE_CHANNEL"],
+              "version": os.environ["VERSION"],
+              "published_at": stamp(now),
+              "expires_at": stamp(now + datetime.timedelta(days=14)),
+              "artifacts": [{
+                  "platform": "windows-x86_64",
+                  "kind": "msi",
+                  "url": f'{os.environ["UPDATE_BASE_URL"].rstrip("/")}/{msi.name}',
+                  "sha256": hashlib.sha256(data).hexdigest(),
+                  "size": len(data),
+              }],
+          }
+          pathlib.Path("dist/manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
+          PY
+      - name: Assinar com minisign
+        if: env.MINISIGN_KEY != ''
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends minisign
+          key="$RUNNER_TEMP/release.key"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$MINISIGN_KEY" > "$key")
+          printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m dist/manifest.json -t "everydesk-agent-win $VERSION"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: update-manifest
+          path: |
+            dist/manifest.json
+            dist/manifest.json.minisig
+          if-no-files-found: error
+
+  publish:
+    name: Publicar a release
+    needs: [preflight, rpm, deb, android, control-plane, msi, sbom, update-manifest]
+    # O manifesto do atualizador é opcional: pulado não impede, com falha impede.
+    if: >-
+      !cancelled() && startsWith(github.ref, 'refs/tags/v') &&
+      needs.rpm.result == 'success' && needs.deb.result == 'success' &&
+      needs.android.result == 'success' && needs.control-plane.result == 'success' &&
+      needs.msi.result == 'success' && needs.sbom.result == 'success' &&
+      needs.update-manifest.result != 'failure'
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    env:
+      COSIGN_PRIVATE_KEY: ${{ secrets.EVERYDESK_COSIGN_PRIVATE_KEY }}
+      COSIGN_PASSWORD: ${{ secrets.EVERYDESK_COSIGN_PASSWORD }}
+      VERSION: ${{ needs.preflight.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+      - name: Reunir os arquivos e somar os SHA-256
+        run: |
+          set -euo pipefail
+          mkdir release
+          # -n com a conferência: dois arquivos de mesmo nome apagariam um deles em silêncio.
+          find artifacts -type f -exec cp -n {} release/ \;
+          test "$(find artifacts -type f | wc -l)" -eq "$(find release -type f | wc -l)"
+          cd release
+          sha256sum -- * > "$RUNNER_TEMP/SHA256SUMS"
+          mv "$RUNNER_TEMP/SHA256SUMS" .
+          cat SHA256SUMS
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        if: env.COSIGN_PRIVATE_KEY != ''
+        with:
+          tool: cosign@3.1.4
+      - name: Assinar cada arquivo com cosign
+        if: env.COSIGN_PRIVATE_KEY != ''
+        run: |
+          set -euo pipefail
+          for file in release/*; do
+            cosign sign-blob --yes --key env://COSIGN_PRIVATE_KEY --tlog-upload=false \
+              --bundle "$file.sigstore.json" "$file" > /dev/null
+          done
+      - name: Criar a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cat > notes.txt <<TXT
+          EveryDesk $VERSION.
+
+          - Fedora 44: \`everydesk-$VERSION-1.fc44.x86_64.rpm\`
+          - Ubuntu 24.04 e KDE Neon: \`everydesk_${VERSION}_amd64.deb\`
+          - Android 10 ou mais novo: \`everydesk-$VERSION.apk\`
+          - Windows Pro, para diagnóstico do acesso remoto: \`EveryDesk-Agent-$VERSION-x64.msi\`
+          - Control Plane, para o servidor da empresa: \`everydesk-cp-$VERSION.oci.tar\` e o kit
+
+          Para conferir um arquivo baixado: \`sha256sum -c SHA256SUMS --ignore-missing\`.
+          TXT
+          # Rascunho até o último arquivo subir: quem baixa nunca vê a release pela metade.
+          gh release create "v$VERSION" --verify-tag --draft --title "EveryDesk $VERSION" --notes-file notes.txt release/*
+          gh release edit "v$VERSION" --draft=false --latest
+
+  manifest-refresh:
+    name: Renovar o manifesto do atualizador (validade curta)
+    if: github.event_name == 'schedule' && vars.EVERYDESK_UPDATE_BASE_URL != ''
+    runs-on: ubuntu-24.04
+    environment: release
+    permissions:
+      contents: write
+    env:
+      MINISIGN_KEY: ${{ secrets.EVERYDESK_RELEASE_MINISIGN_KEY }}
+      MINISIGN_PASSWORD: ${{ secrets.EVERYDESK_RELEASE_MINISIGN_PASSWORD }}
+      # Chave pública minisign de release, para conferir o manifesto antes de reassinar.
+      MINISIGN_PUBLIC_KEY: ${{ vars.EVERYDESK_RELEASE_MINISIGN_PUBKEY }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Baixar o manifesto da última release
+        run: |
+          set -euo pipefail
+          tag=$(gh release view --json tagName -q .tagName)
+          echo "TAG=$tag" >> "$GITHUB_ENV"
+          gh release download "$tag" --pattern 'manifest.json*' --dir current
+      - name: Conferir, renovar datas e reassinar
+        if: env.MINISIGN_KEY != '' && env.MINISIGN_PUBLIC_KEY != ''
+        run: |
+          set -euo pipefail
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends minisign
+          # Só renova o que a própria release assinou; manifesto adulterado interrompe o job.
+          minisign -V -P "$MINISIGN_PUBLIC_KEY" -m current/manifest.json -x current/manifest.json.minisig
+          python3 - <<'PY'
+          import datetime, json, pathlib
+          path = pathlib.Path("current/manifest.json")
+          manifest = json.loads(path.read_text())
+          now = datetime.datetime.now(datetime.timezone.utc).replace(microsecond=0)
+          stamp = lambda t: t.isoformat().replace("+00:00", "Z")
+          manifest["published_at"] = stamp(now)
+          manifest["expires_at"] = stamp(now + datetime.timedelta(days=14))
+          path.write_text(json.dumps(manifest, indent=2) + "\n")
+          PY
+          key="$RUNNER_TEMP/release.key"
+          trap 'rm -f "$key"' EXIT
+          (umask 077; printf '%s\n' "$MINISIGN_KEY" > "$key")
+          rm -f current/manifest.json.minisig
+          printf '%s\n' "$MINISIGN_PASSWORD" | minisign -S -s "$key" -m current/manifest.json -t "everydesk-agent-win ${TAG#v} (renovado)"
+          gh release upload "$TAG" current/manifest.json current/manifest.json.minisig --clobber
+          # O pacote cosign assinou o conteúdo anterior; um pacote vencido só confundiria a verificação.
+          gh release delete-asset "$TAG" manifest.json.sigstore.json --yes || true

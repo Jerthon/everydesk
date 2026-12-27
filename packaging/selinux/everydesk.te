@@ -1,0 +1,222 @@
+policy_module(everydesk, 0.1.0)
+
+########################################
+#
+# Declarações
+#
+
+type everydesk_t;
+type everydesk_exec_t;
+init_daemon_domain(everydesk_t, everydesk_exec_t)
+
+type everydesk_unit_file_t;
+systemd_unit_file(everydesk_unit_file_t)
+
+type everydesk_var_lib_t;
+files_type(everydesk_var_lib_t)
+
+type everydesk_log_t;
+logging_log_file(everydesk_log_t)
+
+type everydesk_etc_t;
+files_config_file(everydesk_etc_t)
+
+# /run/everydesk: socket do gancho pam_everydesk, criado pelo systemd (RuntimeDirectory).
+type everydesk_var_run_t;
+# Tipo de runtime: o systemd (init_t) precisa apagar /run/everydesk ao parar a unit.
+files_pid_file(everydesk_var_run_t)
+
+########################################
+#
+# Política local do everydesk-agentd
+#
+
+# CAP_KILL: último recurso do fail-closed para encerrar o servidor RDP.
+allow everydesk_t self:capability kill;
+# Ler /proc/<pid>/fd de outros usuários falha por DAC de qualquer forma; sem dontaudit, cada
+# tentativa viraria AVC e o próprio agente reportaria ED-SEL-001 falso.
+dontaudit everydesk_t self:capability { dac_override dac_read_search sys_ptrace };
+
+allow everydesk_t self:process { getsched signal };
+allow everydesk_t self:fifo_file rw_fifo_file_perms;
+allow everydesk_t self:unix_stream_socket create_stream_socket_perms;
+allow everydesk_t self:unix_dgram_socket create_socket_perms;
+allow everydesk_t self:netlink_route_socket r_netlink_socket_perms;
+# Hotplug de monitor exige reverificação imediata das invariantes.
+allow everydesk_t self:netlink_kobject_uevent_socket create_socket_perms;
+allow everydesk_t self:tcp_socket create_stream_socket_perms;
+allow everydesk_t self:udp_socket create_socket_perms;
+
+manage_dirs_pattern(everydesk_t, everydesk_var_lib_t, everydesk_var_lib_t)
+manage_files_pattern(everydesk_t, everydesk_var_lib_t, everydesk_var_lib_t)
+# Canal da matriz troca a versão vigente por rename de symlink.
+manage_lnk_files_pattern(everydesk_t, everydesk_var_lib_t, everydesk_var_lib_t)
+files_search_var_lib(everydesk_t)
+
+manage_dirs_pattern(everydesk_t, everydesk_log_t, everydesk_log_t)
+manage_files_pattern(everydesk_t, everydesk_log_t, everydesk_log_t)
+logging_search_logs(everydesk_t)
+
+list_dirs_pattern(everydesk_t, everydesk_etc_t, everydesk_etc_t)
+read_files_pattern(everydesk_t, everydesk_etc_t, everydesk_etc_t)
+
+# Sondas de ambiente: /proc, /proc/net, /sys/class/drm, os-release, enforce do SELinux.
+kernel_read_system_state(everydesk_t)
+kernel_read_network_state(everydesk_t)
+kernel_read_kernel_sysctls(everydesk_t)
+domain_read_all_domains_state(everydesk_t)
+dev_read_sysfs(everydesk_t)
+dev_read_urand(everydesk_t)
+selinux_get_enforce_mode(everydesk_t)
+
+files_read_etc_files(everydesk_t)
+files_read_usr_files(everydesk_t)
+libs_read_lib_files(everydesk_t)
+miscfiles_read_localization(everydesk_t)
+# Resolução de identidades AD/SSSD via NSS.
+auth_use_nsswitch(everydesk_t)
+logging_send_syslog_msg(everydesk_t)
+
+# Perfis do GRD são provisionados com grdctl.
+corecmd_search_bin(everydesk_t)
+corecmd_exec_bin(everydesk_t)
+
+# Canal opcional de saída para o Control Plane (HTTPS).
+corenet_tcp_connect_http_port(everydesk_t)
+sysnet_dns_name_resolve(everydesk_t)
+
+# sd_notify (READY/WATCHDOG): a unit é Type=notify com WatchdogSec=10s.
+gen_require(`
+	type init_t, init_var_run_t;
+')
+allow everydesk_t init_var_run_t:dir search_dir_perms;
+allow everydesk_t init_var_run_t:sock_file write_sock_file_perms;
+allow everydesk_t init_t:unix_dgram_socket sendto;
+# A unit usa NoNewPrivileges=yes: sem nnp_transition o processo fica em init_t, fora do confinamento e
+# sem acesso aos próprios arquivos (encontrado na VM de laboratório, T-150).
+allow init_t everydesk_t:process2 { nnp_transition nosuid_transition };
+# O xrdp gerenciado recebe xrdp.ini, certificado e chave por LoadCredential: quem lê é o systemd.
+allow init_t everydesk_var_lib_t:dir search_dir_perms;
+allow init_t everydesk_var_lib_t:file read_file_perms;
+
+# Backends de sistema (xrdp, GRD) sobem e descem por systemctl; quais units, quem decide é a allowlist
+# do polkit (50-everydesk.rules), não o SELinux.
+systemd_exec_systemctl(everydesk_t)
+systemd_search_unit_dirs(everydesk_t)
+# A sonda identifica o display manager pelo link display-manager.service e o primeiro boot pela unit do
+# plasma-setup; sem isso a combinação perde o DM e as entradas da matriz que o exigem nunca casam (visto em VM).
+systemd_read_unit_files(everydesk_t)
+
+optional_policy(`
+	# Versões dos backends instalados vêm de "rpm -q".
+	rpm_exec(everydesk_t)
+	rpm_read_db(everydesk_t)
+')
+
+optional_policy(`
+	dbus_system_bus_client(everydesk_t)
+	dbus_connect_system_bus(everydesk_t)
+')
+
+optional_policy(`
+	# Clientes da API (everydeskctl, painel, agente de sessão) rodam no domínio do usuário.
+	unconfined_dbus_chat(everydesk_t)
+	userdom_dbus_send_all_users(everydesk_t)
+')
+
+optional_policy(`
+	systemd_dbus_chat_logind(everydesk_t)
+')
+
+optional_policy(`
+	gen_require(`
+		type systemd_logind_t, systemd_logind_inhibit_var_run_t;
+	')
+	# Inibidor de suspensão (Inhibit): o logind devolve um FIFO por passagem de descritor. Sem estas
+	# regras o kernel descarta o FD em silêncio (a negação fica sob dontaudit) e a resposta chega sem ele.
+	allow everydesk_t systemd_logind_t:fd use;
+	allow everydesk_t systemd_logind_inhibit_var_run_t:fifo_file { getattr read write };
+')
+
+optional_policy(`
+	policykit_dbus_chat(everydesk_t)
+')
+
+optional_policy(`
+	firewalld_dbus_chat(everydesk_t)
+')
+
+optional_policy(`
+	# Parar/iniciar somente as units dos backends; a allowlist por nome fica na regra polkit.
+	gen_require(`
+		type systemd_unit_file_t;
+		class service { start stop status reload };
+	')
+	init_dbus_chat(everydesk_t)
+	allow everydesk_t systemd_unit_file_t:service { start stop status reload };
+')
+
+optional_policy(`
+	gen_require(`
+		type gnome_remote_desktop_t;
+		class dbus send_msg;
+	')
+	allow everydesk_t gnome_remote_desktop_t:dbus send_msg;
+	allow gnome_remote_desktop_t everydesk_t:dbus send_msg;
+	allow everydesk_t gnome_remote_desktop_t:process { signal sigkill };
+')
+
+optional_policy(`
+	# A sonda também reconhece o GRD pelo binário, sem depender do gerenciador de pacotes.
+	# Bloco separado: se o tipo sumir de uma versão da política, as regras de D-Bus acima continuam valendo.
+	gen_require(`
+		type gnome_remote_desktop_exec_t;
+	')
+	allow everydesk_t gnome_remote_desktop_exec_t:file getattr;
+')
+
+optional_policy(`
+	# xrdp não tem política própria e roda como unconfined_service_t.
+	gen_require(`
+		type unconfined_service_t;
+	')
+	allow everydesk_t unconfined_service_t:process { signal sigkill };
+')
+
+optional_policy(`
+	# krdpserver roda no domínio do usuário: o SELinux não distingue o servidor dos apps do
+	# usuário, então "só o servidor RDP" é garantido pelo agente (PID da unit do backend).
+	gen_require(`
+		type unconfined_t;
+	')
+	allow everydesk_t unconfined_t:process { signal sigkill };
+')
+
+allow everydesk_t everydesk_var_run_t:dir rw_dir_perms;
+manage_sock_files_pattern(everydesk_t, everydesk_var_run_t, everydesk_var_run_t)
+# Aviso de acesso remoto para a tela de login (/run/everydesk/login-notice), escrito por rename.
+manage_files_pattern(everydesk_t, everydesk_var_run_t, everydesk_var_run_t)
+
+optional_policy(`
+	# Worker do GDM/SDDM roda o pam_everydesk: só alcança o socket e conecta ao agente.
+	# A tela de bloqueio do usuário roda como unconfined_t e não precisa de regra.
+	gen_require(`
+		type xdm_t;
+	')
+	stream_connect_pattern(xdm_t, everydesk_var_run_t, everydesk_var_run_t, everydesk_t)
+	# O greeter do GDM lê o aviso de acesso remoto como banner tirado de arquivo (sem aspas aqui: o m4 as
+	# toma como fim do bloco).
+	read_files_pattern(xdm_t, everydesk_var_run_t, everydesk_var_run_t)
+	# O GFileMonitor do greeter vigia o arquivo por inotify para trocar o banner com a tela aberta.
+	allow xdm_t everydesk_var_run_t:dir watch;
+	allow xdm_t everydesk_var_run_t:file watch;
+')
+
+optional_policy(`
+	# O passwd roda o pam_everydesk na fase password e entrega ao agente o hash NT da senha nova
+	# (servidor próprio). Só alcança o socket e conecta.
+	gen_require(`
+		type passwd_t;
+	')
+	stream_connect_pattern(passwd_t, everydesk_var_run_t, everydesk_var_run_t, everydesk_t)
+')

@@ -1,0 +1,40 @@
+// Privilégios do everydesk-agentd (ADR-024): o agente roda como "everydesk", sem root,
+// e recebe somente o necessário para o fail-closed e para gerir os backends. Tudo o mais segue os
+// defaults do polkit. ES5 puro (o motor do polkit pode ser duktape) e escopo próprio, porque todos
+// os arquivos de regras compartilham o mesmo contexto global.
+(function () {
+    // xrdp.service só é religado ao devolver o xrdp do administrador; o produto usa everydesk-xrdp.service.
+    var units = ["gnome-remote-desktop.service", "xrdp.service", "everydesk-xrdp.service"];
+    // Sessão GNOME headless do titular de um endpoint VIRTUAL_HEADLESS (unit do GDM, instância = usuário).
+    var headlessSession = /^gnome-headless-session@[a-z_][a-z0-9_.-]*\.service$/;
+
+    var actions = [
+        "org.freedesktop.login1.lock-sessions",
+        // Devolver o seat à sessão do titular quando uma conexão negada já tinha ido ao greeter.
+        "org.freedesktop.login1.chvt",
+        "org.freedesktop.login1.inhibit-block-sleep",
+        "org.gnome.remotedesktop.configure-system-daemon",
+        // firewalld não informa zona/serviço ao polkit; a restrição às zonas e serviços do
+        // produto fica no agente.
+        "org.fedoraproject.FirewallD1.config",
+        "org.fedoraproject.FirewallD1.config.info",
+        "org.fedoraproject.FirewallD1.info"
+    ];
+
+    polkit.addRule(function (action, subject) {
+        if (subject.user !== "everydesk") {
+            return polkit.Result.NOT_HANDLED;
+        }
+        if (actions.indexOf(action.id) >= 0) {
+            return polkit.Result.YES;
+        }
+        // Allowlist por nome de unit: o agente nunca controla units arbitrárias do sistema.
+        if (action.id === "org.freedesktop.systemd1.manage-units") {
+            var unit = action.lookup("unit") || "";
+            if (units.indexOf(unit) >= 0 || headlessSession.test(unit)) {
+                return polkit.Result.YES;
+            }
+        }
+        return polkit.Result.NOT_HANDLED;
+    });
+})();

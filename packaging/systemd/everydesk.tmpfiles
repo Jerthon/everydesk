@@ -1,0 +1,5 @@
+#Type Path                Mode User      Group     Age
+d     /var/lib/everydesk  0750 everydesk everydesk -
+d     /var/log/everydesk  0750 everydesk everydesk -
+# Configuração legível pelo agente, alterável só por root.
+d     /etc/everydesk      0750 root      everydesk -

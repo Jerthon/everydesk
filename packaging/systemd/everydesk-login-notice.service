@@ -1,0 +1,13 @@
+# Faixa de aviso de acesso remoto sobre o greeter do Plasma Login. Só a sessão do greeter
+# puxa plasma-login-wayland.target (link em plasma-login-wayland.target.wants); nas sessões de usuário a
+# unit fica parada. Mesmo encaixe do plasma-wallpaper.service do Plasma Login.
+[Unit]
+Description=EveryDesk: aviso de acesso remoto na tela de login
+PartOf=plasma-login-wayland.target
+After=plasma-login-kwin_wayland.service
+
+[Service]
+ExecStart=/usr/libexec/everydesk/everydesk-login-notice
+Restart=on-failure
+RestartSec=2
+Slice=background.slice

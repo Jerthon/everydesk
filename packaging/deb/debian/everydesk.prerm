@@ -1,0 +1,13 @@
+#!/bin/sh
+set -e
+
+# Só na remoção (não em upgrade): fecha endpoints e devolve a configuração dos backends enquanto o
+# agente roda, e tira o gancho das pilhas PAM antes de o módulo sumir.
+if [ "$1" = "remove" ]; then
+    /usr/bin/everydeskctl deprovision --yes >/dev/null 2>&1 || true
+    /usr/libexec/everydesk/everydesk-pam-setup remove || true
+fi
+
+#DEBHELPER#
+
+exit 0

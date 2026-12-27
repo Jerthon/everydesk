@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block subtitle %}
+  <p class="subtitle">{{ summary }}</p>
+{%- endblock %}
+{% block actions %}
+{%- if layout.is_admin %}
+  <div class="page-actions"><a class="button" href="/console/devices/tokens/new">{% include "icons/plus.svg" %}{{ t.hosts_new_token() }}</a></div>
+{%- endif %}
+{%- endblock %}
+{% block content %}
+<section class="panel">
+{%- if hosts.is_empty() %}
+  <div class="panel-body">
+    <p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.hosts_empty() }}{% if layout.is_admin %} <a href="/console/devices/tokens/new">{{ t.hosts_empty_cta() }}</a>{% endif %}</span></p>
+  </div>
+{%- else %}
+  <div class="table-wrap tall">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_host() }}</th><th scope="col">{{ t.col_agent() }}</th><th scope="col">{{ t.col_health() }}</th><th scope="col">{{ t.col_private_session() }}</th><th scope="col" class="num">{{ t.col_sessions() }}</th><th scope="col">{{ t.col_last_seen() }}</th></tr></thead>
+    <tbody>
+    {%- for h in hosts %}
+    <tr>
+      <td><span class="cell-line"><a class="cell-main" href="/console/hosts/{{ h.id }}">{{ h.name }}</a>{% if !h.active %}<span class="badge plain {{ h.status_css }}">{{ h.status }}</span>{% endif %}</span><span class="cell-sub nowrap">{{ h.os }}</span></td>
+      <td><code>{{ h.agent_version }}</code></td>
+      <td><span class="status {{ h.health_css }}">{{ h.health }}</span></td>
+      <td><span class="badge {{ h.private_css }}" title="{{ h.private_raw }}">{{ h.private_label }}</span></td>
+      <td class="num">{{ h.live_sessions }}</td>
+      <td><span class="cell-line">{% if h.online %}<span class="badge plain ok">{{ t.status_online() }}</span>{% else %}<span class="badge plain">{{ t.status_offline() }}</span>{% endif %}<span class="muted" title="{{ h.last_seen }}">{{ h.age }}</span></span></td>
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+{%- endif %}
+</section>
+<p class="notice">{% include "icons/info.svg" %}<span>{{ t.hosts_info() }}</span></p>
+{% endblock %}

@@ -1,0 +1,8 @@
+/usr/libexec/everydesk/everydesk-agentd	--	gen_context(system_u:object_r:everydesk_exec_t,s0)
+
+/usr/lib/systemd/system/everydesk-agentd\.service	--	gen_context(system_u:object_r:everydesk_unit_file_t,s0)
+
+/var/lib/everydesk(/.*)?	gen_context(system_u:object_r:everydesk_var_lib_t,s0)
+/var/log/everydesk(/.*)?	gen_context(system_u:object_r:everydesk_log_t,s0)
+/etc/everydesk(/.*)?	gen_context(system_u:object_r:everydesk_etc_t,s0)
+/run/everydesk(/.*)?	gen_context(system_u:object_r:everydesk_var_run_t,s0)

@@ -1,0 +1,83 @@
+#!/usr/bin/make -f
+# Executado na raiz do repositório com este diretório copiado para ./debian:
+#   cp -r packaging/deb/debian debian && dpkg-buildpackage -b -us -uc
+
+include /usr/share/dpkg/architecture.mk
+
+CRATES := -p everydesk-agentd -p everydesk-session-agent -p everydesk-ctl -p pam-everydesk -p everydesk-lan
+# Servidor RDP próprio: workspace separado (SPEC §6.18), com o mesmo vendor.
+RDPD := --manifest-path crates/everydesk-rdpd/Cargo.toml --target-dir target/rdpd
+PKG := debian/everydesk
+APP := $(PKG)/usr/lib/everydesk/app
+
+# Com ./vendor (cargo vendor) o build fica offline, como exigem os builders sem rede.
+CARGO_SOURCE := $(if $(wildcard vendor),--offline \
+	--config 'source.crates-io.replace-with="vendored-sources"' \
+	--config 'source.vendored-sources.directory="vendor"')
+
+%:
+	dh $@ --with installsysusers
+
+override_dh_auto_clean:
+
+# O dh_clean apaga *.orig na árvore inteira; no vendor/ esses arquivos entram no .cargo-checksum.json.
+override_dh_clean:
+	dh_clean -Xvendor/
+
+# Chave pública de release embutida nos binários (matriz e atualização).
+export EVERYDESK_MATRIX_PUBKEY := $(shell sed -n 2p packaging/config/matrix-keys.d/everydesk-release.pub)
+export EVERYDESK_RELEASE_PUBKEY := $(EVERYDESK_MATRIX_PUBKEY)
+
+override_dh_auto_build:
+	cargo build --release --locked $(CARGO_SOURCE) $(CRATES)
+	cargo build --release --locked $(CARGO_SOURCE) $(RDPD)
+
+override_dh_auto_test:
+ifeq (,$(filter nocheck,$(DEB_BUILD_OPTIONS)))
+	cargo test --release --locked $(CARGO_SOURCE) $(CRATES)
+	cargo test --release --locked $(CARGO_SOURCE) $(RDPD)
+endif
+
+override_dh_auto_install:
+ifneq (,$(filter pkg.everydesk.flutter,$(DEB_BUILD_PROFILES)))
+	# Bundle pronto da CI: executável + lib/ + data/; o runner acha as bibliotecas por $ORIGIN/lib.
+	install -d $(APP) $(PKG)/usr/bin
+	tar -xzf debian/bundles/everydesk-app-linux-x64.tar.gz -C $(APP) --strip-components=1
+	ln -s ../lib/everydesk/app/everydesk $(PKG)/usr/bin/everydesk
+	install -Dpm 0644 packaging/desktop/org.everydesk.EveryDesk.desktop $(PKG)/usr/share/applications/org.everydesk.EveryDesk.desktop
+	install -Dpm 0644 packaging/icons/org.everydesk.EveryDesk.png $(PKG)/usr/share/icons/hicolor/256x256/apps/org.everydesk.EveryDesk.png
+	# O app sobe no login só na bandeja (T-236), no lugar do antigo everydesk-panel.
+	install -Dpm 0644 packaging/desktop/everydesk-autostart.desktop $(PKG)/etc/xdg/autostart/org.everydesk.EveryDesk.desktop
+	echo 'everydesk:AppDepends=libegl1, libgles2, libgl1' >> debian/everydesk.substvars
+endif
+
+# Bibliotecas privadas do bundle Flutter (lib/ ao lado do executável) não viram dependência; as do
+# sistema que elas usam (GTK, D-Bus, libstdc++) sim.
+override_dh_shlibdeps:
+	dh_shlibdeps -l$(CURDIR)/$(APP)/lib
+
+# O libapp.so é o snapshot AOT do Dart: strip o corrompe.
+override_dh_strip:
+	dh_strip -Xusr/lib/everydesk/app
+
+override_dh_dwz:
+	dh_dwz -Xusr/lib/everydesk/app
+
+# dh_install não renomeia; sysusers/tmpfiles precisam chegar como everydesk.conf para
+# dh_installsysusers e dh_installtmpfiles gerarem os trechos de postinst.
+execute_after_dh_install:
+	# Nome que as pilhas PAM usam (o cargo gera libpam_everydesk.so), no diretório do libpam-modules do 24.04.
+	install -Dpm 0644 target/release/libpam_everydesk.so $(PKG)/usr/lib/$(DEB_HOST_MULTIARCH)/security/pam_everydesk.so
+	install -Dpm 0755 packaging/pam/everydesk-pam-setup $(PKG)/usr/libexec/everydesk/everydesk-pam-setup
+	install -Dpm 0755 target/rdpd/release/everydesk-rdpd $(PKG)/usr/libexec/everydesk/everydesk-rdpd
+	# Em /etc vira conffile: o administrador pode trocar a pilha.
+	install -Dpm 0644 packaging/pam/everydesk-rdp.debian $(PKG)/etc/pam.d/everydesk-rdp
+	install -Dpm 0644 packaging/systemd/everydesk-lan.sysusers debian/everydesk-lan/usr/lib/sysusers.d/everydesk-lan.conf
+	install -Dpm 0644 packaging/systemd/everydesk.sysusers $(PKG)/usr/lib/sysusers.d/everydesk.conf
+	install -Dpm 0644 packaging/systemd/everydesk.tmpfiles $(PKG)/usr/lib/tmpfiles.d/everydesk.conf
+	dh_apparmor --profile-name=usr.libexec.everydesk.everydesk-agentd -peverydesk
+
+override_dh_installsystemd:
+	dh_installsystemd -peverydesk everydesk-agentd.service
+	# Opcional e desligado: só sobe depois de pareamento explícito em /etc/everydesk/lan.toml.
+	dh_installsystemd -peverydesk-lan --no-enable --no-start everydesk-lan.service

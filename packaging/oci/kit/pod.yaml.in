@@ -1,0 +1,182 @@
+# Pod do Control Plane (PostgreSQL 17, Keycloak 26.4 e CP), gerado por prepare.sh a partir de pod.yaml.in.
+# Subir/atualizar: podman kube play --replace @PLAY_FLAGS@@DIR@/pod.yaml   ·   parar: podman kube down @DIR@/pod.yaml
+# O volume everydesk-cp-pgdata (banco) sobrevive a `kube down` e `--replace`.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: everydesk-cp
+  labels:
+    app: everydesk-cp
+spec:
+  # OnFailure: o contêiner `migrate` termina com sucesso e não volta; os demais voltam se caírem.
+  restartPolicy: OnFailure
+  # O nome público resolve para o próprio pod: o CP consulta o Keycloak pelo mesmo emissor dos tokens,
+  # sem sair do pod.
+  hostAliases:
+    - ip: 127.0.0.1
+      hostnames:
+        - "@NAME@"
+  containers:
+    - name: postgres
+      image: @POSTGRES_IMAGE@
+      # Só o loopback do pod: o banco nunca é publicado no host.
+      args: ["postgres", "-c", "listen_addresses=127.0.0.1"]
+      env:
+        - name: POSTGRES_PASSWORD_FILE
+          value: /run/secrets/postgres/superuser-password
+      volumeMounts:
+        - name: pgdata
+          mountPath: /var/lib/postgresql/data
+        - name: initdb
+          mountPath: /docker-entrypoint-initdb.d
+          readOnly: true
+        - name: postgres-secrets
+          mountPath: /run/secrets/postgres
+          readOnly: true
+        - name: postgres-init-secrets
+          mountPath: /run/secrets/postgres-init
+          readOnly: true
+
+    - name: keycloak
+      image: @KEYCLOAK_IMAGE@
+      # Segredos lidos de arquivo na hora de iniciar, fora da definição do contêiner (podman inspect).
+      command: ["/bin/bash", "-c"]
+      args:
+        - |
+          export KC_DB_PASSWORD="$(cat /run/secrets/keycloak/db-password)"
+          export KC_BOOTSTRAP_ADMIN_CLIENT_SECRET="$(cat /run/secrets/keycloak/admin-client-secret)"
+          exec /opt/keycloak/bin/kc.sh start --import-realm
+      env:
+        - name: KC_DB
+          value: postgres
+        - name: KC_DB_URL
+          value: jdbc:postgresql://127.0.0.1:5432/keycloak
+        - name: KC_DB_USERNAME
+          value: keycloak
+        - name: KC_HOSTNAME
+          value: "@SSO_URL@"
+        - name: KC_HTTP_ENABLED
+          value: "false"
+        - name: KC_HTTPS_PORT
+          value: "@SSO_PORT@"
+        - name: KC_HTTPS_CERTIFICATE_FILE
+          value: /etc/everydesk-kc/tls/tls.crt
+        - name: KC_HTTPS_CERTIFICATE_KEY_FILE
+          value: /etc/everydesk-kc/tls/tls.key
+        - name: KC_HEALTH_ENABLED
+          value: "true"
+        # Instância única: sem cluster Infinispan (que abriria a porta 57800 no pod).
+        - name: KC_CACHE
+          value: local
+        # Conta de serviço que só o contêiner `cli` usa (create-user); nenhuma senha humana em arquivo.
+        - name: KC_BOOTSTRAP_ADMIN_CLIENT_ID
+          value: everydesk-cli
+      ports:
+        - containerPort: @SSO_PORT@
+          hostPort: @SSO_PORT@
+          hostIP: "@BIND@"
+      volumeMounts:
+        - name: keycloak-import
+          mountPath: /opt/keycloak/data/import
+          readOnly: true
+        - name: keycloak-tls
+          mountPath: /etc/everydesk-kc/tls
+          readOnly: true
+        - name: keycloak-secrets
+          mountPath: /run/secrets/keycloak
+          readOnly: true
+
+    - name: migrate
+      image: @CP_IMAGE@
+      args: ["migrate"]
+      volumeMounts:
+        - name: cp-config-file
+          mountPath: /etc/everydesk-cp/cp.toml
+          readOnly: true
+        - name: migrate-secrets
+          mountPath: /run/secrets/everydesk-cp
+          readOnly: true
+
+    # Linha de comando de administração (podman exec -it everydesk-cp-cli everydesk-cp create-user). Só
+    # ele recebe o segredo da conta de serviço do Keycloak; fica parado até alguém entrar.
+    - name: cli
+      image: @CP_IMAGE@
+      command: ["sleep", "infinity"]
+      volumeMounts:
+        - name: cp-config-file
+          mountPath: /etc/everydesk-cp/cp.toml
+          readOnly: true
+        - name: cp-trust
+          mountPath: /etc/everydesk-cp/trust
+          readOnly: true
+        - name: cli-secrets
+          mountPath: /run/secrets/everydesk-cp
+          readOnly: true
+
+    - name: cp
+      image: @CP_IMAGE@
+      args: ["serve"]
+      ports:
+        - containerPort: 8443
+          hostPort: @CP_PORT@
+          hostIP: "@BIND@"
+      volumeMounts:
+        - name: cp-config
+          mountPath: /etc/everydesk-cp
+          readOnly: true
+        - name: cp-secrets
+          mountPath: /run/secrets/everydesk-cp
+          readOnly: true
+
+  volumes:
+    - name: pgdata
+      persistentVolumeClaim:
+        claimName: everydesk-cp-pgdata
+    - name: initdb
+      hostPath:
+        path: @DIR@/postgres/initdb
+        type: Directory
+    - name: postgres-secrets
+      hostPath:
+        path: @DIR@/secrets/postgres
+        type: Directory
+    - name: postgres-init-secrets
+      hostPath:
+        path: @DIR@/secrets/postgres-init
+        type: Directory
+    - name: keycloak-import
+      hostPath:
+        path: @DIR@/keycloak/import
+        type: Directory
+    - name: keycloak-tls
+      hostPath:
+        path: @DIR@/keycloak/tls
+        type: Directory
+    - name: keycloak-secrets
+      hostPath:
+        path: @DIR@/secrets/keycloak
+        type: Directory
+    - name: cp-config
+      hostPath:
+        path: @DIR@/cp/etc
+        type: Directory
+    - name: cp-config-file
+      hostPath:
+        path: @DIR@/cp/etc/cp.toml
+        type: File
+    - name: cp-secrets
+      hostPath:
+        path: @DIR@/secrets/cp
+        type: Directory
+    - name: migrate-secrets
+      hostPath:
+        path: @DIR@/secrets/migrate
+        type: Directory
+    - name: cp-trust
+      hostPath:
+        path: @DIR@/cp/etc/trust
+        type: Directory
+    - name: cli-secrets
+      hostPath:
+        path: @DIR@/secrets/cli
+        type: Directory

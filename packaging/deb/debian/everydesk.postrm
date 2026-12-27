@@ -1,0 +1,11 @@
+#!/bin/sh
+set -e
+
+# purge é a remoção explícita de tudo; em remove o estado fica para uma reinstalação.
+if [ "$1" = "purge" ]; then
+    rm -rf /var/lib/everydesk /var/log/everydesk /etc/everydesk
+fi
+
+#DEBHELPER#
+
+exit 0

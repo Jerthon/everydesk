@@ -1,0 +1,28 @@
+# Política do agente EveryDesk. Invariantes de privacidade aparecem só para auditoria:
+# o agente recusa o arquivo se algum deles for false.
+schema_version = 1
+profile = "corporate"
+version = 0
+physical_screen_private_by_default = true
+fail_closed_on_curtain_loss = true
+share_requires_remote_consent = true
+lock_on_disconnect = true
+local_input_blocked = true
+local_audio_muted = true
+allow_takeover_unlocked = true
+audio_out = true
+microphone_in = true
+camera_in = true
+host_microphone = false
+physical_share_allowed = true
+share_max_minutes = 60
+allow_tofu = false
+idle_timeout_minutes = 60
+telemetry = false
+inhibit_sleep_during_remote = true
+handoff_timeout_secs = 15
+audit_retention_days = 180
+
+[clipboard]
+client_to_host = false
+host_to_client = false

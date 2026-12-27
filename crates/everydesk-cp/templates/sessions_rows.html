@@ -1,0 +1,13 @@
+{%- for s in rows %}
+<tr>
+  <td><code>{{ s.short }}</code></td>
+  <td>{{ s.user }}</td>
+  <td><a class="nowrap" href="/console/hosts/{{ s.host_id }}">{{ s.host }}</a><span class="cell-sub">{{ s.client_kind }}</span></td>
+  <td><code class="dim">{{ s.mode }}</code></td>
+  <td><span class="badge {{ s.privacy_css }}">{{ s.privacy }}</span></td>
+  <td>{{ s.started }}</td>
+  <td class="actions">{% if s.revoking %}<span class="badge plain warn">{{ t.sessions_revoking() }}</span>{% else %}<form method="post" action="/console/sessions/{{ s.id }}/revoke"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"><button type="submit" class="danger small">{{ t.action_revoke() }}</button></form>{% endif %}</td>
+</tr>
+{%- else %}
+<tr><td colspan="7" class="empty">{{ t.sessions_empty() }}</td></tr>
+{%- endfor %}

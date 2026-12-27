@@ -1,0 +1,45 @@
+[package]
+name = "everydesk-update"
+description = "Atualização assinada (manifesto minisign), staging, rollback e canal da matriz de homologação."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = ["net"]
+# Rede separada em feature: sem ela o crate compila para Windows sem toolchain C (o ring exige uma),
+# o que permite checar o instalador MSI a partir do Linux.
+net = ["dep:reqwest", "dep:rustls"]
+
+[[bin]]
+name = "everydesk-update"
+path = "src/bin/everydesk-update.rs"
+required-features = ["net"]
+
+[dependencies]
+anyhow.workspace = true
+clap.workspace = true
+everydesk-core.workspace = true
+hex.workspace = true
+minisign-verify.workspace = true
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider"], optional = true }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"], optional = true }
+semver = { version = "1.0.28", features = ["serde"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+url = "2.5.9"
+
+[dev-dependencies]
+minisign.workspace = true
+tempfile.workspace = true

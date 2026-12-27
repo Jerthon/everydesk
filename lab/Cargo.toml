@@ -1,0 +1,58 @@
+# Workspace separado do produto: ferramentas de laboratório não entram nos
+# artefatos distribuídos nem herdam as dependências do workspace principal.
+[workspace]
+resolver = "3"
+members = [
+    "canary-pattern",
+    "canary-apps",
+    "session-integrity-probe",
+    "privacy-lab",
+    "hid-emulator",
+    "netbench-server",
+]
+# O cliente da bancada usa o motor do produto (família IronRDP nova); o servidor de marcadores usa o
+# ironrdp-server publicado (família antiga). As duas não resolvem juntas: workspaces separados.
+exclude = ["netbench"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+canary-pattern = { path = "canary-pattern" }
+
+anyhow = "1"
+base64 = "0.23"
+clap = { version = "4", features = ["derive"] }
+hex = "0.4"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg"] }
+rayon = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+# Sem libudev: o emulador é aberto pelo caminho do dispositivo e a bancada não
+# precisa de cabeçalhos de sistema para compilar.
+serialport = { version = "4", default-features = false }
+sha2 = "0.11"
+# Backends com dlopen e sem decorações client-side: compila sem bibliotecas de
+# desenvolvimento gráficas e a janela é sempre tela cheia.
+softbuffer = { version = "0.4", default-features = false, features = ["wayland", "wayland-dlopen", "x11", "x11-dlopen"] }
+tempfile = "3"
+v4l = "0.14"
+winit = { version = "0.30", default-features = false, features = ["rwh_06", "wayland", "wayland-dlopen", "x11"] }
+
+# Decodificar e codificar PNG sem otimização triplica o tempo dos testes
+# sintéticos; só as dependências são otimizadas, o código da bancada segue depurável.
+[profile.dev.package."*"]
+opt-level = 2
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"

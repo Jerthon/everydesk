@@ -1,0 +1,11 @@
+Name:	plasmashell
+Umask:	0022
+State:	S (sleeping)
+Tgid:	2790
+Ngid:	0
+Pid:	2790
+PPid:	2402
+TracerPid:	0
+Uid:	1001	1001	1001	1001
+Gid:	1001	1001	1001	1001
+FDSize:	128

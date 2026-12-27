@@ -1,0 +1,140 @@
+{
+  "schema": 1,
+  "taken_at_unix_ms": 1795370000000,
+  "boot_id": "6d1c2b3a-4e5f-4a6b-8c7d-9e0f1a2b3c4d",
+  "uid": 1001,
+  "target": {
+    "id": "3",
+    "uid": 1001,
+    "seat": "seat0",
+    "vt": 2,
+    "type": "wayland",
+    "class": "user",
+    "state": "active",
+    "active": true,
+    "locked_hint": false,
+    "leader": 2310,
+    "timestamp": "Sun 2026-11-22 09:00:00 -03",
+    "timestamp_monotonic_us": 21456789,
+    "scope": "session-3.scope",
+    "remote": false,
+    "service": "sddm"
+  },
+  "target_error": null,
+  "uid_sessions": [
+    {
+      "id": "3",
+      "uid": 1001,
+      "seat": "seat0",
+      "vt": 2,
+      "type": "wayland",
+      "class": "user",
+      "state": "active",
+      "active": true,
+      "locked_hint": false,
+      "leader": 2310,
+      "timestamp": "Sun 2026-11-22 09:00:00 -03",
+      "timestamp_monotonic_us": 21456789,
+      "scope": "session-3.scope",
+      "remote": false,
+      "service": "sddm"
+    },
+    {
+      "id": "4",
+      "uid": 1001,
+      "seat": null,
+      "vt": null,
+      "type": "unspecified",
+      "class": "manager",
+      "state": "active",
+      "active": true,
+      "locked_hint": false,
+      "leader": 2402,
+      "timestamp": "Sun 2026-11-22 09:00:01 -03",
+      "timestamp_monotonic_us": 21500000,
+      "scope": null,
+      "remote": null,
+      "service": null
+    }
+  ],
+  "processes": [
+    {
+      "pid": 2310,
+      "uid": 0,
+      "comm": "sddm-helper",
+      "starttime_ticks": 2145000,
+      "cgroup": "/user.slice/user-1001.slice/session-3.scope",
+      "scope": "session-3.scope"
+    },
+    {
+      "pid": 2330,
+      "uid": 1001,
+      "comm": "startplasma-way",
+      "starttime_ticks": 2146000,
+      "cgroup": "/user.slice/user-1001.slice/session-3.scope",
+      "scope": "session-3.scope"
+    },
+    {
+      "pid": 2402,
+      "uid": 1001,
+      "comm": "systemd",
+      "starttime_ticks": 2150000,
+      "cgroup": "/user.slice/user-1001.slice/user@1001.service/init.scope",
+      "scope": "init.scope"
+    },
+    {
+      "pid": 2650,
+      "uid": 1001,
+      "comm": "kwin_wayland",
+      "starttime_ticks": 2160000,
+      "cgroup": "/user.slice/user-1001.slice/user@1001.service/session.slice/plasma-kwin_wayland.service",
+      "scope": "plasma-kwin_wayland.service"
+    },
+    {
+      "pid": 2790,
+      "uid": 1001,
+      "comm": "plasmashell",
+      "starttime_ticks": 2170000,
+      "cgroup": "/user.slice/user-1001.slice/user@1001.service/session.slice/plasma-plasmashell.service",
+      "scope": "plasma-plasmashell.service"
+    },
+    {
+      "pid": 3100,
+      "uid": 1001,
+      "comm": "konsole",
+      "starttime_ticks": 2500000,
+      "cgroup": "/user.slice/user-1001.slice/user@1001.service/app.slice/app-org.kde.konsole@0a1b.scope",
+      "scope": "app-org.kde.konsole@0a1b.scope"
+    },
+    {
+      "pid": 3150,
+      "uid": 1001,
+      "comm": "ed-canary-state",
+      "starttime_ticks": 2600000,
+      "cgroup": "/user.slice/user-1001.slice/user@1001.service/app.slice/app-org.kde.konsole@0a1b.scope",
+      "scope": "app-org.kde.konsole@0a1b.scope"
+    }
+  ],
+  "drm_connectors": [
+    {
+      "name": "card1-DP-1",
+      "status": "connected",
+      "enabled": "enabled",
+      "dpms": "On"
+    },
+    {
+      "name": "card1-HDMI-A-1",
+      "status": "connected",
+      "enabled": "enabled",
+      "dpms": "On"
+    }
+  ],
+  "canary": {
+    "pid": 3150,
+    "starttime_ticks": 2600000,
+    "uptime_ms": 60000,
+    "counter": 600,
+    "doc_sha256": "da2925639d7c34821ae327994d00ffb872cedd31942f5556d3c7553d53a734fa"
+  },
+  "canary_error": null
+}

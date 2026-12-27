@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{ t.tag() }}"{% if let Some(theme) = theme.attr() %} data-theme="{{ theme }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta http-equiv="refresh" content="0;url={{ target }}">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="{{ theme.color_scheme() }}">
+<title>{{ t.auth_signing_in() }} · EveryDesk</title>
+<link rel="icon" href="/console/static/app-icon.png" type="image/png">
+<link rel="stylesheet" href="/console/static/console.css">
+</head>
+<body class="standalone">
+<main class="card">
+  <a class="brand" href="/console/"><img src="/console/static/app-icon.png" alt="" width="36" height="36"><span class="brand-text"><span class="brand-name">EveryDesk</span><span class="brand-sub">Control Plane</span></span></a>
+  <div class="card-status ok">{% include "icons/check-circle.svg" %}</div>
+  <h1>{{ t.auth_login_done() }}</h1>
+  <p>{{ t.auth_login_done_note() }}</p>
+  <div class="form-actions"><a class="button" href="{{ target }}">{{ t.auth_open_console() }}</a></div>
+</main>
+</body>
+</html>

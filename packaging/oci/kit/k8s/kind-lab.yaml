@@ -1,0 +1,18 @@
+# Cluster kind de laboratório para o kit: publica as portas NodePort do CP (30443) e do Keycloak (30444)
+# em todas as interfaces desta máquina, para VMs da rede host-only também alcançarem o CP. O Docker encaminha
+# por DNAT, e o Service com externalTrafficPolicy Local entrega ao CP o IP real de quem conecta.
+#   kind create cluster --name everydesk --config k8s/kind-lab.yaml
+# Só para laboratório: em produção, use o cluster da empresa com LoadBalancer.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+    extraPortMappings:
+      - containerPort: 30443
+        hostPort: 30443
+        listenAddress: "0.0.0.0"
+        protocol: TCP
+      - containerPort: 30444
+        hostPort: 30444
+        listenAddress: "0.0.0.0"
+        protocol: TCP

@@ -1,0 +1,98 @@
+## <summary>EveryDesk: agente de sistema do host (everydesk-agentd).</summary>
+
+########################################
+## <summary>
+##	Trocar mensagens com o everydesk-agentd pelo D-Bus.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domínio autorizado.
+##	</summary>
+## </param>
+#
+interface(`everydesk_dbus_chat',`
+	gen_require(`
+		type everydesk_t;
+		class dbus send_msg;
+	')
+
+	allow $1 everydesk_t:dbus send_msg;
+	allow everydesk_t $1:dbus send_msg;
+')
+
+########################################
+## <summary>
+##	Ler o estado persistido do everydesk-agentd.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domínio autorizado.
+##	</summary>
+## </param>
+#
+interface(`everydesk_read_lib_files',`
+	gen_require(`
+		type everydesk_var_lib_t;
+	')
+
+	files_search_var_lib($1)
+	list_dirs_pattern($1, everydesk_var_lib_t, everydesk_var_lib_t)
+	read_files_pattern($1, everydesk_var_lib_t, everydesk_var_lib_t)
+')
+
+########################################
+## <summary>
+##	Ler os logs do everydesk-agentd.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domínio autorizado.
+##	</summary>
+## </param>
+#
+interface(`everydesk_read_log',`
+	gen_require(`
+		type everydesk_log_t;
+	')
+
+	logging_search_logs($1)
+	list_dirs_pattern($1, everydesk_log_t, everydesk_log_t)
+	read_files_pattern($1, everydesk_log_t, everydesk_log_t)
+')
+
+########################################
+## <summary>
+##	Administrar o ambiente do everydesk-agentd.
+## </summary>
+## <param name="domain">
+##	<summary>
+##	Domínio administrador.
+##	</summary>
+## </param>
+## <param name="role">
+##	<summary>
+##	Papel autorizado a gerenciar o domínio.
+##	</summary>
+## </param>
+## <rolecap/>
+#
+interface(`everydesk_admin',`
+	gen_require(`
+		type everydesk_t, everydesk_unit_file_t, everydesk_var_lib_t;
+		type everydesk_log_t, everydesk_etc_t;
+	')
+
+	allow $1 everydesk_t:process signal_perms;
+	ps_process_pattern($1, everydesk_t)
+
+	files_search_var_lib($1)
+	admin_pattern($1, everydesk_var_lib_t)
+	logging_search_logs($1)
+	admin_pattern($1, everydesk_log_t)
+	files_search_etc($1)
+	admin_pattern($1, everydesk_etc_t)
+
+	systemd_search_unit_dirs($1)
+	admin_pattern($1, everydesk_unit_file_t)
+	allow $1 everydesk_unit_file_t:service all_service_perms;
+')

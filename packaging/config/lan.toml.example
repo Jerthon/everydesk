@@ -1,0 +1,17 @@
+# /etc/everydesk/lan.toml — API de status do EveryDesk na LAN (T-507). Opcional.
+#
+# Habilitar:
+#   1. No cliente EveryDesk: `everydesk-cli lan identity` mostra a impressão do certificado do cliente.
+#   2. Cole a impressão em `paired` (uma por cliente) e copie este arquivo para /etc/everydesk/lan.toml
+#      (root:root, 0600): o systemd o lê como root e o entrega só ao serviço (LoadCredential).
+#   3. `systemctl enable --now everydesk-lan` e libere a porta no firewall só para a rede dos clientes.
+#   4. No host, depois do passo 3: `sudo /usr/libexec/everydesk/everydesk-lan fingerprint` e fixe essa
+#      impressão no cliente.
+#
+# A API mostra só o estado de privacidade por endpoint e repassa pedidos de compartilhamento ao painel;
+# quem autoriza o compartilhamento é sempre o titular, na sessão, com senha.
+
+listen = "0.0.0.0:47100"
+paired = [
+  # "3f1c…64 dígitos hex do certificado do cliente…",
+]

@@ -1,0 +1,7 @@
+# EveryDesk: aviso de acesso remoto na tela de login do GDM. O agente só cria o arquivo
+# enquanto há sessão em uso remoto; sem ele o GDM não mostra banner. Um arquivo com nome posterior neste
+# diretório (por exemplo, um aviso legal da empresa) prevalece sobre este.
+[org/gnome/login-screen]
+banner-message-enable=true
+banner-message-source='file'
+banner-message-path='/run/everydesk/login-notice'

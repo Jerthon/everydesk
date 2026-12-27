@@ -1,0 +1,392 @@
+# Control Plane do EveryDesk no Kubernetes (PostgreSQL 17, Keycloak 26.4 e CP), gerado por
+# prepare.sh --target kubernetes. Sem segredos: eles estão em secrets.yaml (0600), ao lado.
+#   kubectl apply -f secrets.yaml -f everydesk-cp.yaml
+# O CP roda com uma réplica: o canal SSE que leva liberações e revogações aos agentes fica na memória
+# do processo. Quando o pod volta, os agentes reconectam e recebem o estado pendente do banco.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: @NAMESPACE@
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: everydesk-cp-pgdata
+  namespace: @NAMESPACE@
+spec:
+  accessModes: [ReadWriteOnce]
+  resources:
+    requests:
+      storage: 10Gi
+---
+# StatefulSet, não Deployment: o pod substituto só nasce depois que o anterior termina. Com Deployment, um
+# `kubectl delete pod` ou o dreno do nó sobe o Postgres novo no mesmo volume enquanto o antigo ainda grava
+# o checkpoint (visto no kind: PANIC "invalid checkpoint record"); o lock do Postgres não vê o outro
+# contêiner, que está em outro namespace de PID.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: everydesk-cp-postgres
+  namespace: @NAMESPACE@
+  labels:
+    app.kubernetes.io/name: everydesk-cp-postgres
+    app.kubernetes.io/part-of: everydesk-cp
+spec:
+  replicas: 1
+  serviceName: everydesk-cp-postgres
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: everydesk-cp-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: everydesk-cp-postgres
+        app.kubernetes.io/part-of: everydesk-cp
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 999
+        runAsGroup: 999
+        fsGroup: 999
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: @POSTGRES_IMAGE@
+          env:
+            - name: POSTGRES_PASSWORD_FILE
+              value: /run/secrets/postgres/superuser-password
+            # Subpasta: a raiz do volume pode trazer lost+found, que o initdb recusa.
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-d", "postgres", "-q"]
+            periodSeconds: 5
+          livenessProbe:
+            exec:
+              command: ["pg_isready", "-U", "postgres", "-d", "postgres", "-q"]
+            initialDelaySeconds: 30
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 100m, memory: 256Mi}
+            limits: {memory: 1Gi}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: pgdata
+              mountPath: /var/lib/postgresql/data
+            - name: initdb
+              mountPath: /docker-entrypoint-initdb.d
+              readOnly: true
+            - name: postgres-secrets
+              mountPath: /run/secrets/postgres
+              readOnly: true
+            - name: postgres-init-secrets
+              mountPath: /run/secrets/postgres-init
+              readOnly: true
+      volumes:
+        - name: pgdata
+          persistentVolumeClaim:
+            claimName: everydesk-cp-pgdata
+        - name: initdb
+          configMap:
+            name: everydesk-cp-postgres-initdb
+            defaultMode: 0555
+        - name: postgres-secrets
+          secret:
+            secretName: everydesk-cp-postgres
+            defaultMode: 0440
+        - name: postgres-init-secrets
+          secret:
+            secretName: everydesk-cp-postgres-init
+            defaultMode: 0440
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: everydesk-cp-postgres
+  namespace: @NAMESPACE@
+spec:
+  selector:
+    app.kubernetes.io/name: everydesk-cp-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+# Só o pod do CP (Keycloak e CP) fala com o banco.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: everydesk-cp-postgres
+  namespace: @NAMESPACE@
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: everydesk-cp-postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: everydesk-cp
+      ports:
+        - port: 5432
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: everydesk-cp
+  namespace: @NAMESPACE@
+  labels:
+    app.kubernetes.io/name: everydesk-cp
+    app.kubernetes.io/part-of: everydesk-cp
+spec:
+  # Uma réplica só (canal SSE dos agentes em memória); Recreate evita dois CPs durante a troca.
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: everydesk-cp
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: everydesk-cp
+        app.kubernetes.io/part-of: everydesk-cp
+    spec:
+      automountServiceAccountToken: false
+      # O nome público resolve para o próprio pod: o CP consulta o Keycloak pelo emissor dos tokens.
+      hostAliases:
+        - ip: 127.0.0.1
+          hostnames: ["@NAME@"]
+      securityContext:
+        runAsNonRoot: true
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Volume de Secret fica legível pelo grupo do pod, e o CP recusa chave e segredo fora de 0600:
+        # a cópia vai para memória com o dono e o modo que ele exige.
+        - name: private-files
+          image: @CP_IMAGE@
+          imagePullPolicy: IfNotPresent
+          command: ["/bin/sh", "-c"]
+          args:
+            - >-
+              install -m 0600 /src/cp/* /run/secrets/everydesk-cp/ &&
+              install -m 0600 /src/key/cp_ed25519.pem /etc/everydesk-cp/keys/cp_ed25519.pem
+          securityContext: &restricted
+            runAsUser: 10001
+            runAsGroup: 10001
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: cp-secrets-src
+              mountPath: /src/cp
+              readOnly: true
+            - name: cp-key-src
+              mountPath: /src/key
+              readOnly: true
+            - name: cp-secrets
+              mountPath: /run/secrets/everydesk-cp
+            - name: cp-keys
+              mountPath: /etc/everydesk-cp/keys
+        # Migrações com o papel dono do schema, que o CP em execução não recebe.
+        - name: migrate
+          image: @CP_IMAGE@
+          imagePullPolicy: IfNotPresent
+          args: ["migrate"]
+          securityContext: *restricted
+          volumeMounts:
+            - name: cp-config
+              mountPath: /etc/everydesk-cp/cp.toml
+              subPath: cp.toml
+              readOnly: true
+            - name: migrate-secrets
+              mountPath: /run/secrets/everydesk-cp
+              readOnly: true
+      containers:
+        - name: keycloak
+          image: @KEYCLOAK_IMAGE@
+          command: ["/bin/bash", "-c"]
+          args:
+            - |
+              export KC_DB_PASSWORD="$(cat /run/secrets/keycloak/db-password)"
+              export KC_BOOTSTRAP_ADMIN_CLIENT_SECRET="$(cat /run/secrets/keycloak/admin-client-secret)"
+              exec /opt/keycloak/bin/kc.sh start --import-realm
+          env:
+            - name: KC_DB
+              value: postgres
+            - name: KC_DB_URL
+              value: jdbc:postgresql://everydesk-cp-postgres:5432/keycloak
+            - name: KC_DB_USERNAME
+              value: keycloak
+            - name: KC_HOSTNAME
+              value: "@SSO_URL@"
+            - name: KC_HTTP_ENABLED
+              value: "false"
+            - name: KC_HTTPS_PORT
+              value: "@SSO_PORT@"
+            - name: KC_HTTPS_CERTIFICATE_FILE
+              value: /etc/everydesk-kc/tls/tls.crt
+            - name: KC_HTTPS_CERTIFICATE_KEY_FILE
+              value: /etc/everydesk-kc/tls/tls.key
+            - name: KC_HEALTH_ENABLED
+              value: "true"
+            - name: KC_CACHE
+              value: local
+            # Conta de serviço que só o contêiner `cli` usa (create-user); nenhuma senha humana em arquivo.
+            - name: KC_BOOTSTRAP_ADMIN_CLIENT_ID
+              value: everydesk-cli
+          ports:
+            - name: sso-https
+              containerPort: @SSO_PORT@
+          # Primeira subida cria o schema e importa o realm.
+          startupProbe:
+            httpGet: {path: /health/started, port: 9000, scheme: HTTPS}
+            periodSeconds: 5
+            failureThreshold: 120
+          readinessProbe:
+            httpGet: {path: /health/ready, port: 9000, scheme: HTTPS}
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: {path: /health/live, port: 9000, scheme: HTTPS}
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 250m, memory: 768Mi}
+            limits: {memory: 2Gi}
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 0
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          volumeMounts:
+            - name: keycloak-realm
+              mountPath: /opt/keycloak/data/import
+              readOnly: true
+            - name: tls
+              mountPath: /etc/everydesk-kc/tls
+              readOnly: true
+            - name: keycloak-secrets
+              mountPath: /run/secrets/keycloak
+              readOnly: true
+        # Linha de comando de administração (kubectl exec -it deploy/everydesk-cp -c cli -- everydesk-cp
+        # create-user). Só ele recebe o segredo da conta de serviço do Keycloak; fica parado até alguém entrar.
+        - name: cli
+          image: @CP_IMAGE@
+          imagePullPolicy: IfNotPresent
+          command: ["sleep", "infinity"]
+          resources:
+            requests: {cpu: 1m, memory: 8Mi}
+            limits: {memory: 128Mi}
+          securityContext: *restricted
+          volumeMounts:
+            - name: cp-config
+              mountPath: /etc/everydesk-cp/cp.toml
+              subPath: cp.toml
+              readOnly: true
+            - name: cp-trust
+              mountPath: /etc/everydesk-cp/trust
+              readOnly: true
+            - name: cli-secrets
+              mountPath: /run/secrets/everydesk-cp
+              readOnly: true
+        - name: cp
+          image: @CP_IMAGE@
+          imagePullPolicy: IfNotPresent
+          args: ["serve"]
+          ports:
+            - name: cp-https
+              containerPort: 8443
+          readinessProbe:
+            httpGet: {path: /healthz, port: cp-https, scheme: HTTPS}
+            periodSeconds: 10
+          # Vivo é aceitar conexão: banco fora do ar tira o pod do Service, mas não o reinicia.
+          livenessProbe:
+            tcpSocket: {port: cp-https}
+            periodSeconds: 20
+            failureThreshold: 6
+          resources:
+            requests: {cpu: 50m, memory: 64Mi}
+            limits: {memory: 512Mi}
+          securityContext: *restricted
+          volumeMounts:
+            - name: cp-config
+              mountPath: /etc/everydesk-cp/cp.toml
+              subPath: cp.toml
+              readOnly: true
+            - name: tls
+              mountPath: /etc/everydesk-cp/tls
+              readOnly: true
+            - name: cp-trust
+              mountPath: /etc/everydesk-cp/trust
+              readOnly: true
+            - name: cp-keys
+              mountPath: /etc/everydesk-cp/keys
+              readOnly: true
+            - name: cp-secrets
+              mountPath: /run/secrets/everydesk-cp
+              readOnly: true
+      volumes:
+        - name: cp-config
+          configMap:
+            name: everydesk-cp-config
+        - name: cp-trust
+          configMap:
+            name: everydesk-cp-trust
+            optional: true
+        - name: tls
+          secret:
+            secretName: everydesk-cp-tls
+            defaultMode: 0440
+            items:
+              - {key: tls.crt, path: tls.crt}
+              - {key: tls.key, path: tls.key}
+              - {key: tls.crt, path: fullchain.pem}
+              - {key: tls.key, path: privkey.pem}
+        - name: keycloak-realm
+          secret:
+            secretName: everydesk-cp-keycloak-realm
+            defaultMode: 0440
+        - name: keycloak-secrets
+          secret:
+            secretName: everydesk-cp-keycloak
+            defaultMode: 0440
+        - name: cp-secrets-src
+          secret:
+            secretName: everydesk-cp-cp
+            defaultMode: 0440
+        - name: cp-key-src
+          secret:
+            secretName: everydesk-cp-signing-key
+            defaultMode: 0440
+        - name: migrate-secrets
+          secret:
+            secretName: everydesk-cp-migrate
+            defaultMode: 0440
+        - name: cli-secrets
+          secret:
+            secretName: everydesk-cp-cli
+            defaultMode: 0440
+        - name: cp-secrets
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
+        - name: cp-keys
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi

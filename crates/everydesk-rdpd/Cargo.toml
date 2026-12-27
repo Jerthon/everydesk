@@ -1,0 +1,191 @@
+[package]
+name = "everydesk-rdpd"
+description = "Servidor RDP próprio do EveryDesk: NLA com a senha da conta e a sessão atual do titular"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+publish = false
+
+# Workspace próprio: o ironrdp-server publicado (0.13) usa a família antiga do IronRDP, que fixa
+# picky =7.0.0-rc.25 e curve25519-dalek =5.0.0-rc.1; no workspace principal isso impediria o motor
+# IronRDP novo do cliente e o russh corrigido (SPEC §6.18, Q12).
+[workspace]
+# Dependência por caminho dentro da pasta viraria membro: a cópia fica fora, com o formato e os lints de
+# origem, como as do `[patch.crates-io]`.
+exclude = ["fuzz", "third_party/ironrdp-rdpeai"]
+
+[features]
+default = ["capture"]
+# Tela e entrada pelo portal e PipeWire (T-183). Compilar exige libpipewire-0.3 e libclang
+# (`packaging/local-build/rdpd.sh` faz isso num contêiner); sem a feature, o binário só serve ao modo
+# de teste, como nos testes de ponta a ponta do host.
+capture = [
+    "dep:ashpd",
+    "dep:pipewire",
+    "dep:serde",
+    "dep:serde_json",
+    "dep:wayland-client",
+    "dep:xkbcommon-dl",
+]
+
+[dependencies]
+anyhow = "1"
+ashpd = { version = "0.14", default-features = false, features = ["tokio", "remote_desktop", "screencast", "clipboard"], optional = true }
+async-trait = "0.1"
+bytes = "1"
+everydesk-h264 = { path = "h264" }
+# Conferência do ticket Kerberos com a keytab no modo de teste, a mesma do agentd (T-191).
+everydesk-kerberos = { path = "../everydesk-kerberos" }
+everydesk-pam-client = { path = "../everydesk-pam-client" }
+# Mensagens do MS-RDPECAM, as mesmas do plugin de câmera do cliente (T-243).
+everydesk-rdpecam = { path = "../everydesk-rdpecam" }
+futures-util = { version = "0.3", default-features = false }
+hex = "0.4"
+# Área de transferência (CLIPRDR): a versão que o ironrdp-server 0.13 usa.
+ironrdp-cliprdr = "0.7"
+# O pedido de layout, que a tela atrás da cortina repassa e que redimensiona o monitor virtual; a mesma
+# versão do ironrdp-server.
+ironrdp-displaycontrol = "0.8"
+# Canal gráfico (EGFX) do H.264: as versões que o ironrdp-server 0.13 usa.
+ironrdp-dvc = "0.8"
+ironrdp-egfx = "0.3"
+ironrdp-pdu = "0.9"
+# Microfone (AUDIO_INPUT): cópia do ironrdp-rdpeai 0.1, publicado só para a família nova do IronRDP,
+# na família do ironrdp-server 0.13 (Q12). Sai quando houver ironrdp-server publicado da família nova.
+ironrdp-rdpeai = { path = "third_party/ironrdp-rdpeai" }
+# Formatos e negociação do som (RDPSND): a versão que o ironrdp-server 0.13 usa.
+ironrdp-rdpsnd = "0.9"
+ironrdp-server = { version = "0.13", default-features = false, features = ["egfx"] }
+ironrdp-svc = "0.8"
+# Tranca da frente de rede (T-196): Landlock sem arquivo nem TCP novo, e seccomp sem socket novo nem
+# `execve`. O libc dá os números das chamadas ao filtro e o `close_range` dos descritores herdados.
+landlock = "0.4"
+libc = "0.2"
+seccompiler = "0.5"
+# `v0_3_49`: o `requested` do buffer, quanto a fonte do microfone entrega a cada ciclo. Os alvos (Fedora
+# 44, KDE Neon) têm PipeWire 1.x.
+pipewire = { version = "0.10", optional = true, features = ["v0_3_49"] }
+# UID do processo, que é o do titular (unit de usuário), para conferir de quem é a sessão no seat0.
+# `net` passa a conexão à frente (`SCM_RIGHTS`); `thread` dá o `prctl` dela (T-196).
+rustix = { version = "1", default-features = false, features = ["net", "process", "std", "thread"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+# Saídas do KWin pelo `kscreen-doctor -j`, para pôr os monitores virtuais na posição do cliente (T-190).
+serde = { version = "1", features = ["derive"], optional = true }
+serde_json = { version = "1", optional = true }
+sha2 = "0.11"
+# `all`: TCP_NOTSENT_LOWAT e TCP_USER_TIMEOUT na conexão aceita, antes de ela ir para a frente.
+socket2 = { version = "0.6", features = ["all"] }
+# Mesma versão que o ironrdp-connector 0.10 usa: o tipo do erro do CredSSP, que o limite de falhas
+# reconhece.
+sspi = { version = "0.21", default-features = false }
+time = "0.3"
+tokio = { version = "1", features = ["rt", "net", "macros", "time", "io-util", "sync", "process"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["env-filter", "fmt", "ansi"] }
+# Texto do teclado virtual por teclas no KWin (T-258): o `wl_keyboard` dá o keymap da sessão.
+wayland-client = { version = "0.31", optional = true }
+x509-cert = { version = "0.2", default-features = false, features = ["std"] }
+# A libxkbcommon do KWin, aberta em tempo de execução, acha a tecla e o nível de cada caractere (T-258).
+xkbcommon-dl = { version = "0.4", optional = true }
+# Conferência do NLA pelo agentd (org.everydesk.Agent1), a mesma versão do workspace principal.
+zbus = { version = "6.9", default-features = false, features = ["tokio", "proxy"] }
+zeroize = "1"
+# MJPEG da câmera do cliente (T-243): Rust puro, com teto de tamanho antes de alocar e saída em YCbCr,
+# sem passar por RGB.
+zune-jpeg = "0.5"
+
+[dev-dependencies]
+# Keytab e AP-REQ montados à mão no teste do Kerberos (T-191).
+everydesk-kerberos = { path = "../everydesk-kerberos", features = ["testing"] }
+# O CredSSP com um cliente de verdade no teste da conferência do NLA (T-193).
+ironrdp-acceptor = "0.10"
+ironrdp-connector = "0.10"
+ironrdp-core = "0.2"
+rcgen = "0.14"
+tempfile = "3"
+tokio = { version = "1", features = ["test-util"] }
+
+# Cópias locais com diff mínimo, cada trecho marcado com "EveryDesk" e a pendência (Q12, T-193, T-195,
+# T-196; SPEC §6.18). Saem quando houver versão publicada com as correções.
+# - ironrdp-acceptor 0.10.0: envia a recusa de negociação (antes o cliente só via a conexão cair),
+#   entrega a credencial delegada pelo CredSSP ao validador, derrubando o CredSSP que termina sem ela, e
+#   guarda no backlog o dado de canal virtual que chega durante a reativação (antes descartado ou tomado
+#   pelo PDU esperado) e o que o cliente mandou antes de saber dela, como a pausa da imagem do app fora da
+#   tela (antes a conexão caía, T-269). O backlog tem teto de PDUs e de bytes, um só para a espera do Confirm Active e a
+#   finalização, porque ele enche antes do veredito do PAM (auditoria de 07/12/2026). Recusa ainda PDU
+#   sem tamanho no handshake, que o `read_by_hint` do ironrdp-async
+#   0.10 relia para sempre sem ceder ao runtime (dois bytes antes do NLA travavam o servidor inteiro, e na
+#   espera do Font List a memória acabava), e campo cifrado do CredSSP menor que a assinatura, que o sspi
+#   0.21 decifrava com pânico (T-195). E a resposta NTLMv2 do cliente vai a um verificador de fora
+#   (`NtlmVerifier`, o agentd), que devolve só a chave da sessão: o servidor não tem o hash (T-193). O
+#   modo do CredSSP sai da primeira mensagem do cliente, NTLM direto ou Negotiate (SPNEGO, como o mstsc
+#   manda), e o NTLM dentro do envelope vai ao mesmo verificador (T-191). Com o Kerberos oferecido (titular
+#   de domínio), o AP-REQ vai a outro verificador de fora (`KerberosVerifier`, o agentd, com a keytab),
+#   que devolve só a parte cifrada do ticket, e o cliente que pede user-to-user (o do `sspi`) segue no
+#   NTLM (T-191). O CredSSP termina num processo e a conexão continua em outro, o da frente de rede e o
+#   da sessão (`take_credssp_outcome`, `resume_after_credssp`, T-196). Os testes ficam na cópia:
+#   `cargo test -p ironrdp-acceptor`.
+# - ironrdp-server 0.13.0: `ServerEvent::Disconnect` encerra a conexão com o motivo
+#   (`ServerSetErrorInfo`), para o cliente derrubado não reconectar sozinho; o `ServerSetErrorInfo`
+#   vai com os cabeçalhos Share Control/Share Data (ia só o código, que o cliente descartava); depois
+#   do `close_notify`, o servidor espera o cliente fechar, para o RST não apagar o motivo no caminho; o
+#   fluxo que acaba entre dois PDUs encerra sem erro; `ServerEvent::Dvc` abre e fecha canais dinâmicos
+#   no meio da sessão; os canais estáticos voltam antes do backlog da reativação; e o `disp` anuncia até
+#   16 monitores (com 1, o cliente do EveryDesk o toma pelo KRdp e reconecta a cada redimensionamento).
+#   Leva ainda os verificadores do NLA ao acceptor (`with_ntlm_verifier`, T-193;
+#   `with_kerberos_verifier`, T-191). E a conexão se parte em duas para a frente de rede: `authenticate`
+#   faz a negociação, a TLS e o CredSSP, e `run_authenticated` segue dali no fluxo em claro que a frente
+#   repassa (T-196). O ponteiro de 32 bits leva a máscara AND, que a especificação pede e o publicado
+#   omitia (o mstsc ficava na seta), e o maior que 32×32 só vai ao cliente que anuncia o ponteiro
+#   grande; os outros o recebem reduzido (T-251). Os testes da cópia rodam numa cópia avulsa, como os do
+#   `sspi`.
+# - ironrdp-egfx 0.3.0: renegociação do canal gráfico no meio da sessão (o mstsc a faz quando o
+#   decodificador perde a sincronia) descarta superfícies e quadros sem DeleteSurface; e as regiões
+#   AVC420 vão com borda direita e inferior exclusivas, sem perder a última coluna e linha. As duas
+#   correções vêm da 0.5.
+# - ironrdp-dvc 0.8.0: dados de canal dinâmico já fechado são descartados. O FreeRDP ainda manda áudio
+#   do microfone depois de confirmar o fechamento, e o publicado derrubava a conexão. A mensagem
+#   fragmentada tem teto de 8 MiB, acima da amostra YUY2 1920×1080 da câmera; o publicado remontava até
+#   os 4 GiB que o `DataFirst` declarasse, por canal (varredura de 12/12/2026).
+# - ironrdp-pdu 0.9.0: mensagem do cliente cortada no meio vira erro onde o publicado, e ainda o 0.11,
+#   entrava em pânico: o Client Core Data cortado num par de campos opcionais (largura e altura física,
+#   escala da área de trabalho e do dispositivo) e o Conference Create Request cortado no padding, que
+#   levava o cursor além do fim (T-195, achados pelo fuzzing do handshake).
+# - sspi 0.21.3: aceita no lugar da senha a SessionBaseKey que o agentd devolve ao conferir a resposta
+#   NTLMv2 (prefixo `$NTLM_SESSION_KEY$:`), para terminar o NTLM sem o hash (T-193). No Negotiate, o
+#   CredSSP renova a cada mensagem as credenciais com que o `mechListMIC` é conferido, já que a chave só
+#   existe depois da resposta do cliente; e NegTokenInit inválido vira erro, onde o `ApplicationTag0` do
+#   picky-krb 0.12 entrava em pânico antes da autenticação (T-191). O servidor Kerberos aceita o ticket
+#   que o agentd decifrou (`CredentialsProxy::verified_ticket`), sem a chave do serviço, e recusa como
+#   senha errada o que ninguém conferiu; o AP-REP sai na cifra da chave da sessão e o `mechListMIC` na da
+#   subchave, que o KDC pode emitir em AES128, onde o publicado usava sempre a AES256 e a chave de 16 bytes
+#   falhava (T-191). O MIC do AUTHENTICATE é exigido quando o MsvAvFlags da resposta NTLMv2 o anuncia,
+#   onde o publicado o descartava sem o NEGOTIATE_TARGET_INFO, flag que só o próprio MIC protege
+#   (CVE-2019-1040), e zerava o MsvAvFlags inteiro com um bit desconhecido, como o 0x4 do Windows (revisão
+#   do NLA). Sai quando o `sspi` aceitar conferência de fora, como a do Netlogon no Windows. Os
+#   testes da cópia não rodam com `-p sspi` daqui (dependências de desenvolvimento de quem não é membro):
+#   rodam numa cópia avulsa dela, com `[workspace]` no fim do manifesto.
+[patch.crates-io]
+ironrdp-acceptor = { path = "third_party/ironrdp-acceptor" }
+ironrdp-dvc = { path = "third_party/ironrdp-dvc" }
+ironrdp-egfx = { path = "third_party/ironrdp-egfx" }
+ironrdp-pdu = { path = "third_party/ironrdp-pdu" }
+ironrdp-server = { path = "third_party/ironrdp-server" }
+sspi = { path = "third_party/sspi" }
+
+# O mesmo perfil do workspace principal: o pacote sai sem símbolos.
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "symbols"
+
+[lints.rust]
+# Exceções marcadas com `allow`: o `close_range` do começo da frente de rede (T-196) e as chamadas à
+# libxkbcommon do keymap da sessão (`keymap.rs`, T-258).
+unsafe_code = "deny"
+# Os ganchos dos alvos de fuzzing (`fuzz/`), que o cargo-fuzz liga.
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(fuzzing)"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

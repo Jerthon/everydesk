@@ -1,0 +1,120 @@
+[package]
+name = "everydesk-rdp"
+description = "Motor RDP do cliente (trait RdpEngine e implementações)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[features]
+default = []
+# Motor de testes determinístico, usado pelos testes do client-core e da FFI.
+fake = []
+# Servidor RDP de teste como subprocesso (crates/rdp-test-server) para testes de loopback.
+testing = []
+# Motor do produto (ADR-002): FreeRDP 3.33.x ou 3.34.x do sistema via `freerdp-sys`.
+freerdp = [
+    "dep:freerdp-sys",
+    "dep:libc",
+    "dep:v4l",
+    "dep:rustls",
+    "dep:rustls-native-certs",
+    "dep:x509-cert",
+]
+# Implementação real em Rust puro sobre o IronRDP (ADR-002: alternativa ao FreeRDP).
+ironrdp = [
+    "dep:ironrdp-connector",
+    "dep:ironrdp-core",
+    "dep:ironrdp-displaycontrol",
+    "dep:ironrdp-graphics",
+    "dep:ironrdp-input",
+    "dep:ironrdp-pdu",
+    "dep:ironrdp-session",
+    "dep:ironrdp-dvc",
+    "dep:ironrdp-svc",
+    "dep:ironrdp-rdpsnd",
+    "dep:ironrdp-rdpeai",
+    "dep:ironrdp-mstsgu",
+    "dep:ironrdp-tls",
+    "dep:ironrdp-tokio",
+    "dep:rustls",
+    "dep:rustls-native-certs",
+    "dep:socket2",
+    "dep:tokio-rustls",
+    "dep:tokio-util",
+    "dep:x509-cert",
+]
+
+[dependencies]
+everydesk-core.workspace = true
+everydesk-rdpecam.workspace = true
+async-trait.workspace = true
+hex.workspace = true
+serde.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+zeroize = "1.8"
+
+freerdp-sys = { path = "../freerdp-sys", optional = true }
+# Câmeras deste computador para o host (T-243), pelo V4L2 do kernel; só o motor FreeRDP leva a câmera.
+v4l = { version = "0.14", optional = true }
+libc = { version = "0.2", optional = true }
+rustls = { version = "0.23", optional = true, default-features = false, features = ["ring", "std", "tls12", "logging"] }
+
+# Conjunto alinhado ao ironrdp 0.17 / ironrdp-server 0.13, o que permite o teste de loopback em processo.
+# O ironrdp-connector (todas as versões publicadas) liga `sspi/scard` sem opção de desligar, o que traz
+# winscard→iso7816→heapless 0.7 e rsa; esses caminhos só rodam com smartcard/Kerberos, e este motor
+# usa apenas senha + NTLM, sem chave privada no cliente.
+ironrdp-connector = { version = "0.12", optional = true }
+ironrdp-core = { version = "0.3", optional = true }
+ironrdp-displaycontrol = { version = "0.10", optional = true }
+ironrdp-dvc = { version = "0.10", optional = true }
+ironrdp-graphics = { version = "0.11", optional = true }
+ironrdp-input = { version = "0.9", optional = true }
+# RD Gateway (MS-TSGU), pelas cópias em third_party/ (T-247). A 0.1.1 exige um picky que o
+# ironrdp-connector 0.12 não aceita. O ring evita que o ironrdp-tls ligue o aws-lc-rs por conta própria.
+ironrdp-mstsgu = { version = "=0.1.0", optional = true }
+ironrdp-tls = { version = "0.3.1", optional = true, default-features = false, features = ["rustls-ring"] }
+ironrdp-pdu = { version = "0.11", optional = true }
+# Som do host e microfone deste aparelho (T-271): o cliente dos dois canais e o controle de atraso.
+ironrdp-rdpeai = { version = "0.3", optional = true }
+ironrdp-rdpsnd = { version = "0.11.1", optional = true }
+ironrdp-session = { version = "0.13", optional = true }
+ironrdp-svc = { version = "0.10.1", optional = true }
+ironrdp-tokio = { version = "0.12", optional = true }
+rustls-native-certs = { version = "0.8", optional = true }
+socket2 = { version = "0.6", optional = true, features = ["all"] }
+tokio-rustls = { version = "0.26", optional = true, default-features = false, features = ["ring", "tls12", "logging"] }
+tokio-util = { version = "0.7", optional = true }
+x509-cert = { version = "0.2", optional = true, default-features = false, features = ["std"] }
+
+# Cadeia do certificado RDP pelo repositório do SO, onde não há arquivos de raízes para ler.
+[target.'cfg(any(target_os = "android", target_os = "ios"))'.dependencies]
+rustls-platform-verifier = "0.7"
+
+# Alto-falante e microfone do celular pelo AAudio. A 29 é a API mínima do app; o padrão ligaria o raw-window-handle.
+[target.'cfg(target_os = "android")'.dependencies]
+libc = "0.2"
+ndk = { version = "0.9", default-features = false, features = ["audio", "api-level-29"] }
+
+[dev-dependencies]
+anyhow.workspace = true
+# RD Gateway simulado nos testes do IronRDP (Basic e WebSocket).
+base64 = "0.22"
+futures-util.workspace = true
+tokio-tungstenite = "0.29"
+everydesk-pam-client.workspace = true
+everydesk-rdp = { path = ".", features = ["testing"] }
+tokio = { workspace = true, features = ["test-util"] }
+md4.workspace = true
+rcgen.workspace = true
+# Saídas do KWin aninhado pelo `kscreen-doctor -j`, nos testes do portal (T-190).
+serde_json.workspace = true
+tempfile.workspace = true
+zbus.workspace = true

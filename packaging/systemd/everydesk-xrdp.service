@@ -1,0 +1,40 @@
+# xrdp gerenciado pelo everydesk-agentd (T-504): REMOTE_LOGIN/VIRTUAL_HEADLESS em Xorg.
+# O xrdp.ini é gerado pelo agente em /var/lib/everydesk/xrdp a partir do /etc/xrdp/xrdp.ini do pacote,
+# que nunca é alterado. Sem [Install]: quem liga e desliga é o agente, por endpoint.
+[Unit]
+Description=EveryDesk — xrdp gerenciado (sessões X separadas da console)
+Documentation=man:xrdp(8) man:xrdp.ini(5)
+Requires=everydesk-xrdp-sesman.service
+After=network-online.target everydesk-xrdp-sesman.service
+Wants=network-online.target
+Conflicts=xrdp.service xrdp-sesman.service
+ConditionPathExists=/var/lib/everydesk/xrdp/xrdp.ini
+
+[Service]
+Type=exec
+# Sem root: a configuração vem do agente (usuário everydesk) e por isso não pode ser lida por um processo
+# privilegiado. O systemd entrega configuração, certificado e chave em %d, legíveis só pelo serviço.
+User=xrdp
+Group=xrdp
+LoadCredential=xrdp.ini:/var/lib/everydesk/xrdp/xrdp.ini
+LoadCredential=xrdp.crt:/var/lib/everydesk/xrdp/xrdp.crt
+LoadCredential=xrdp.key:/var/lib/everydesk/xrdp/xrdp.key
+# Nome sem caminho: o systemd procura em /usr/bin e /usr/sbin (Fedora e Debian divergem).
+ExecStart=xrdp --nodaemon --config %d/xrdp.ini
+NoNewPrivileges=yes
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service

@@ -1,0 +1,3477 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "EveryDesk Control Plane",
+    "description": "API REST v1 do Control Plane self-hosted. Usuários usam bearer OIDC; dispositivos assinam cada requisição com Ed25519 nos cabeçalhos X-EveryDesk-Device, X-EveryDesk-Timestamp, X-EveryDesk-Nonce e X-EveryDesk-Signature, sobre \"EDv1\\n{METHOD}\\n{path_and_query}\\n{timestamp}\\n{nonce}\\n{sha256_hex(body)}\".",
+    "license": {
+      "name": "MIT",
+      "identifier": "MIT"
+    },
+    "version": "1"
+  },
+  "paths": {
+    "/v1/admin/devices/{id}/gateway": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "assign",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id do host",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignGateway"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "404": {
+            "description": "Host ou gateway inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/devices/{id}/policy": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "assign_policy",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AssignPolicy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/devices/{id}/revoke": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "revoke_device",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/endpoints/{id}/pin": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Fixa a impressão do certificado de um endpoint (admin, MFA).",
+        "operationId": "pin",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id do endpoint (`EndpointView.id`)",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PinCertificate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PinnedCertificate"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nada anunciado para aprovar",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/enrollment-tokens": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Token de cadastro de dispositivo (admin, MFA): vale para um só dispositivo e, sem `valid_hours`, não expira.",
+        "operationId": "create_enrollment_token",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateEnrollmentToken"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedEnrollmentToken"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/gateways": {
+      "get": {
+        "tags": [
+          "admin"
+        ],
+        "summary": "Gateways cadastrados (admin/operador).",
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/GatewayView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GatewayInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedGateway"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Nome já usado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/gateways/{id}": {
+      "put": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GatewayInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "delete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Gateway ainda atribuído a hosts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/grants": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "create_grant",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateGrant"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedGrant"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/grants/{id}": {
+      "delete": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "revoke_grant",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/users/{id}/anonymize": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "anonymize_user",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/users/{id}/disable": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "disable_user_route",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/admin/users/{id}/enable": {
+      "post": {
+        "tags": [
+          "admin"
+        ],
+        "operationId": "enable_user_route",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {},
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/agents/me/events": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Lote de eventos de auditoria do agente (append-only). Chaves sensíveis são redigidas antes\nde gravar, como defesa extra à redação feita no próprio agente.",
+        "operationId": "events",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventBatch"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EventBatchResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device_signature": []
+          }
+        ]
+      }
+    },
+    "/v1/agents/me/heartbeat": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Heartbeat: estado, versão, capacidades, endpoints e `privacy_state` por sessão.",
+        "operationId": "heartbeat",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HeartbeatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HeartbeatResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device_signature": []
+          }
+        ]
+      }
+    },
+    "/v1/agents/me/policy": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Política vigente assinada para este dispositivo e este pedido, com `valid_until` para o cache\nfail-closed do agente.",
+        "operationId": "policy",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignedPolicy"
+                }
+              }
+            }
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device_signature": []
+          }
+        ]
+      }
+    },
+    "/v1/agents/me/sessions/{id}/ended": {
+      "post": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Confirmação de encerramento pelo agente; mede a propagação de revogações.",
+        "operationId": "session_ended",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SessionEnded"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionEndedResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device_signature": []
+          }
+        ]
+      }
+    },
+    "/v1/agents/me/stream": {
+      "get": {
+        "tags": [
+          "agents"
+        ],
+        "summary": "Stream SSE do agente: revogações, mudanças de política, liberações dinâmicas e pedidos de\ncompartilhamento. Ao conectar, recebe de novo o que ainda está pendente para o host.",
+        "operationId": "stream",
+        "responses": {
+          "200": {
+            "description": "text/event-stream com AgentMessage",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/AgentMessage"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "device_signature": []
+          }
+        ]
+      }
+    },
+    "/v1/channel": {
+      "get": {
+        "tags": [
+          "cp"
+        ],
+        "summary": "Índice dos arquivos publicados com assinatura válida.",
+        "operationId": "index",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChannelIndex"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Canal não configurado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/channel/{file}": {
+      "get": {
+        "tags": [
+          "cp"
+        ],
+        "summary": "Arquivo publicado ou sua assinatura (`<nome>.minisig`). Público: o conteúdo é assinado e não\nidentifica ninguém; a integridade vem da verificação no cliente, não do transporte.",
+        "operationId": "file",
+        "parameters": [
+          {
+            "name": "file",
+            "in": "path",
+            "description": "Nome publicado, ex.: matrix.toml ou matrix.toml.minisig",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Conteúdo do arquivo",
+            "content": {
+              "application/octet-stream": {}
+            }
+          },
+          "304": {
+            "description": "Inalterado (ETag)"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Arquivo publicado sem assinatura válida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/cp/oidc": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Onde o app EveryDesk faz login (cliente público, sem segredo). 404 quando o CP não tem cliente nativo.",
+        "operationId": "oidc_discovery",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OidcDiscovery"
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      }
+    },
+    "/v1/cp/public-key": {
+      "get": {
+        "tags": [
+          "cp"
+        ],
+        "summary": "Chave pública do CP para verificar políticas assinadas e tokens de conexão.",
+        "operationId": "public_key",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicKeyResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/enroll": {
+      "post": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Cadastro do dispositivo com o token emitido pelo administrador (um só uso).",
+        "operationId": "enroll",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnrollRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnrollResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token inválido, usado, revogado ou expirado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Chave pública já registrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Limite de tentativas por origem",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/devices/{id}/capabilities": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Capacidades reportadas pelo agente do host (`HostCapabilities` do core).",
+        "operationId": "capabilities",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id do host",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "HostCapabilities",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Host inexistente, sem grant ou ainda sem heartbeat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/devices/{id}/endpoints": {
+      "get": {
+        "tags": [
+          "devices"
+        ],
+        "summary": "Endpoints do host (um endpoint = um modo, ADR-022) com impressões de certificado.",
+        "operationId": "endpoints",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Id do host",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/EndpointView"
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/export": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Exportação dos dados pessoais do próprio titular (LGPD), sem dados de terceiros.",
+        "operationId": "export",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SubjectExport"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/me/hosts": {
+      "get": {
+        "tags": [
+          "me"
+        ],
+        "summary": "Hosts que o titular pode acessar agora (grant vigente para ele ou para um grupo dele). Staff não\nganha a lista inteira aqui: o console administrativo serve para isso.",
+        "operationId": "hosts",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyHost"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/policies": {
+      "get": {
+        "tags": [
+          "policies"
+        ],
+        "operationId": "list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PolicyView"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/policies/{id}": {
+      "get": {
+        "tags": [
+          "policies"
+        ],
+        "operationId": "get_one",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PolicyView"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "policies"
+        ],
+        "summary": "Grava nova versão da política (ou cria com o id informado) e notifica os agentes afetados.",
+        "operationId": "put",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PutPolicy"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SavedPolicy"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Política inválida segundo o core",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Sessões ao vivo e históricas sem conteúdo; usuários comuns veem só as próprias.",
+        "operationId": "list",
+        "parameters": [
+          {
+            "name": "live",
+            "in": "query",
+            "description": "Apenas sessões ao vivo.",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
+            "name": "host_device_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "description": "Filtro por usuário (somente admin/operador; para os demais vale sempre o próprio).",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SessionView"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions/authorize": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Autoriza a conexão de um cliente EveryDesk: exige bearer do usuário e assinatura do\ndispositivo cliente; envia ao agente do host a liberação temporária do IP de origem.",
+        "operationId": "authorize",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AuthorizeRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AuthorizeResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Negado (código ED-* no corpo)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": [],
+            "device_signature": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions/{id}": {
+      "get": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Uma sessão, incluindo o `privacy_state` exibido pelo cliente EveryDesk.",
+        "operationId": "get_one",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SessionView"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions/{id}/revoke": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Revogação imediata; o agente encerra o transporte e confirma o encerramento.",
+        "operationId": "revoke",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Sessão já revogada, ou encerrada sem liberação dinâmica vigente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    },
+    "/v1/sessions/{id}/share": {
+      "post": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Pedido de compartilhamento da tela física pelo titular (MFA obrigatório), repassado ao agente.",
+        "operationId": "share",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ShareRequestBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "sessions"
+        ],
+        "summary": "Encerra o compartilhamento; sempre permitido ao titular, porque só reduz a exposição.",
+        "operationId": "stop_share",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ShareResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "AgentEvent": {
+        "type": "object",
+        "required": [
+          "ts",
+          "type"
+        ],
+        "properties": {
+          "data": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "source_ip": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ts": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "type": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "AgentHealth": {
+        "type": "string",
+        "enum": [
+          "Ok",
+          "Degraded",
+          "FailClosed"
+        ]
+      },
+      "AgentMessage": {
+        "oneOf": [
+          {
+            "type": "object",
+            "required": [
+              "device_id",
+              "server_time",
+              "type"
+            ],
+            "properties": {
+              "device_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "policy_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uuid"
+              },
+              "policy_version": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "format": "int32"
+              },
+              "server_time": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "hello"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "Liberação temporária do IP de origem do cliente para o endpoint (`dynamic_grant`).",
+            "required": [
+              "session_id",
+              "endpoint_id",
+              "endpoint_local_id",
+              "port",
+              "source_ip",
+              "valid_until",
+              "mode",
+              "client_device_id",
+              "client_key_thumbprint",
+              "type"
+            ],
+            "properties": {
+              "client_device_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "client_key_thumbprint": {
+                "type": "string",
+                "description": "Thumbprint RFC 7638 da chave do dispositivo cliente, igual ao `cnf.jkt` do token."
+              },
+              "endpoint_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "endpoint_local_id": {
+                "type": "string"
+              },
+              "mode": {
+                "type": "string"
+              },
+              "port": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "source_ip": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "dynamic_grant"
+                ]
+              },
+              "valid_until": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "session_id",
+              "reason",
+              "revoked_at",
+              "type"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string"
+              },
+              "revoked_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "revoke_session"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "policy_id",
+              "version",
+              "type"
+            ],
+            "properties": {
+              "policy_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "policy_changed"
+                ]
+              },
+              "version": {
+                "type": "integer",
+                "format": "int32"
+              }
+            }
+          },
+          {
+            "type": "object",
+            "description": "A confirmação final do compartilhamento acontece no host (polkit), nunca no CP.",
+            "required": [
+              "session_id",
+              "request_id",
+              "scope",
+              "duration_minutes",
+              "type"
+            ],
+            "properties": {
+              "duration_minutes": {
+                "type": "integer",
+                "format": "int32",
+                "minimum": 0
+              },
+              "request_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "scope": {
+                "type": "string"
+              },
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "share_request"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "session_id",
+              "type"
+            ],
+            "properties": {
+              "session_id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "share_stop"
+                ]
+              }
+            }
+          },
+          {
+            "type": "object",
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "device_revoked"
+                ]
+              }
+            }
+          }
+        ],
+        "description": "Mensagens enviadas ao agente pelo stream SSE."
+      },
+      "AssignGateway": {
+        "type": "object",
+        "properties": {
+          "gateway_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "`null` remove o gateway do host: os clientes passam a usar a rota direta."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AssignPolicy": {
+        "type": "object",
+        "properties": {
+          "policy_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "`null` volta a usar a política padrão."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthorizeRequest": {
+        "type": "object",
+        "required": [
+          "host_device_id",
+          "endpoint_id"
+        ],
+        "properties": {
+          "endpoint_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Endpoint escolhido (ADR-022)."
+          },
+          "host_device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Modo da sessão entre os do endpoint (`allowed_modes`, T-255). Ausente: o padrão do endpoint, o\nprimeiro da lista."
+          }
+        },
+        "additionalProperties": false
+      },
+      "AuthorizeResponse": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "connection_token",
+          "expires_at",
+          "mode",
+          "scopes",
+          "endpoint",
+          "host_notified"
+        ],
+        "properties": {
+          "access_valid_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Fim do acesso concedido (`valid_until` do grant); nulo quando o acesso não tem prazo. Ao\ncontrário de `expires_at`, vale para a sessão inteira: o cliente avisa antes e encerra nele."
+          },
+          "connection_token": {
+            "type": "string",
+            "description": "JWT EdDSA de 5 minutos vinculado ao dispositivo cliente (`cnf.jkt`) e ao endpoint."
+          },
+          "endpoint": {
+            "$ref": "#/components/schemas/EndpointTarget"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "gateway": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GatewayTarget"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "host_notified": {
+            "type": "boolean",
+            "description": "`false` quando o agente do host está desconectado do CP: a liberação dinâmica só será\naplicada se ele reconectar dentro da validade."
+          },
+          "idle_timeout_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Inatividade da política do host, em minutos: o cliente encerra a sessão sem input local.",
+            "minimum": 0
+          },
+          "mode": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrantScope"
+            }
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "ChannelEntry": {
+        "type": "object",
+        "required": [
+          "name",
+          "sha256",
+          "size",
+          "signature"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string",
+            "description": "Caminho da assinatura minisign, a verificar com as chaves confiáveis do próprio cliente."
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "minimum": 0
+          }
+        }
+      },
+      "ChannelIndex": {
+        "type": "object",
+        "required": [
+          "files"
+        ],
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChannelEntry"
+            }
+          }
+        }
+      },
+      "ClientKind": {
+        "type": "string",
+        "description": "Cliente que originou a conexão.",
+        "enum": [
+          "Everydesk",
+          "Mstsc",
+          "WindowsApp",
+          "Other",
+          "Unknown"
+        ]
+      },
+      "CreateEnrollmentToken": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/DeviceKind"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Nome do cadastro (até 120 caracteres), para reconhecer o dispositivo na lista."
+          },
+          "owner_user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Dono do dispositivo cliente; só ele poderá autorizar sessões com o dispositivo."
+          },
+          "valid_hours": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Validade em horas (1 a 8760). Sem o campo, o token não expira: vale até ser usado ou revogado.",
+            "minimum": 0
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreateGrant": {
+        "type": "object",
+        "required": [
+          "subject_type",
+          "host_device_id",
+          "scopes"
+        ],
+        "properties": {
+          "group_name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Alternativa a `subject_id` para grupos vindos da claim de grupos do OIDC."
+          },
+          "host_device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrantScope"
+            }
+          },
+          "subject_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Id do usuário/dispositivo, ou do grupo já cadastrado."
+          },
+          "subject_type": {
+            "$ref": "#/components/schemas/SubjectType"
+          },
+          "valid_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CreatedEnrollmentToken": {
+        "type": "object",
+        "required": [
+          "id",
+          "token",
+          "kind"
+        ],
+        "properties": {
+          "expires_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Nulo quando o token não expira."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DeviceKind"
+          },
+          "label": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "token": {
+            "type": "string",
+            "description": "Valor em claro exibido uma única vez; o CP guarda só o SHA-256."
+          }
+        }
+      },
+      "CreatedGateway": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "CreatedGrant": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "DeviceKind": {
+        "type": "string",
+        "enum": [
+          "Host",
+          "Client"
+        ]
+      },
+      "EndCause": {
+        "type": "string",
+        "description": "Causa de encerramento informada pelo agente; lista fechada para não aceitar texto livre.",
+        "enum": [
+          "ClientDisconnect",
+          "Revoked",
+          "IdleTimeout",
+          "FailClosed",
+          "LocalReclaim",
+          "Logout",
+          "HostShutdown",
+          "Error"
+        ]
+      },
+      "EndpointTarget": {
+        "type": "object",
+        "required": [
+          "address",
+          "port",
+          "system_login"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Impressão fixada no CP (pré-fixação): o cliente compara antes de enviar credenciais."
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "system_login": {
+            "type": "boolean",
+            "description": "Host KRdp em que o titular entra com a senha da conta: só negocia TLS, sem NLA. O cliente\naceita TLS nesse endpoint e envia a credencial depois de conferir o certificado fixado."
+          }
+        }
+      },
+      "EndpointView": {
+        "type": "object",
+        "required": [
+          "id",
+          "local_id",
+          "backend",
+          "address",
+          "port",
+          "protocol",
+          "allowed_modes",
+          "enabled"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "allowed_modes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "audio_in_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "audio_out_status": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "backend": {
+            "type": "string"
+          },
+          "cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Impressão SHA-256 que o agente anunciou no último heartbeat."
+          },
+          "curtain_mechanism": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "curtain_verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "local_id": {
+            "type": "string"
+          },
+          "pinned_cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Impressão fixada no CP e entregue ao cliente na autorização. Quando difere da anunciada,\na autorização é negada com `ED-CERT-001` até um administrador aprovar a troca."
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "private_existing_capability": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "protocol": {
+            "type": "string"
+          },
+          "realm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "EnrollRequest": {
+        "type": "object",
+        "required": [
+          "token",
+          "public_key",
+          "kind",
+          "os",
+          "os_version"
+        ],
+        "properties": {
+          "agent_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DeviceKind"
+          },
+          "logical_hostname": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "os": {
+            "type": "string"
+          },
+          "os_version": {
+            "type": "string"
+          },
+          "public_key": {
+            "type": "string",
+            "description": "Chave pública Ed25519 (32 bytes) em base64; a privada nunca sai do dispositivo."
+          },
+          "token": {
+            "type": "string",
+            "description": "Token de cadastro emitido pelo administrador: vale para um só dispositivo."
+          }
+        },
+        "additionalProperties": false
+      },
+      "EnrollResponse": {
+        "type": "object",
+        "required": [
+          "device_id",
+          "kind",
+          "status",
+          "cp_public_key",
+          "cp_key_id"
+        ],
+        "properties": {
+          "cp_key_id": {
+            "type": "string"
+          },
+          "cp_public_key": {
+            "type": "string",
+            "description": "Chave pública do CP (base64) para verificar políticas e tokens."
+          },
+          "device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/DeviceKind"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorBody": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        }
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "Código estável: `ED-*` do catálogo do core ou uma categoria HTTP."
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "EventBatch": {
+        "type": "object",
+        "required": [
+          "events"
+        ],
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AgentEvent"
+            }
+          }
+        },
+        "additionalProperties": false
+      },
+      "EventBatchResponse": {
+        "type": "object",
+        "required": [
+          "accepted"
+        ],
+        "properties": {
+          "accepted": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "GatewayInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "host"
+        ],
+        "properties": {
+          "cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "SHA-256 do certificado TLS do gateway, com ou sem `:`; vazio deixa a validação à cadeia de CA."
+          },
+          "host": {
+            "type": "string",
+            "description": "FQDN ou IP do RD Gateway, como os clientes o alcançam."
+          },
+          "name": {
+            "type": "string"
+          },
+          "port": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Padrão 443 (HTTPS).",
+            "minimum": 0
+          },
+          "route": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GatewayRoute",
+                "description": "Padrão `gateway_always`."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "transport": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/GatewayTransport",
+                "description": "Padrão `auto`."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "GatewayRoute": {
+        "type": "string",
+        "description": "Uso do RD Gateway pelo cliente; mesmos nomes de `everydesk_core::profile::RoutePreference`.\n`never` não existe aqui: host sem gateway é simplesmente host sem atribuição.",
+        "enum": [
+          "GatewayAlways",
+          "ExternalOnly"
+        ]
+      },
+      "GatewayTarget": {
+        "type": "object",
+        "description": "RD Gateway atribuído ao host. Só endereço e política de rota: a identidade do gateway é\nseparada da do host e fica no cofre do cliente (SEC-12).",
+        "required": [
+          "name",
+          "host",
+          "port",
+          "transport",
+          "route"
+        ],
+        "properties": {
+          "cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "host": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "route": {
+            "$ref": "#/components/schemas/GatewayRoute",
+            "description": "`gateway_always`: sem gateway configurado no cliente a conexão falha fechada\n(`ED-ROUTE-001`), nunca cai para a rota direta."
+          },
+          "transport": {
+            "$ref": "#/components/schemas/GatewayTransport"
+          }
+        }
+      },
+      "GatewayTransport": {
+        "type": "string",
+        "description": "Transporte do RD Gateway; mesmos nomes de `everydesk_core::profile::GatewayTransport`.",
+        "enum": [
+          "Auto",
+          "Http",
+          "Websocket"
+        ]
+      },
+      "GatewayView": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "host",
+          "port",
+          "transport",
+          "route",
+          "hosts",
+          "updated_at"
+        ],
+        "properties": {
+          "cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "host": {
+            "type": "string"
+          },
+          "hosts": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Hosts ativos atribuídos a este gateway."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "route": {
+            "$ref": "#/components/schemas/GatewayRoute"
+          },
+          "transport": {
+            "$ref": "#/components/schemas/GatewayTransport"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "GrantScope": {
+        "type": "string",
+        "description": "Escopos de `access_grants`; `physical_share` nunca é concedido por padrão.",
+        "enum": [
+          "View",
+          "Control",
+          "File",
+          "Terminal",
+          "Camera",
+          "AudioOut",
+          "MicrophoneIn",
+          "HostMicrophone",
+          "PhysicalShare",
+          "PhysicalInput"
+        ]
+      },
+      "HeartbeatEndpoint": {
+        "type": "object",
+        "required": [
+          "spec",
+          "address"
+        ],
+        "properties": {
+          "address": {
+            "type": "string",
+            "description": "Endereço anunciado aos clientes (IP ou FQDN alcançável na LAN/VPN)."
+          },
+          "cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "curtain_verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "device_state": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "physical_seat": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "realm": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "session_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "spec": {
+            "type": "object"
+          },
+          "virtual_outputs": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "HeartbeatRequest": {
+        "type": "object",
+        "required": [
+          "agent_version",
+          "health"
+        ],
+        "properties": {
+          "agent_version": {
+            "type": "string"
+          },
+          "capabilities": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "`HostCapabilities` do core; obrigatório quando `endpoints` é enviado."
+          },
+          "endpoints": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/HeartbeatEndpoint"
+            }
+          },
+          "health": {
+            "$ref": "#/components/schemas/AgentHealth"
+          },
+          "os_version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HeartbeatSession"
+            },
+            "description": "Conjunto completo das sessões remotas ativas no host; ausentes são dadas como encerradas."
+          }
+        },
+        "additionalProperties": false
+      },
+      "HeartbeatResponse": {
+        "type": "object",
+        "required": [
+          "server_time"
+        ],
+        "properties": {
+          "policy_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "policy_version": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Quando difere da versão em cache, o agente busca `GET /v1/agents/me/policy`."
+          },
+          "server_time": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "HeartbeatSession": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "privacy_state"
+        ],
+        "properties": {
+          "client_kind": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ClientKind"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "handoff_state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "privacy_state": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Id do CP para sessões autorizadas; para clientes Microsoft o agente gera um UUID próprio."
+          }
+        },
+        "additionalProperties": false
+      },
+      "MyEndpoint": {
+        "type": "object",
+        "description": "Endpoint visível ao cliente: sem estado de áudio nem dados do agente, só o necessário para conectar.",
+        "required": [
+          "id",
+          "local_id",
+          "address",
+          "port",
+          "allowed_modes"
+        ],
+        "properties": {
+          "address": {
+            "type": "string"
+          },
+          "allowed_modes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "local_id": {
+            "type": "string"
+          },
+          "pinned_cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Impressão fixada no CP; é a que o cliente exige na conexão."
+          },
+          "port": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "MyHost": {
+        "type": "object",
+        "required": [
+          "host_device_id",
+          "online",
+          "endpoints"
+        ],
+        "properties": {
+          "endpoints": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MyEndpoint"
+            }
+          },
+          "host_device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "hostname": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "online": {
+            "type": "boolean"
+          }
+        }
+      },
+      "OidcDiscovery": {
+        "type": "object",
+        "required": [
+          "issuer",
+          "client_id",
+          "audience",
+          "scopes"
+        ],
+        "properties": {
+          "audience": {
+            "type": "string"
+          },
+          "client_id": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          },
+          "scopes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "PinCertificate": {
+        "type": "object",
+        "properties": {
+          "cert_sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Impressão a fixar (pré-fixação, com ou sem `:`). Ausente aprova a impressão que o host\nanunciou por último, depois de conferida fora de banda."
+          }
+        },
+        "additionalProperties": false
+      },
+      "PinnedCertificate": {
+        "type": "object",
+        "required": [
+          "endpoint_id",
+          "pinned_cert_sha256",
+          "matches_announced"
+        ],
+        "properties": {
+          "endpoint_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "matches_announced": {
+            "type": "boolean",
+            "description": "`false` enquanto o host ainda anuncia outra impressão: a autorização segue negada com\n`ED-CERT-001` até o certificado do host coincidir."
+          },
+          "pinned_cert_sha256": {
+            "type": "string"
+          }
+        }
+      },
+      "PolicyView": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "profile",
+          "version",
+          "is_default",
+          "signed_at",
+          "document"
+        ],
+        "properties": {
+          "document": {
+            "type": "object",
+            "description": "`PolicyDocument` do core."
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "is_default": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "profile": {
+            "type": "string"
+          },
+          "signed_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "PublicKeyResponse": {
+        "type": "object",
+        "required": [
+          "algorithm",
+          "public_key",
+          "key_id",
+          "jwk"
+        ],
+        "properties": {
+          "algorithm": {
+            "type": "string"
+          },
+          "jwk": {
+            "type": "object"
+          },
+          "key_id": {
+            "type": "string",
+            "description": "SHA-256 hex da chave pública; aparece como `kid` nos tokens de conexão."
+          },
+          "public_key": {
+            "type": "string",
+            "description": "Chave pública Ed25519 (32 bytes) em base64."
+          }
+        }
+      },
+      "PutPolicy": {
+        "type": "object",
+        "required": [
+          "document"
+        ],
+        "properties": {
+          "document": {
+            "type": "object",
+            "description": "`PolicyDocument` validado pelo core (invariantes de privacidade são imutáveis)."
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Obrigatório ao criar; opcional para renomear."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RevokeResponse": {
+        "type": "object",
+        "required": [
+          "session_id",
+          "delivered"
+        ],
+        "properties": {
+          "delivered": {
+            "type": "boolean",
+            "description": "`false` quando o host estava desconectado; a revogação é reenviada quando o agente reconectar."
+          },
+          "session_id": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "SavedPolicy": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "version"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "SessionEnded": {
+        "type": "object",
+        "required": [
+          "cause"
+        ],
+        "properties": {
+          "bytes_in": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "bytes_out": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64"
+          },
+          "cause": {
+            "$ref": "#/components/schemas/EndCause"
+          },
+          "codec": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "SessionEndedResponse": {
+        "type": "object",
+        "properties": {
+          "revocation_propagation_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Tempo entre a revogação no CP e a confirmação do encerramento pelo agente (meta ≤ 5 s)."
+          }
+        }
+      },
+      "SessionView": {
+        "type": "object",
+        "description": "Metadados de sessão; nunca há conteúdo de tela, áudio, teclas ou clipboard.",
+        "required": [
+          "id",
+          "host_device_id",
+          "client_kind",
+          "result",
+          "started_at"
+        ],
+        "properties": {
+          "client_device_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "client_kind": {
+            "type": "string"
+          },
+          "deny_reason_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "end_cause": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "endpoint_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "host_device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mode": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "privacy_state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Estado de privacidade mais recente reportado pelo agente."
+          },
+          "result": {
+            "type": "string"
+          },
+          "revocation_propagation_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "revoked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "user_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "ShareRequestBody": {
+        "type": "object",
+        "required": [
+          "scope",
+          "duration_minutes"
+        ],
+        "properties": {
+          "duration_minutes": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "scope": {
+            "type": "string",
+            "example": "view_only"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ShareResponse": {
+        "type": "object",
+        "required": [
+          "request_id",
+          "status",
+          "host_notified"
+        ],
+        "properties": {
+          "host_notified": {
+            "type": "boolean"
+          },
+          "request_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "description": "O CP só repassa o pedido; a confirmação final acontece no host (polkit)."
+          }
+        }
+      },
+      "SignedPolicy": {
+        "type": "object",
+        "description": "Política entregue ao agente. As assinaturas cobrem o JCS (RFC 8785) dos campos, e o agente deve\nreproduzir os mesmos bytes para verificar: `signature` cobre `{\"policy\", \"valid_until\"}` e fica só\npara agentes anteriores; `bound_signature` cobre também `policy_id`, `device_id` e `request_nonce`,\npara a resposta valer apenas para o dispositivo e o pedido que a buscaram.",
+        "required": [
+          "policy_id",
+          "device_id",
+          "request_nonce",
+          "policy",
+          "valid_until",
+          "signature",
+          "bound_signature"
+        ],
+        "properties": {
+          "bound_signature": {
+            "type": "string",
+            "description": "Assinatura Ed25519 em base64 de\n`{\"device_id\", \"policy\", \"policy_id\", \"request_nonce\", \"valid_until\"}`."
+          },
+          "device_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "policy": {
+            "type": "object"
+          },
+          "policy_id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "request_nonce": {
+            "type": "string",
+            "description": "Nonce EDv1 (hex) do pedido que buscou esta resposta."
+          },
+          "signature": {
+            "type": "string",
+            "description": "Assinatura Ed25519 em base64 de `{\"policy\", \"valid_until\"}`."
+          },
+          "valid_until": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SubjectExport": {
+        "type": "object",
+        "required": [
+          "generated_at",
+          "user",
+          "groups",
+          "devices",
+          "grants",
+          "sessions",
+          "events"
+        ],
+        "properties": {
+          "devices": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "grants": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sessions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "user": {
+            "type": "object"
+          }
+        }
+      },
+      "SubjectType": {
+        "type": "string",
+        "enum": [
+          "User",
+          "Group",
+          "Device"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT",
+        "description": "Access token OIDC validado contra o JWKS do emissor"
+      },
+      "device_signature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-EveryDesk-Signature",
+        "description": "Assinatura Ed25519 (base64) da requisição; acompanha X-EveryDesk-Device, X-EveryDesk-Timestamp (±60 s) e X-EveryDesk-Nonce (16 bytes em hex minúsculo, uso único em 5 min)"
+      }
+    }
+  },
+  "tags": [
+    {
+      "name": "devices",
+      "description": "Enrollment e inventário de dispositivos"
+    },
+    {
+      "name": "sessions",
+      "description": "Autorização, revogação e compartilhamento"
+    },
+    {
+      "name": "policies",
+      "description": "Políticas versionadas"
+    },
+    {
+      "name": "agents",
+      "description": "Canal do agente do host (requisições assinadas)"
+    },
+    {
+      "name": "admin",
+      "description": "Operações administrativas (MFA obrigatório)"
+    },
+    {
+      "name": "me",
+      "description": "Direitos do titular (LGPD)"
+    },
+    {
+      "name": "cp",
+      "description": "Metadados do Control Plane e canal de arquivos assinados"
+    }
+  ]
+}

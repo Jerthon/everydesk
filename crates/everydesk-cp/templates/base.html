@@ -1,0 +1,95 @@
+<!doctype html>
+{%- let t = layout.t %}
+<html lang="{{ t.tag() }}"{% if let Some(theme) = layout.theme.attr() %} data-theme="{{ theme }}"{% endif %}>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="color-scheme" content="{{ layout.theme.color_scheme() }}">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
+<title>{{ layout.title }} · EveryDesk</title>
+<link rel="icon" href="/console/static/app-icon.png" type="image/png">
+<link rel="stylesheet" href="/console/static/console.css">
+<script src="/console/static/htmx-2.0.11.min.js" defer></script>
+</head>
+<body class="app">
+<a class="skip-link" href="#conteudo">{{ t.skip_to_content() }}</a>
+<header class="appbar">
+  <button type="button" class="icon-btn" popovertarget="sidebar" aria-controls="sidebar" aria-label="{{ t.menu_open() }}">{% include "icons/menu.svg" %}</button>
+  <a class="brand" href="/console/"><img src="/console/static/app-icon.png" alt="" width="32" height="32"><span class="brand-name">EveryDesk</span></a>
+</header>
+<div class="sidebar" id="sidebar" popover>
+  <div class="sidebar-head">
+    <a class="brand" href="/console/">
+      <img src="/console/static/app-icon.png" alt="" width="36" height="36">
+      <span class="brand-text"><span class="brand-name">EveryDesk</span><span class="brand-sub">Control Plane</span></span>
+    </a>
+    <button type="button" class="icon-btn sidebar-close" popovertarget="sidebar" popovertargetaction="hide" aria-label="{{ t.menu_close() }}">{% include "icons/close.svg" %}</button>
+  </div>
+  <nav class="nav" aria-label="{{ t.nav_label() }}">
+    <ul>
+      <li><a href="/console/"{% if layout.nav == "dashboard" %} aria-current="page"{% endif %}>{% include "icons/dashboard.svg" %}<span>{{ t.nav_dashboard() }}</span></a></li>
+      <li><a href="/console/hosts"{% if layout.nav == "hosts" %} aria-current="page"{% endif %}>{% include "icons/hosts.svg" %}<span>{{ t.nav_hosts() }}</span></a></li>
+      <li><a href="/console/monitoring"{% if layout.nav == "monitoring" %} aria-current="page"{% endif %}>{% include "icons/monitoring.svg" %}<span>{{ t.nav_monitoring() }}</span></a></li>
+      <li><a href="/console/sessions"{% if layout.nav == "sessions" %} aria-current="page"{% endif %}>{% include "icons/sessions.svg" %}<span>{{ t.nav_sessions() }}</span></a></li>
+      <li><a href="/console/policies"{% if layout.nav == "policies" %} aria-current="page"{% endif %}>{% include "icons/policies.svg" %}<span>{{ t.nav_policies() }}</span></a></li>
+      <li><a href="/console/devices"{% if layout.nav == "devices" %} aria-current="page"{% endif %}>{% include "icons/devices.svg" %}<span>{{ t.nav_devices() }}</span></a></li>
+      <li><a href="/console/certificates"{% if layout.nav == "certificates" %} aria-current="page"{% endif %}>{% include "icons/certificates.svg" %}<span>{{ t.nav_certificates() }}</span></a></li>
+      <li><a href="/console/gateways"{% if layout.nav == "gateways" %} aria-current="page"{% endif %}>{% include "icons/gateways.svg" %}<span>{{ t.nav_gateways() }}</span></a></li>
+      <li><a href="/console/users"{% if layout.nav == "users" %} aria-current="page"{% endif %}>{% include "icons/users.svg" %}<span>{{ t.nav_users() }}</span></a></li>
+      <li><a href="/console/audit"{% if layout.nav == "audit" %} aria-current="page"{% endif %}>{% include "icons/audit.svg" %}<span>{{ t.nav_audit() }}</span></a></li>
+    </ul>
+  </nav>
+  <div class="sidebar-foot">
+    <form method="post" action="/console/preferences" class="prefs-form">
+      <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+      <input type="hidden" name="return_to" value="{{ layout.return_to }}">
+      <fieldset class="pref">
+        <legend>{{ t.prefs_theme() }}</legend>
+        <div class="segmented">
+          <button type="submit" name="theme" value="auto" aria-pressed="{{ layout.theme_pressed("auto") }}" title="{{ t.prefs_theme_auto() }}">{{ t.prefs_system() }}</button>
+          <button type="submit" name="theme" value="light" aria-pressed="{{ layout.theme_pressed("light") }}">{{ t.prefs_light() }}</button>
+          <button type="submit" name="theme" value="dark" aria-pressed="{{ layout.theme_pressed("dark") }}">{{ t.prefs_dark() }}</button>
+        </div>
+      </fieldset>
+      <fieldset class="pref">
+        <legend>{{ t.prefs_language() }}</legend>
+        <div class="segmented fit">
+          <button type="submit" name="lang" value="auto" aria-pressed="{{ layout.lang_pressed("auto") }}" aria-label="{{ t.prefs_language_auto() }}">{{ t.prefs_auto() }}</button>
+          <button type="submit" name="lang" value="pt-BR" lang="pt-BR" aria-pressed="{{ layout.lang_pressed("pt-BR") }}">Português</button>
+          <button type="submit" name="lang" value="en" lang="en" aria-pressed="{{ layout.lang_pressed("en") }}">English</button>
+        </div>
+      </fieldset>
+    </form>
+    <div class="account">
+      <span class="avatar" aria-hidden="true">{{ layout.user_initials }}</span>
+      <span class="account-text">
+        <span class="account-name">{{ layout.user_label }}</span>
+        {%- if !layout.roles.is_empty() %}
+        <span class="account-roles">{{ layout.roles }}</span>
+        {%- endif %}
+      </span>
+      <form method="post" action="/console/logout">
+        <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+        <button type="submit" class="sign-out">{{ t.sign_out() }}</button>
+      </form>
+    </div>
+  </div>
+</div>
+<main class="main" id="conteudo" tabindex="-1">
+<div class="page">
+<div class="page-head">
+  <div class="page-title">
+  {%- block heading %}
+  <p class="eyebrow">{{ layout.section }}</p>
+  <h1>{{ layout.title }}</h1>
+  {%- endblock %}
+  {%- block subtitle %}{% endblock %}
+  </div>
+  {%- block actions %}{% endblock %}
+</div>
+{% block content %}{% endblock %}
+</div>
+</main>
+</body>
+</html>

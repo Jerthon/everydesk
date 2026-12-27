@@ -1,0 +1,5 @@
+# Paridade com o DEB (dh_installsystemd habilita por padrão). O agente não abre portas sozinho:
+# endpoints exigem ProvisionEndpoint com polkit auth_admin.
+enable everydesk-agentd.service
+# O Control Plane depende de /etc/everydesk-cp/cp.toml e é habilitado pelo operador.
+disable everydesk-cp.service

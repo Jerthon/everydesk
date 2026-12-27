@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=EveryDesk
+Name[pt_BR]=EveryDesk
+Comment=EveryDesk in the tray: physical screen privacy and remote access to this computer
+Comment[pt_BR]=EveryDesk na bandeja: privacidade da tela física e acesso remoto a este computador
+Exec=/usr/bin/everydesk --background
+Icon=org.everydesk.EveryDesk
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true
+X-KDE-autostart-after=panel

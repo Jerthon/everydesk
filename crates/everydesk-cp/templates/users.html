@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel">
+  <div class="table-wrap tall">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_name() }}</th><th scope="col">{{ t.col_status() }}</th><th scope="col">{{ t.col_mfa() }}</th><th scope="col" class="num">{{ t.col_devices() }}</th><th scope="col">{{ t.col_created() }}</th>{% if layout.is_admin %}<th scope="col"><span class="sr-only">{{ t.col_actions() }}</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {%- for u in users %}
+    <tr>
+      <td>{{ u.name }}{% if u.is_self %} <span class="tag">{{ t.users_you() }}</span>{% endif %}</td>
+      <td><span class="badge {{ u.status_css }}">{{ u.status }}</span></td>
+      <td><code>{{ u.mfa }}</code></td>
+      <td class="num">{{ u.devices }}</td>
+      <td>{{ u.created }}</td>
+      {%- if layout.is_admin %}
+      <td class="actions"><div class="row-actions">
+      {%- if !u.is_self %}
+        {%- if u.status_raw == "active" %}
+        <form method="post" action="/console/users/{{ u.id }}/disable"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><button type="submit" class="danger small">{{ t.users_disable() }}</button></form>
+        {%- else if u.status_raw == "disabled" %}
+        <form method="post" action="/console/users/{{ u.id }}/enable"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><button type="submit" class="secondary small">{{ t.users_enable() }}</button></form>
+        {%- endif %}
+        {%- if u.status_raw != "anonymized" %}
+        <form method="post" action="/console/users/{{ u.id }}/anonymize" class="inline"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><label class="confirm"><input type="checkbox" name="confirm" value="sim" required>{{ t.users_confirm() }}</label><button type="submit" class="danger solid small">{{ t.users_anonymize() }}</button></form>
+        {%- endif %}
+      {%- endif %}
+      </div></td>
+      {%- endif %}
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+<p class="notice">{% include "icons/info.svg" %}<span>{{ t.users_lead() }}</span></p>
+{% endblock %}

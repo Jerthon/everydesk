@@ -1,0 +1,106 @@
+[workspace]
+resolver = "3"
+members = [
+    "crates/everydesk-core",
+    "crates/everydesk-audit",
+    "crates/everydesk-probe",
+    "crates/everydesk-broker",
+    "crates/everydesk-backend-krdp",
+    "crates/everydesk-backend-grd",
+    "crates/everydesk-backend-xrdp",
+    "crates/everydesk-backend-rdpd",
+    "crates/everydesk-agentd",
+    "crates/everydesk-session-agent",
+    "crates/everydesk-login-notice",
+    "crates/everydesk-ctl",
+    "crates/everydesk-cp",
+    "crates/everydesk-rdp",
+    "crates/freerdp-sys",
+    "crates/everydesk-client-core",
+    "crates/everydesk-ssh",
+    "crates/everydesk-ffi",
+    "crates/everydesk-agent-win",
+    "crates/pam-everydesk",
+    "crates/everydesk-pam-client",
+    "crates/everydesk-kerberos",
+    "crates/everydesk-rdpecam",
+    "crates/everydesk-lan",
+    "crates/everydesk-update",
+]
+# Fuzzing usa nightly e workspace próprio (T-413).
+# rdp-test-server: servidor de teste com a família antiga do IronRDP, em workspace próprio.
+exclude = ["fuzz", "crates/rdp-test-server"]
+
+# RD Gateway no motor IronRDP (T-247): cópias com diff mínimo marcado com "EveryDesk", a propor upstream.
+[patch.crates-io]
+ironrdp-mstsgu = { path = "third_party/ironrdp-mstsgu" }
+ironrdp-tls = { path = "third_party/ironrdp-tls" }
+
+[workspace.package]
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+publish = false
+repository = "https://github.com/Jerthon/everydesk"
+
+[workspace.dependencies]
+everydesk-core = { path = "crates/everydesk-core" }
+everydesk-audit = { path = "crates/everydesk-audit" }
+everydesk-probe = { path = "crates/everydesk-probe" }
+everydesk-broker = { path = "crates/everydesk-broker" }
+everydesk-backend-krdp = { path = "crates/everydesk-backend-krdp" }
+everydesk-backend-rdpd = { path = "crates/everydesk-backend-rdpd" }
+everydesk-backend-grd = { path = "crates/everydesk-backend-grd" }
+everydesk-backend-xrdp = { path = "crates/everydesk-backend-xrdp" }
+everydesk-update = { path = "crates/everydesk-update", default-features = false }
+everydesk-pam-client = { path = "crates/everydesk-pam-client" }
+everydesk-kerberos = { path = "crates/everydesk-kerberos" }
+everydesk-rdpecam = { path = "crates/everydesk-rdpecam" }
+
+anyhow = "1"
+async-trait = "0.1"
+clap = { version = "4", features = ["derive", "env"] }
+futures-core = "0.3"
+futures-util = "0.3"
+hex = "0.4"
+# Conferência NTLMv2 no agentd (T-193): a resposta do cliente confere com o hash sem ele sair dali.
+hmac = "0.13"
+ipnet = { version = "2", features = ["serde"] }
+# Hash NT (MD4 da senha em UTF-16LE), a credencial do NLA no servidor próprio (SPEC §6.18).
+md4 = "0.11"
+md-5 = "0.11"
+minisign = "0.10"
+minisign-verify = "0.3"
+nix = { version = "0.32", features = ["user", "process", "signal", "fs", "hostname"] }
+proptest = "1"
+rcgen = "0.14"
+sd-notify = "0.5"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.11"
+tempfile = "3"
+thiserror = "2"
+time = { version = "0.3", features = ["serde", "formatting", "parsing", "macros", "local-offset"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "sync", "time", "process", "fs", "io-util", "signal", "net"] }
+tokio-stream = { version = "0.1", features = ["sync"] }
+toml = "1"
+tracing = "0.1"
+tracing-journald = "0.3"
+tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+uuid = { version = "1", features = ["v4", "serde"] }
+zbus = { version = "6.9", default-features = false, features = ["tokio", "proxy", "service"] }
+
+[workspace.lints.rust]
+unsafe_code = "deny"
+missing_debug_implementations = "warn"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unwrap_used = "warn"
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+strip = "symbols"

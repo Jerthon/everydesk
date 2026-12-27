@@ -1,0 +1,225 @@
+{% extends "base.html" %}
+{% block heading %}
+  <a class="eyebrow" href="/console/hosts">{% include "icons/chevron-left.svg" %}{{ t.nav_hosts() }}</a>
+  <h1>{{ name }}</h1>
+  <div class="title-tags"><span class="badge {{ status_css }}">{{ status }}</span><span class="badge {{ health_css }}">{{ health }}</span></div>
+{%- endblock %}
+{% block content %}
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.summary() }}</h2></header>
+  <div class="panel-body">
+    <dl class="facts">
+      <div><dt>{{ t.col_id() }}</dt><dd><code>{{ id }}</code></dd></div>
+      <div><dt>{{ t.col_os() }}</dt><dd>{{ os }}</dd></div>
+      <div><dt>{{ t.col_agent() }}</dt><dd><code>{{ agent_version }}</code></dd></div>
+      <div><dt>{{ t.col_last_seen() }}</dt><dd>{{ last_seen }}</dd></div>
+      <div><dt>{{ t.col_enrolled() }}</dt><dd>{{ enrolled }}</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.host_capabilities() }}</h2></header>
+  <div class="panel-body">
+  {%- match caps %}
+  {%- when Some(c) %}
+    <dl class="facts compact">
+    {%- for (k, v) in c.environment %}
+      <div><dt>{{ k }}</dt><dd>{{ v }}</dd></div>
+    {%- endfor %}
+    </dl>
+    {%- for b in c.backends %}
+    <div class="backend">
+      <h3 class="backend-title">{{ t.host_backend() }} <code>{{ b.name }}</code> <span class="tag">{{ b.version }}</span></h3>
+      <dl class="facts compact">
+        <div><dt>{{ t.host_matrix_entry() }}</dt><dd><code>{{ b.matrix_entry }}</code></dd></div>
+        <div><dt>{{ t.host_curtain() }}</dt><dd>{{ b.curtain }}</dd></div>
+      </dl>
+      <div class="table-wrap inner-table">
+      <table>
+        <thead><tr><th scope="col">{{ t.host_mode_feature() }}</th><th scope="col">{{ t.col_status() }}</th><th scope="col">{{ t.col_reason() }}</th></tr></thead>
+        <tbody>
+        {%- for m in b.modes %}
+        <tr><td><code>{{ m.label }}</code></td><td><span class="badge {{ m.css }}">{{ m.status }}</span></td><td>{{ m.reason }}</td></tr>
+        {%- endfor %}
+        {%- for f in b.features %}
+        <tr><td><code>{{ f.label }}</code></td><td><span class="badge {{ f.css }}">{{ f.status }}</span></td><td>{{ f.reason }}</td></tr>
+        {%- endfor %}
+        </tbody>
+      </table>
+      </div>
+    </div>
+    {%- endfor %}
+    {%- if !c.remediation.is_empty() %}
+    <h3>{{ t.host_remediation() }}</h3>
+    <ul>{% for r in c.remediation %}<li>{{ r }}</li>{% endfor %}</ul>
+    {%- endif %}
+  {%- when None %}
+    <p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.host_no_capabilities() }}</span></p>
+  {%- endmatch %}
+  </div>
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.host_endpoints() }}</h2></header>
+  {%- if endpoints.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.host_no_endpoints() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_endpoint() }}</th><th scope="col">{{ t.col_mode() }}</th><th scope="col">{{ t.col_certificate() }}</th><th scope="col">{{ t.col_audio() }}</th><th scope="col">PRIVATE_EXISTING</th><th scope="col">{{ t.host_curtain() }}</th><th scope="col">{{ t.col_seat() }}</th></tr></thead>
+    <tbody>
+    {%- for e in endpoints %}
+    <tr>
+      <td><span class="cell-line"><code>{{ e.local_id }}</code>{% if !e.enabled %}<span class="badge plain">{{ t.endpoint_disabled() }}</span>{% endif %}</span><span class="cell-sub">{{ e.backend }}</span><span class="cell-sub"><code>{{ e.target }}</code></span></td>
+      <td><code>{{ e.mode }}</code></td>
+      <td><code>{{ e.cert }}</code>{% if !e.cert_pinned %} <a href="/console/certificates"><span class="badge bad">{{ t.host_cert_diverges() }}</span></a>{% endif %}</td>
+      <td>{{ e.audio }}</td>
+      <td><code>{{ e.private_existing }}</code></td>
+      <td>{{ e.curtain }}</td>
+      <td>{{ e.seat }}</td>
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.host_live_sessions() }}</h2><p class="panel-note">{{ t.host_live_sessions_note() }}</p></header>
+  {%- if sessions.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.host_no_live_sessions() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_session() }}</th><th scope="col">{{ t.col_user() }}</th><th scope="col">{{ t.col_client() }}</th><th scope="col">{{ t.col_mode() }}</th><th scope="col">{{ t.col_privacy() }}</th><th scope="col">{{ t.col_started() }}</th></tr></thead>
+    <tbody>
+    {%- for s in sessions %}
+    <tr><td><code>{{ s.short }}</code></td><td>{{ s.user }}</td><td>{{ s.client_kind }}</td><td><code class="dim">{{ s.mode }}</code></td><td><span class="cell-line"><span class="badge {{ s.privacy_css }}">{{ s.privacy }}</span>{% if s.revoking %}<span class="badge plain warn">{{ t.sessions_revoking() }}</span>{% endif %}</span></td><td>{{ s.started }}</td></tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+</section>
+
+<section class="panel" id="new-grant">
+  <header class="panel-head"><h2>{{ t.host_grants() }}</h2></header>
+  {%- if grants.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.host_no_grants() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_subject() }}</th><th scope="col">{{ t.col_scopes() }}</th><th scope="col">{{ t.col_valid_until() }}</th><th scope="col">{{ t.col_created() }}</th>{% if layout.is_admin %}<th scope="col"><span class="sr-only">{{ t.col_actions() }}</span></th>{% endif %}</tr></thead>
+    <tbody>
+    {%- for g in grants %}
+    <tr>
+      <td><span class="tag">{{ g.subject_type }}</span> {{ g.subject }}</td>
+      <td><code>{{ g.scopes }}</code></td>
+      <td>{{ g.valid_until }}</td>
+      <td>{{ g.created }}</td>
+      {%- if layout.is_admin %}
+      <td class="actions"><form method="post" action="/console/grants/{{ g.id }}/revoke"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><button type="submit" class="danger small">{{ t.action_revoke() }}</button></form></td>
+      {%- endif %}
+    </tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+  {%- if layout.is_admin %}
+  <form method="post" action="/console/hosts/{{ id }}/grants" class="panel-section">
+    <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+    <h3>{{ t.host_new_grant() }}</h3>
+    <div class="form-grid">
+      <label class="field"><span class="field-label">{{ t.grant_subject_type() }}</span>
+        <select name="subject_type">
+          <option value="user">{{ t.subject_user() }}</option>
+          <option value="group">{{ t.subject_group_oidc() }}</option>
+          <option value="device">{{ t.subject_client_device() }}</option>
+        </select>
+      </label>
+      <label class="field"><span class="field-label">{{ t.subject_user() }}</span>
+        <select name="user_id">
+          <option value="">—</option>
+          {%- for u in users %}
+          <option value="{{ u.id }}">{{ u.label }}</option>
+          {%- endfor %}
+        </select>
+      </label>
+      <label class="field"><span class="field-label">{{ t.subject_group() }}</span><input type="text" name="group_name" maxlength="256" autocomplete="off"></label>
+      <label class="field"><span class="field-label">{{ t.grant_device_id() }}</span><input type="text" name="device_id" class="mono" maxlength="36" autocomplete="off" spellcheck="false"></label>
+      <fieldset class="checks span-all">
+        <legend class="sr-only">{{ t.col_scopes() }}</legend>
+        {%- for s in scopes %}
+        <label class="check"><input type="checkbox" name="scopes" value="{{ s }}"{% if s == &"view" || s == &"control" %} checked{% endif %}><code>{{ s }}</code></label>
+        {%- endfor %}
+      </fieldset>
+      <p class="hint span-all"><code>physical_share</code> {{ t.grant_physical_share_hint() }}</p>
+      <label class="field"><span class="field-label">{{ t.grant_valid_days() }}</span><input type="number" name="valid_days" min="1" max="3650"><span class="hint">{{ t.grant_valid_days_hint() }}</span></label>
+      <div class="form-actions"><button type="submit">{% include "icons/plus.svg" %}{{ t.grant_submit() }}</button></div>
+    </div>
+  </form>
+  {%- endif %}
+</section>
+
+<div class="grid">
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.host_gateway() }}</h2><p class="panel-note">{{ t.host_gateway_note() }}</p></header>
+  <div class="panel-body">
+  {%- if layout.is_admin %}
+    <form method="post" action="/console/hosts/{{ id }}/gateway" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+      <label class="field"><span class="field-label">{{ t.host_gateway_select() }}</span>
+        <select name="gateway_id">
+          <option value="">{{ t.host_gateway_none() }}</option>
+          {%- for g in gateways %}
+          <option value="{{ g.id }}"{% if g.selected %} selected{% endif %}>{{ g.label }}</option>
+          {%- endfor %}
+        </select>
+      </label>
+      <button type="submit" class="secondary">{{ t.action_apply() }}</button>
+    </form>
+  {%- else %}
+    <p>{% for g in gateways %}{% if g.selected %}{{ g.label }}{% endif %}{% endfor %}</p>
+  {%- endif %}
+    <p><a href="/console/gateways">{{ t.host_manage_gateways() }}</a></p>
+  </div>
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.host_policy() }}</h2></header>
+  <div class="panel-body">
+  {%- if layout.is_admin %}
+    <form method="post" action="/console/hosts/{{ id }}/policy" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+      <label class="field"><span class="field-label">{{ t.host_policy_select() }}</span>
+        <select name="policy_id">
+          <option value="">{{ t.host_policy_default() }}</option>
+          {%- for p in policies %}
+          <option value="{{ p.id }}"{% if p.selected %} selected{% endif %}>{{ p.label }}</option>
+          {%- endfor %}
+        </select>
+      </label>
+      <button type="submit" class="secondary">{{ t.action_apply() }}</button>
+    </form>
+  {%- else %}
+    <p>{% for p in policies %}{% if p.selected %}{{ p.label }}{% endif %}{% endfor %}</p>
+  {%- endif %}
+  </div>
+</section>
+</div>
+
+{%- if layout.is_admin && is_active %}
+<section class="panel danger-zone">
+  <header class="panel-head"><h2>{{ t.host_revoke_title() }}</h2><p class="panel-note">{{ t.host_revoke_note() }}</p></header>
+  <div class="panel-body">
+    <form method="post" action="/console/devices/{{ id }}/revoke">
+      <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+      <button type="submit" class="danger solid">{{ t.host_revoke_action() }}</button>
+    </form>
+  </div>
+</section>
+{%- endif %}
+{% endblock %}

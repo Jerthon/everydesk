@@ -1,0 +1,7 @@
+// Núcleo Rust estático, gerado pelo packaging/local-build/ios.sh. O Dart acha as funções da FFI com
+// DynamicLibrary.process(), sem referência no código nativo: o -force_load impede o ligador de
+// descartá-las, e o strip só dos símbolos locais as mantém no executável. O resto é o native-static-libs do
+// rustc para o alvo.
+OTHER_LDFLAGS[sdk=iphoneos*] = $(inherited) -force_load "$(PROJECT_DIR)/rust/iphoneos/libeverydesk_ffi.a" -framework Security -framework CoreFoundation -lz -liconv
+OTHER_LDFLAGS[sdk=iphonesimulator*] = $(inherited) -force_load "$(PROJECT_DIR)/rust/iphonesimulator/libeverydesk_ffi.a" -framework Security -framework CoreFoundation -lz -liconv
+STRIP_STYLE = non-global

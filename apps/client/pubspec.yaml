@@ -1,0 +1,33 @@
+name: everydesk_client
+description: "App EveryDesk: acessar outros computadores e deixar este ser acessado"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  material_ui: ^1.1.0
+  ffi: ^2.2.0
+  intl: ^0.20.3
+  everydesk_catalog:
+    path: ../packages/everydesk_catalog
+  everydesk_host:
+    path: ../packages/everydesk_host
+  cupertino_ui: ^1.1.7
+  xterm: ^4.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  generate: true
+  assets:
+    - assets/brand/

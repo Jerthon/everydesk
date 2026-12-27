@@ -1,0 +1,16 @@
+# Sesman do xrdp gerenciado: mesmo binário e mesmo /etc/xrdp/sesman.ini do pacote. O xrdp-sesman.service
+# do pacote não serve porque tem BindsTo=xrdp.service e puxaria o xrdp com a configuração original.
+# O sesman.ini fica fora do alcance do agente: é ele que decide quem abre sessão e qual X roda como root.
+[Unit]
+Description=EveryDesk — sesman do xrdp gerenciado
+Documentation=man:xrdp-sesman(8) man:sesman.ini(5)
+Wants=network-online.target nss-lookup.target nss-user-lookup.target
+After=network-online.target nss-lookup.target nss-user-lookup.target
+BindsTo=everydesk-xrdp.service
+StopWhenUnneeded=yes
+Conflicts=xrdp.service xrdp-sesman.service
+
+[Service]
+Type=exec
+ExecStart=xrdp-sesman --nodaemon
+ExecReload=kill -HUP $MAINPID

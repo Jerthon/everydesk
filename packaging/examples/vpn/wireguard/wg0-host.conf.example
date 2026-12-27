@@ -1,0 +1,23 @@
+# WireGuard no host EveryDesk (T-410) — acesso externo sem RDP exposto na Internet.
+#
+# Copie para /etc/wireguard/wg0.conf (root, modo 0600) e ative com `systemctl enable --now wg-quick@wg0`.
+# Gere o par de chaves no próprio host e nunca versione a privada:
+#   umask 077; wg genkey | tee /etc/wireguard/host.key | wg pubkey > /etc/wireguard/host.pub
+#
+# Depois restrinja o acesso não assistido à rede da VPN; o agente abre a porta RDP no firewalld
+# só para essa origem e o broker nega qualquer outra:
+#   everydeskctl unattended enable --network 10.8.0.0/24 ...
+# `everydeskctl diagnose` mostra a interface wg0 e avisa (ED-VPN-001) se sobrar rede pública fora da VPN.
+
+[Interface]
+Address = 10.8.0.2/32
+PrivateKey = <conteúdo de /etc/wireguard/host.key>
+
+[Peer]
+# Concentrador da VPN (servidor WireGuard da empresa). MFA fica no portal que distribui os perfis.
+PublicKey = <chave pública do concentrador>
+Endpoint = vpn.exemplo.com.br:51820
+# Só a rede da VPN passa pelo túnel: o host continua usando a rede local para o resto.
+AllowedIPs = 10.8.0.0/24
+# Mantém o NAT aberto para o host ser alcançável quando está atrás de roteador doméstico.
+PersistentKeepalive = 25

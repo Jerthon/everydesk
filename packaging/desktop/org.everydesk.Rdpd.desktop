@@ -1,0 +1,13 @@
+# O portal XDG só dá ao servidor o app id org.everydesk.Rdpd, tirado da unit
+# app-org.everydesk.Rdpd.service, se este arquivo existir com o Exec num binário instalado (o GLib
+# ignora o arquivo sem ele); sem isso a pré-autorização não casa.
+[Desktop Entry]
+Type=Application
+Name=EveryDesk remote desktop server
+Name[pt_BR]=Servidor de área de trabalho remota do EveryDesk
+Comment=Lets this computer be accessed over RDP; started by the EveryDesk session agent
+Comment[pt_BR]=Deixa este computador ser acessado por RDP; iniciado pelo agente de sessão do EveryDesk
+Exec=/usr/libexec/everydesk/everydesk-rdpd
+Icon=org.everydesk.EveryDesk
+Terminal=false
+NoDisplay=true

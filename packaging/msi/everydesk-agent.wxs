@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MSI do agente opcional do EveryDesk para hosts Windows (T-152).
+  Build no Windows, a partir da raiz do repositório (WiX v4 ou posterior):
+    wix build -arch x64 -ext WixToolset.Util.wixext ^
+      -d AgentExe=target\x86_64-pc-windows-msvc\release\everydesk-agent-win.exe ^
+      -d UpdaterExe=target\x86_64-pc-windows-msvc\release\everydesk-update.exe ^
+      -o everydesk-agent.msi packaging\msi\everydesk-agent.wxs
+  A assinatura Authenticode (signtool) acontece depois, no pipeline de release, com a chave fora do
+  repositório.
+
+  O pacote não altera firewall, configuração de RDP nem o serviço nativo: só instala o executável,
+  registra o serviço EveryDeskAgent em conta virtual e cria a pasta de logs. Como nenhum listener é
+  instalado, a porta 3389 do serviço nativo nunca é tocada; conflitos aparecem no diagnóstico
+  (ED-PORT-001).
+-->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:util="http://wixtoolset.org/schemas/v4/wxs/util">
+  <?ifndef AgentExe?>
+  <?define AgentExe = target\x86_64-pc-windows-msvc\release\everydesk-agent-win.exe?>
+  <?endif?>
+  <?ifndef UpdaterExe?>
+  <?define UpdaterExe = target\x86_64-pc-windows-msvc\release\everydesk-update.exe?>
+  <?endif?>
+
+  <Package Name="EveryDesk Agent"
+           Manufacturer="EveryDesk"
+           Version="1.0.0"
+           UpgradeCode="{56F8C589-A9CF-4BA0-B4A7-3199AB8977DE}"
+           Language="1046"
+           Codepage="1252"
+           Scope="perMachine"
+           InstallerVersion="500">
+    <SummaryInformation Description="Agente opcional do EveryDesk: diagnóstico de Área de Trabalho Remota"
+                        Manufacturer="EveryDesk" />
+
+    <!-- Downgrade permitido porque o rollback do atualizador reinstala o MSI anterior em cache.
+         Quem decide se uma versão menor pode entrar é o manifesto assinado: sem diretiva
+         de rollback, o atualizador recusa. Instalar à mão já exige administrador. -->
+    <MajorUpgrade AllowDowngrades="yes" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Icon Id="EveryDeskIcon" SourceFile="$(sys.SOURCEFILEDIR)everydesk.ico" />
+    <Property Id="ARPPRODUCTICON" Value="EveryDeskIcon" />
+    <Property Id="ARPNOMODIFY" Value="1" />
+
+    <StandardDirectory Id="ProgramFiles6432Folder">
+      <Directory Id="INSTALLFOLDER" Name="EveryDesk">
+        <Directory Id="AgentFolder" Name="Agent" />
+      </Directory>
+    </StandardDirectory>
+
+    <StandardDirectory Id="CommonAppDataFolder">
+      <Directory Id="DataFolder" Name="EveryDesk">
+        <Directory Id="AgentDataFolder" Name="Agent">
+          <Directory Id="LogFolder" Name="logs" />
+        </Directory>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Agent" Title="EveryDesk Agent" Level="1">
+      <Component Id="AgentService" Directory="AgentFolder">
+        <File Id="AgentExe" Source="$(var.AgentExe)" KeyPath="yes" />
+        <ServiceInstall Id="EveryDeskAgent"
+                        Name="EveryDeskAgent"
+                        DisplayName="EveryDesk Agent"
+                        Description="Diagnóstico de Área de Trabalho Remota do EveryDesk. Não captura a tela nem altera configurações de segurança."
+                        Type="ownProcess"
+                        Start="auto"
+                        ErrorControl="normal"
+                        Account="NT SERVICE\EveryDeskAgent"
+                        Arguments="service"
+                        Vital="yes">
+          <!-- Conta virtual sem privilégios administrativos; o token fica só com o privilégio
+               mínimo, pois o agente apenas lê registro, SCM e tabela TCP (SEC-06). -->
+          <ServiceConfig DelayedAutoStart="yes"
+                         ServiceSid="unrestricted"
+                         OnInstall="yes"
+                         OnReinstall="yes">
+            <RequiredPrivilege Name="SeChangeNotifyPrivilege" />
+          </ServiceConfig>
+          <!-- Recuperação via extensão Util: a tabela MsiServiceConfigFailureActions do MSI 5.0
+               não funciona como esperado, segundo a própria Microsoft. -->
+          <util:ServiceConfig FirstFailureActionType="restart"
+                              SecondFailureActionType="restart"
+                              ThirdFailureActionType="none"
+                              RestartServiceDelayInSeconds="60"
+                              ResetPeriodInDays="1" />
+        </ServiceInstall>
+        <ServiceControl Id="EveryDeskAgent"
+                        Name="EveryDeskAgent"
+                        Start="install"
+                        Stop="both"
+                        Remove="uninstall"
+                        Wait="yes" />
+      </Component>
+
+      <!-- Atualizador assinado. Roda por tarefa agendada como SYSTEM; canal e URL do
+           manifesto vêm do administrador em %ProgramData%\EveryDesk\update.toml (GPO ou script). -->
+      <Component Id="Updater" Directory="AgentFolder">
+        <File Id="UpdaterExe" Source="$(var.UpdaterExe)" KeyPath="yes" />
+      </Component>
+
+      <Component Id="LogFolder"
+                 Directory="LogFolder"
+                 Guid="{4142F72D-D90A-4905-BEED-42611CE1693C}"
+                 KeyPath="yes">
+        <CreateFolder>
+          <!-- Protegida contra herança de ProgramData (que deixa usuários comuns criarem arquivos):
+               só SYSTEM, Administradores e o SID do serviço virtual NT SERVICE\EveryDeskAgent
+               (S-1-5-80 + SHA-1 do nome em maiúsculas, fixo enquanto o nome não mudar). -->
+          <PermissionEx Sddl="D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)(A;OICI;0x1301bf;;;S-1-5-80-793301205-2945710308-2866943539-4035406708-3673939155)" />
+        </CreateFolder>
+        <CreateFolder Directory="DataFolder">
+          <!-- %ProgramData%\EveryDesk guarda o update.toml (que pode apontar keys_dir) e o cache de MSI do
+               atualizador, ambos usados pela tarefa SYSTEM. Com a herança de ProgramData, um usuário comum
+               poderia criar o update.toml antes do administrador e confiar a própria chave: só SYSTEM e
+               Administradores. A conta do serviço atravessa até logs\ pelo SeChangeNotifyPrivilege. -->
+          <PermissionEx Sddl="D:PAI(A;OICI;FA;;;SY)(A;OICI;FA;;;BA)" />
+        </CreateFolder>
+        <!-- Desinstalação limpa (T-152): os logs são criados pelo serviço, fora do controle do MSI. -->
+        <RemoveFile Id="RemoveLogs" Name="*" On="uninstall" />
+        <RemoveFolder Id="RemoveLogFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveAgentDataFolder" Directory="AgentDataFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveDataFolder" Directory="DataFolder" On="uninstall" />
+      </Component>
+    </Feature>
+  </Package>
+</Wix>

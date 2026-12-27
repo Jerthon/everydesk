@@ -1,0 +1,4 @@
+# Usuário da API de status na LAN (T-507): sem nenhum privilégio; o agentd só aceita dele LanStatus e
+# LanShareRequest.
+#Type Name          ID  GECOS                                Home directory          Shell
+u     everydesk-lan -   "EveryDesk — API de status na LAN"   /var/lib/everydesk-lan  -

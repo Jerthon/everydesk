@@ -1,0 +1,522 @@
+everydesk (1.0.0) noble; urgency=medium
+
+  * Primeira versão pública, sob a licença MIT.
+  * Mídia: som, microfone, área de transferência, resolução dinâmica e
+    vários monitores aparecem como suportados em todos os backends; sai o
+    aviso de recurso não verificado.
+  * Segurança: uma mensagem malformada de qualquer usuário local não
+    derruba mais a conexão do agente com o D-Bus (RUSTSEC-2026-0724);
+    outras dependências com aviso de segurança também foram atualizadas.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 27 Dec 2026 18:46:05 -0300
+
+everydesk (0.1.0+43) noble; urgency=medium
+
+  * Android: o som do computador acessado sai no celular e o microfone do
+    celular chega ao computador. Áudio com foco: cala numa ligação e volta
+    sozinho. O painel da sessão liga o microfone sem precisar editar a
+    conexão (T-271).
+  * Servidor próprio: o microfone de quem acessa fecha quando o último
+    programa para de gravar. Com o PipeWire 1.6, ele ficava aberto até o
+    fim da sessão (T-271).
+  * Senha recusada na reconexão: o app diz que foi a senha, em vez de
+    falha de rede, e não insiste (T-270).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 27 Dec 2026 17:23:44 -0300
+
+everydesk (0.1.0+42) noble; urgency=medium
+
+  * O modo escolhido ao conectar vale também quando o perfil só tem um:
+    numa porta com os dois modos, o compartilhado abria o privado. Quando
+    o computador recusa a conexão, o app diz o motivo e onde conferir, sem
+    insistir (T-266).
+  * Servidor próprio: o compartilhado logo depois do privado traz a sessão
+    do titular, bloqueada, da tela de login para o monitor; antes não
+    havia imagem, e o cliente caía e reconectava sem parar. No KDE, o fim
+    de um privado de poucos segundos não deixa mais a sessão aberta
+    (T-267).
+  * Celular: o teclado e as teclas extras cobrem a imagem em vez de
+    encolhê-la, e a parte à mostra segue o ponteiro; para ver menor, use a
+    pinça (T-268).
+  * Android: a sessão continua no ar com o app fora da tela, com uma
+    notificação para voltar ou desconectar; se a rede cair nesse tempo,
+    ela reconecta sozinha na volta. Servidor próprio: sair do app no meio
+    de uma troca de tamanho da tela não derruba mais a conexão (T-269).
+  * O agente de sessão volta a se registrar depois de o agentd ficar
+    minutos fora do ar (T-262).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 27 Dec 2026 13:58:53 -0300
+
+everydesk (0.1.0+41) noble; urgency=medium
+
+  * App na bandeja, no Wayland: a janela reaberta pelo ícone, pelo menu ou
+    abrindo o app de novo volta com o conteúdo; ficava preta até mudar de
+    tamanho (T-261).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Tue, 15 Dec 2026 22:56:00 -0300
+
+everydesk (0.1.0+40) noble; urgency=medium
+
+  * Servidor próprio no KDE: o texto do teclado do celular vai pelas teclas
+    do layout da sessão, com Shift, AltGr e teclas mortas de verdade. Com
+    um método de entrada no KWin, como o IBus, o "@" saía "2", a "/" e
+    a "?" saíam "q" e "w", e a letra seguinte saía maiúscula (T-258).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Tue, 15 Dec 2026 07:02:55 -0300
+
+everydesk (0.1.0+39) noble; urgency=medium
+
+  * Celular: o Enter do teclado do aparelho chega ao host como a tecla
+    Enter; nos teclados que o mandam como tecla, e não como texto, ele não
+    fazia nada (T-256).
+  * Novo endpoint: o identificador e a porta vêm livres, as regras valem
+    enquanto se digita, e a recusa do agente aparece no diálogo, com o que
+    foi preenchido (T-257). A ajuda de Endpoints diz que o endpoint do
+    servidor próprio pode oferecer mais de um modo.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Mon, 14 Dec 2026 20:17:44 -0300
+
+everydesk (0.1.0+38) noble; urgency=medium
+
+  * Servidor próprio: um endpoint pode oferecer o modo privado e o
+    compartilhado. O app pergunta o modo ao conectar e o pede ao servidor,
+    e o mstsc fica com o privado. Atualize o Control Plane antes dos
+    hosts: o anterior recusa o endpoint de dois modos (T-255).
+  * Terminal SSH no celular: com a sessão aberta, o voltar à tela inicial
+    fica na barra, e o menu dos perfis abre pela direita (T-254).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Mon, 14 Dec 2026 18:19:43 -0300
+
+everydesk (0.1.0+37) noble; urgency=medium
+
+  * RD Gateway pelo RPC-over-HTTP (motor IronRDP): o envio ao Windows não
+    espera mais a resposta do gateway, e o que chega só se acumula até a
+    janela de recepção, agora de 256 KiB; antes a imagem ficava pesada e a
+    sessão caía ao arrastar uma janela (T-252).
+  * Terminal SSH em janela estreita e no celular: a lista de perfis ocupa a
+    tela até haver sessão e, com ela, vira menu lateral; no celular, a tela
+    inicial tem "Últimos acessos" e "Computadores salvos" em abas (T-253).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Mon, 14 Dec 2026 11:18:00 -0300
+
+everydesk (0.1.0+36) noble; urgency=medium
+
+  * Servidor próprio: o ponteiro de 32 bits vai com a máscara AND e,
+    acima de 32×32, só ao cliente que anuncia o ponteiro grande (os
+    outros o recebem reduzido), para o mstsc mostrar a forma do cursor
+    (T-251).
+  * ED-GW-002 com orientação: a CAP do gateway libera contas; a RAP,
+    computadores e portas (T-250).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 13 Dec 2026 22:16:13 -0300
+
+everydesk (0.1.0+35) noble; urgency=medium
+
+  * RD Gateway no motor IronRDP, o deste pacote e o do app do celular:
+    quando o gateway derruba o transporte HTTP sem responder, ou
+    responde 404, a conexão segue pelo RPC-over-HTTP, como no mstsc e
+    no FreeRDP (T-250).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 13 Dec 2026 20:49:30 -0300
+
+everydesk (0.1.0+34) noble; urgency=medium
+
+  * RD Gateway no motor IronRDP, o deste pacote e o do app do celular:
+    túnel MS-TSGU por WebSocket ou HTTP, com o certificado do gateway
+    decidido antes de qualquer senha (T-247).
+  * App do celular: a tela do computador acessado acompanha o aparelho
+    ao girar ou abrir um dobrável (T-248), e a barra da sessão fica,
+    aberta ou recolhida, onde a pessoa a deixar (T-249).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 13 Dec 2026 17:11:46 -0300
+
+everydesk (0.1.0+33) noble; urgency=medium
+
+  * Servidor próprio no modo compartilhado com dois monitores ou mais:
+    manda a quem acessa o arranjo dos monitores físicos (Monitor Layout
+    PDU), e o app do celular escolhe e alterna a tela (T-246).
+  * Com o motor IronRDP, o everydesk-cli diz quantos monitores o
+    computador acessado tem.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 13 Dec 2026 12:09:03 -0300
+
+everydesk (0.1.0+32) noble; urgency=medium
+
+  * "Novo endpoint" com o servidor próprio já pede a senha da conta,
+    confirmada logo depois da criação; recusada ou em branco, o diálogo
+    "Endpoint criado" a pede ali mesmo, sem ir ao Status (T-245).
+  * Correções da varredura de código de 12 e 13/12 (erros de lógica,
+    falhas de segurança e desempenho) no servidor próprio, no agente, no
+    Control Plane, no cliente e no app (T-244).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 13 Dec 2026 06:52:14 -0300
+
+everydesk (0.1.0+31) noble; urgency=medium
+
+  * Servidor próprio, vários monitores: no modo privado, cada monitor de
+    quem acessa vira um monitor do computador, na mesma posição, também
+    quando o mstsc ou o FreeRDP os mandam na conexão; no compartilhado,
+    quem acessa vê todos os monitores, e não só o primeiro (T-190).
+  * Câmera de quem acessa: o servidor próprio recebe a câmera do cliente
+    (MS-RDPECAM), e a sessão ganha uma câmera do PipeWire, que só liga
+    enquanto algum programa a usa. A tela Mídia libera ou bloqueia a
+    câmera por conta. O app deste pacote ainda não manda a câmera, porque
+    o motor dele é o IronRDP (T-243).
+  * O editor de perfil não mostra mais "Usar todos os monitores", que
+    ainda não tinha efeito no app (T-110).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sat, 12 Dec 2026 01:52:05 -0300
+
+everydesk (0.1.0+30) noble; urgency=medium
+
+  * Um app só: o EveryDesk fica na bandeja no lugar do painel "EveryDesk —
+    Privacidade" (everydesk-panel, que sai do pacote). Ele sobe no login
+    sem janela, fechar a janela o leva para a bandeja, e o menu do ícone
+    mostra a privacidade da sessão, compartilha, revoga e tem "Encerrar",
+    que fecha o app e para o serviço. Na atualização, o painel em execução
+    é encerrado e o autostart dele, removido (T-236).
+  * Este computador: o Status mostra o agente e o servidor da sessão, com
+    iniciar, parar e reiniciar, além da versão e da matriz de
+    compatibilidade; a auditoria fica em Registros. A tela Pessoas foi
+    desfeita: contas e grupos (com nome, rolagem e busca) em Autorizações,
+    dispositivo e Control Plane em Sessões, e o estado das sessões em selo
+    traduzido. A tela Atualizações saiu: o botão da matriz só aparece com
+    canal configurado (T-237, T-238, T-240).
+  * Energia: minutos sem uso até suspender na tomada, ação da tampa
+    (Plasma) e Wake-on-LAN por conexão cabeada, também pelo everydeskctl
+    power settings, idle, lid e wake-on-lan (T-239).
+  * Mídia: cada conta liga ou desliga o som do computador e o microfone de
+    quem acessa no servidor próprio, sem passar da política (T-242).
+  * Idiomas: espanhol, além de português e inglês. O app abre no idioma do
+    sistema, e a escolha, com bandeira e nome, fica salva (T-241).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 11 Dec 2026 21:04:45 -0300
+
+everydesk (0.1.0+29) noble; urgency=medium
+
+  * Servidor próprio: passa à versão nova depois de uma atualização do
+    pacote. Sem conexão no ar, ele sai quando o binário foi trocado, e a
+    unit o sobe de novo. Antes, seguia no binário antigo até o fim da
+    sessão, e as correções da 0.1.0+26 e da 0.1.0+27 não entravam. Vindo
+    de versão anterior, o postinst o reinicia uma vez. As units de usuário
+    das sessões abertas são recarregadas na instalação (T-235).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 11 Dec 2026 19:41:27 -0300
+
+everydesk (0.1.0+28) noble; urgency=medium
+
+  * App: ao ser reaberto, mostra a configuração do acesso não assistido
+    gravada no agente, que passa a ser lida com a permissão de leitura do
+    estado. Sem a leitura, a tela não salva por cima da configuração
+    gravada, e a edição pendente não é trocada pela leitura (T-234).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 11 Dec 2026 19:12:57 -0300
+
+everydesk (0.1.0+27) noble; urgency=medium
+
+  * Servidor próprio com H.264 no Ubuntu 24.04 e no KDE Neon: passa a usar a
+    libopenh264.so.7 (OpenH264 2.4, pacote libopenh264-7, agora em
+    Recommends) quando falta a .so.8. A saída da 2.4 tem outro formato e é
+    lida à parte, pela versão que a biblioteca informa. Antes a tela ia
+    sempre em RemoteFX nesses sistemas, com qualidade menor.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 11 Dec 2026 16:07:33 -0300
+
+everydesk (0.1.0+26) noble; urgency=medium
+
+  * Servidor próprio sem H.264 (RemoteFX, o caso do KDE Neon, que não tem o
+    openh264 novo): redimensionar a janela do mstsc no modo privado deixava a
+    tela preta. Em cada reativação o servidor adotava o tamanho que o mstsc
+    confirmava, diferente do monitor virtual, e pedia outra reativação, sem
+    fim. Agora vale o tamanho do monitor.
+  * everydeskctl diagnose mostra as notas do firewall, como a zona 'public'
+    do firewalld, que deixa a porta fechada até as redes de origem serem
+    informadas.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 11 Dec 2026 15:40:31 -0300
+
+everydesk (0.1.0+25) noble; urgency=medium
+
+  * AppArmor: o perfil do agente libera o logind.conf e os drop-ins, lidos
+    pela sonda de energia, e o cpu.max do cgroup, lido pelo runtime para
+    dimensionar as threads. No KDE Neon, as duas leituras eram negadas e
+    enchiam o journal a cada minuto.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 11 Dec 2026 10:32:25 -0300
+
+everydesk (0.1.0+24) noble; urgency=medium
+
+  * AppArmor: o perfil do agente passa a ter attach_disconnected. Com o
+    isolamento da unit, o AppArmor via o socket do D-Bus do sistema como
+    caminho desconectado e negava a conexão, e o agente não subia no KDE
+    Neon ("sem acesso ao systemd-logind", Permission denied). O perfil
+    também libera o fabricante da GPU, a versão do driver e as interfaces
+    de rede lidas pelas sondas.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Thu, 10 Dec 2026 16:13:33 -0300
+
+everydesk (0.1.0+23) noble; urgency=medium
+
+  * Agente: a porta de um endpoint do servidor próprio com outro programa,
+    como a Área de trabalho remota do KDE ligada na 3389, aparece no
+    diagnóstico como endpoint fora do ar, com ED-PORT-001 e o nome do
+    programa. Antes, o endpoint aparecia como escutando.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Thu, 10 Dec 2026 12:15:50 -0300
+
+everydesk (0.1.0+22) noble; urgency=medium
+
+  * Servidor próprio: no modo privado, o mouse e o teclado seguem depois de
+    a janela do cliente crescer. O portal recusa a posição do ponteiro além
+    do tamanho do monitor no começo da sessão; além dele, o ponteiro anda
+    pela diferença, e a recusa de um evento não encerra mais a entrada.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Wed, 09 Dec 2026 18:39:26 -0300
+
+everydesk (0.1.0+21) noble; urgency=medium
+
+  * Servidor próprio: com o canal gráfico pronto, a tela não sai mais pelo
+    caminho clássico, nem à espera do primeiro quadro H.264. O mstsc do
+    Windows 11 que recebia esse quadro clássico no modo privado ficava com a
+    tela preta, mesmo recebendo o vídeo.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Wed, 09 Dec 2026 17:24:46 -0300
+
+everydesk (0.1.0+20) noble; urgency=medium
+
+  * Servidor próprio: a superfície e o quadro H.264 vão no múltiplo de 16
+    (antes, só par). Com a tela fora dele, como a janela padrão do mstsc numa
+    VM, o mstsc do Windows 11 derrubava a conexão logo depois do login (erro
+    0x1108) ou ficava com a tela preta.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Wed, 09 Dec 2026 14:44:46 -0300
+
+everydesk (0.1.0+19) noble; urgency=medium
+
+  * App: o cursor sobre a tela remota segue o do host (seta de redimensionar,
+    cursor de texto, mão nos links) e some quando o host o esconde, com o
+    FreeRDP e com o IronRDP. Fora da tela remota, na sessão só de visualização
+    e durante a reconexão, fica a seta comum.
+  * Servidor próprio: o cursor escondido chega ao cliente como ponteiro
+    transparente, porque o ironrdp-server descarta a atualização de ponteiro
+    sem imagem.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Tue, 08 Dec 2026 17:57:39 -0300
+
+everydesk (0.1.0+18) noble; urgency=medium
+
+  * Control Plane: o token de cadastro vale para um só dispositivo e não
+    expira, salvo prazo definido pelo administrador (1 a 8760 h), e leva um
+    nome que acompanha o dispositivo no console.
+  * Agente: cadastro pelo arquivo /var/lib/everydesk/enroll.toml (url e token,
+    dono root ou everydesk, modo 0600), lido ao subir e a cada 15 s até
+    cadastrar e apagado depois do cadastro ou da recusa do Control Plane.
+  * App: a resolução da sessão segue a janela. A qualidade adaptativa reduzia
+    a resolução quando a latência subia, e a tela ficava esticada e trocando
+    de tamanho sozinha; no perfil "Economia de dados", a redução para 75%
+    vale também ao redimensionar.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Tue, 08 Dec 2026 15:41:32 -0300
+
+everydesk (0.1.0+17) noble; urgency=medium
+
+  * Correções da auditoria de segurança de 05-07/12/2026. Atualize o Control
+    Plane antes dos agentes: a política passa a vir com uma assinatura que
+    cobre também o id da política, o dispositivo e o pedido, e um agente desta
+    versão ligado a um CP anterior mantém a política vigente.
+  * App: o download pelo SFTP recusa nomes do servidor que não sejam um único
+    nome de arquivo; o perfil do Control Plane fica ligado ao par
+    dispositivo/endpoint; salvar o perfil SSH mantém a chave fixada; a pasta
+    de troca falha fechada quando passa do teto de entradas.
+  * Agente: o endpoint compartilhado passa pela política do acesso não
+    assistido; a autenticação inferida no KRdp recusa quando há mais de um
+    candidato; o endpoint é resolvido pela conta que autenticou; encerrar uma
+    conexão não derruba as de outros titulares; o aviso na tela de login sai
+    quando a sessão é descartada; atualizar ou voltar a matriz pelo D-Bus vale
+    na hora; a selagem do hash NT sai do worker assíncrono; o espaçamento do
+    NtlmVerify é por conta; a revogação só é confirmada ao CP quando a queda
+    da conexão é vista.
+  * Servidor próprio: teto de PDUs guardados entre o CredSSP e o veredito do
+    PAM.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Mon, 07 Dec 2026 09:00:00 -0300
+
+everydesk (0.1.0+16) noble; urgency=medium
+
+  * Servidor próprio: modo privado também com o GDM, na sessão do KDE Plasma.
+    A tela física vai para a tela de login do GDM como no "Trocar usuário":
+    ativa a que já está aberta no seat0 ou pede uma nova. Fora da sessão do
+    KDE, a conexão privada é recusada sem tocar na tela física.
+  * Gancho pam_everydesk também no gdm-password: a retomada pela tela de login
+    do GDM encerra o acesso remoto antes de devolver a sessão, e o login no GDM
+    confirma a senha da conta para o NLA.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 04 Dec 2026 22:30:00 -0300
+
+everydesk (0.1.0+15) noble; urgency=medium
+
+  * Servidor próprio: com a senha da conta ainda não confirmada no computador
+    acessado, o NLA responde que a conta não está liberada para o acesso
+    remoto (STATUS_LOGON_TYPE_NOT_GRANTED), em vez de derrubar a conexão. O
+    app mostra ED-AUTH-003, com a orientação de confirmar a senha da conta, e
+    o mstsc mostra a mensagem do Windows para conta sem direito de logon
+    remoto.
+  * App: o servidor próprio aparece como "EveryDesk <versão>", como os outros
+    backends.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 04 Dec 2026 20:10:00 -0300
+
+everydesk (0.1.0+14) noble; urgency=medium
+
+  * Tudo o que está implementado fica disponível, em laboratório ou produção e
+    em qualquer perfil de política: os modos saem da detecção de cada backend,
+    e a matriz assinada, agora de compatibilidade, só fecha o que o
+    laboratório reprovou. O modo privado do servidor próprio e do KRdp 6.8
+    exige Plasma Login ou SDDM, que trocam a tela física para o greeter. O
+    modo laboratório saiu: lab_mode no agent.toml e lab_mode_allowed na
+    política são ignorados. Atualize o Control Plane antes dos hosts: o CP
+    anterior recusa o relatório do agente novo.
+  * Servidor próprio: taxa de bits do H.264 adaptada à rede.
+  * Hash NT e keytab selados de novo pelo systemd-creds quando o TPM entra em
+    uso depois da instalação, onde há o serviço.
+  * App: no perfil corporativo o editor e a importação de perfil não gravam
+    fixação manual de certificado.
+  * App: a preferência de medições mostra as medições sobre a tela remota.
+  * App: área de transferência de texto e pasta de troca de arquivos na
+    sessão, com ajuste em Configurações, só com o motor FreeRDP. Neste pacote,
+    com o motor IronRDP, as duas ficam indisponíveis e o painel da sessão
+    avisa: o motor não tem os canais.
+  * Control Plane: o fim do acesso concedido e a inatividade da política do
+    host chegam ao app, que avisa antes e encerra a sessão.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 04 Dec 2026 18:00:00 -0300
+
+everydesk (0.1.0+13) noble; urgency=medium
+
+  * Servidor próprio: H.264 (openh264 da Cisco, com RemoteFX sem ele), som da
+    sessão e microfone do cliente, área de transferência de texto e, no modo
+    privado, tela que acompanha a janela do cliente.
+  * Servidor próprio: o mstsc entra pelo Negotiate (SPNEGO), e conta de domínio
+    entra com Kerberos, com a chave do TERMSRV na keytab guardada pelo agente;
+    a resposta NTLM é conferida pelo agente, e o hash NT não sai dele.
+  * Servidor próprio: privado e compartilhado da mesma conta funcionam juntos,
+    cada um na sua porta.
+  * Servidor próprio: a TLS e o CredSSP rodam num processo por conexão,
+    trancado por Landlock e seccomp, que não tem a chave do certificado, o hash
+    nem a keytab.
+  * Servidor próprio no GNOME: a liberação do portal é pedida uma vez na
+    console e guardada; as conexões seguintes entram sem diálogo.
+  * A recusa da senha pelo PAM chega ao cliente como recusa, não como falha de
+    rede.
+  * Servidor próprio, revisão de segurança das conexões: lixo antes da senha
+    não enche a memória, uma origem não toma as vagas, as senhas se conferem
+    uma por vez com espera crescente, os sinais do agente têm o remetente
+    conferido e a frente de rede ficou mais trancada. Quem não passa da senha
+    não chega ao agente nem ao codificador, e cada origem tem um teto de
+    conexões por minuto. Desempenho: TCP sem Nagle e com keepalive, entrada
+    agrupada sem perder a soltura das teclas, escrita fora da trava e H.264
+    parado com o mstsc minimizado.
+  * Login: a fila cheia do agente não segura mais o login pelo PAM.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Fri, 04 Dec 2026 10:00:00 -0300
+
+everydesk (0.1.0+11) noble; urgency=medium
+
+  * Servidor RDP próprio (everydesk-rdpd) no pacote: o host é acessado sem
+    KRdp, GRD nem xrdp. No mstsc ou no app entra-se com o usuário e a senha
+    da conta, com NLA (hash NT entregue pelo agente) e conferência da senha
+    pelo PAM (serviço everydesk-rdp) antes de qualquer quadro.
+  * Modo privado do servidor próprio: com a conexão autorizada, a tela física
+    vai para a tela de login (SDDM), o remoto vê a sessão num monitor virtual
+    e entra direto, sem segunda senha.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Thu, 03 Dec 2026 10:00:00 -0300
+
+everydesk (0.1.0+10) noble; urgency=medium
+
+  * Control Plane e app: endpoint com "Entrar com a senha da conta" (KRdp
+    só com TLS) passa a conectar pelo Control Plane; o perfil recebe a
+    opção do host em vez de tentar NLA (ED-PROTO-002).
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Wed, 02 Dec 2026 17:35:13 -0300
+
+everydesk (0.1.0+9) noble; urgency=medium
+
+  * Agente: o heartbeat anuncia ao Control Plane a impressão do certificado
+    de cada endpoint (no KRdp, a devolvida pelo agente de sessão); sem ela o
+    cliente corporativo recusava com ED-CLI-003.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Wed, 02 Dec 2026 17:07:37 -0300
+
+everydesk (0.1.0+8) noble; urgency=medium
+
+  * Agente: trocar a política do host no Control Plane passa a valer mesmo
+    quando a nova tem o mesmo número de versão; a política padrão de versão
+    menor deixa de ser recusada como rollback.
+  * Agente: política nova reavalia na hora os modos, sem esperar o ciclo.
+  * everydeskctl cp-status mostra o id e a versão da política em vigor.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Wed, 02 Dec 2026 11:30:00 -0300
+
+everydesk (0.1.0+7) noble; urgency=medium
+
+  * App: Configurações do Control Plane mostra Entrar ou Sair conforme o
+    login, e Sair também encerra a sessão no provedor de identidade.
+  * App: o login mostra o endereço sem o código embutido; o navegador pede o
+    código exibido no app.
+  * App: computador liberado sem endpoint ativo aparece com aviso, em vez de
+    deixar a lista em branco.
+  * agent.toml documenta cp_announce_address.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Tue, 01 Dec 2026 21:00:00 -0300
+
+everydesk (0.1.0+6) noble; urgency=medium
+
+  * Cliente: imagem no acesso compartilhado com KRdp quando a tela do host
+    tem largura ou altura ímpar (o FreeRDP descartava todo quadro H.264).
+  * ED-PROTO-002 cita a opção "Entrar com a senha da conta do computador" e
+    a tela do erro oferece o botão que marca a opção e reconecta.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Mon, 30 Nov 2026 18:00:00 -0300
+
+everydesk (0.1.0+5) noble; urgency=medium
+
+  * Endpoint KRdp com opção de entrar com a senha da conta (desliga o NLA do
+    servidor) e perfil do app com a opção correspondente.
+  * AppArmor: o agente grava o aviso de acesso remoto da tela de login
+    (/run/everydesk/login-notice); no SDDM do Neon ainda não há quem o mostre.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Mon, 30 Nov 2026 15:00:00 -0300
+
+everydesk (0.1.0+4) noble; urgency=medium
+
+  * AppArmor: o agente lê /proc/<pid>/comm. Sem isso, o último recurso do
+    fail-closed não achava o krdpserver e dava o servidor por encerrado.
+  * A sonda de desktop só entra nas pastas de processo de /proc.
+  * Cliente: com o KRdp, redimensionar a janela reconecta no tamanho novo;
+    reconexões mantêm o tamanho da janela.
+  * Aba Acessar: estado no cartão da conexão, uma conexão por perfil e
+    "Abrir" para voltar à sessão.
+  * Painel de privacidade com o ícone do EveryDesk, opção Sair e uma
+    instância só.
+  * Ligar o acesso não assistido inclui o próprio usuário entre os titulares.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Mon, 30 Nov 2026 12:00:00 -0300
+
+everydesk (0.1.0+3) noble; urgency=medium
+
+  * Endpoint KRdp grava a pré-autorização do portal de acesso remoto (como o
+    painel do KDE faz): sem ela a imagem não saía no modo exclusivo.
+  * Firewall: bloqueio da porta para quem não está nas origens permitidas, com
+    prioridade sobre as portas e serviços da zona.
+  * Conexão negada devolve a tela física à sessão que estava nela.
+  * Atualização reinicia o agente de sessão das sessões abertas.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 29 Nov 2026 12:00:00 -0300
+
+everydesk (0.1.0) noble; urgency=medium
+
+  * Primeira versão para KDE Neon: um pacote só para o computador (app com os
+    dois lados, agente, AppArmor e gancho PAM) e a API na LAN opcional.
+
+ -- EveryDesk Packaging <packaging@example.invalid>  Sun, 22 Nov 2026 12:00:00 -0300

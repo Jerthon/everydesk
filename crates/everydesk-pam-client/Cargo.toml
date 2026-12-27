@@ -1,0 +1,22 @@
+[package]
+name = "everydesk-pam-client"
+description = "Conferência de senha pela pilha PAM do sistema, hash NT e conferência NTLMv2 (servidor próprio, agentd, everydeskctl e pam_everydesk)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hmac.workspace = true
+libc = "0.2"
+md-5.workspace = true
+md4.workspace = true
+thiserror.workspace = true
+zeroize = "1.8"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

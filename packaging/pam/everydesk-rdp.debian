@@ -1,0 +1,5 @@
+# Senha da conta para o servidor RDP próprio (everydesk-rdpd, depois do NLA) e para a confirmação de
+# senha do everydeskctl (SPEC §6.18). Só auth e account: por aqui ninguém abre sessão. Sem o gancho
+# pam_everydesk, que trataria o acesso remoto como retomada presencial.
+@include common-auth
+@include common-account

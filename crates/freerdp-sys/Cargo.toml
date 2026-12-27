@@ -1,0 +1,20 @@
+[package]
+name = "freerdp-sys"
+description = "Bindings brutos (bindgen) para o FreeRDP 3.33.x ou 3.34.x instalado no sistema (ADR-002)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+# Garante um único crate ligando a libfreerdp3 no grafo de dependências.
+links = "freerdp3"
+build = "build.rs"
+
+[lints]
+workspace = true
+
+[build-dependencies]
+# Sem o prettyplease: com faixas de versão independentes, o resolvedor pode juntar syn 2 com
+# prettyplease 0.3 (syn 3) e o bindgen deixa de compilar; a saída sai pelo rustfmt.
+bindgen = { version = "0.73", default-features = false, features = ["runtime"] }
+pkg-config = "0.3.34"

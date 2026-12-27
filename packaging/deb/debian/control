@@ -1,0 +1,67 @@
+Source: everydesk
+Section: net
+Priority: optional
+Maintainer: EveryDesk Packaging <packaging@example.invalid>
+Rules-Requires-Root: no
+# O Rust 1.98 vem do rustup no ambiente de build (rust-toolchain.toml): o cargo do Ubuntu 24.04,
+# base do KDE Neon, é antigo demais para a edição 2024.
+Build-Depends: debhelper-compat (= 13),
+               dh-apparmor,
+               gcc,
+               pkgconf,
+               libpam0g,
+# Captura do servidor RDP próprio (feature capture): bindgen sobre os cabeçalhos do PipeWire.
+               clang,
+               libclang-dev,
+               libpipewire-0.3-dev,
+# Os testes do keymap do servidor próprio compilam o ABNT2 pela libxkbcommon (T-258).
+               libxkbcommon0 <!nocheck>,
+               xkb-data <!nocheck>
+Standards-Version: 4.7.0
+Homepage: https://github.com/Jerthon/everydesk
+
+Package: everydesk
+Architecture: any
+# O app (com o perfil pkg.everydesk.flutter) acrescenta EGL, GLES e GL em ${everydesk:AppDepends}: o
+# motor do Flutter os abre por dlopen (libepoxy), fora do alcance do dpkg-shlibdeps, e sem eles o app
+# aborta ao abrir a janela.
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         ${everydesk:AppDepends},
+         dbus,
+         polkitd,
+# O servidor próprio abre a libxkbcommon por dlopen, fora do alcance do dpkg-shlibdeps (T-258).
+         libxkbcommon0
+# A libopenh264.so.7 (universe) dá o H.264 ao servidor próprio; sem ela a tela vai em RemoteFX.
+Recommends: apparmor, libopenh264-7
+# O dpkg não tem dependência condicional: Recommends puxaria o servidor do outro desktop junto.
+Suggests: krdp, gnome-remote-desktop
+# Pacotes separados das primeiras builds, hoje dentro deste.
+Conflicts: everydesk-agent, everydesk-pam, everydesk-client, everydesk-host-ui
+Replaces: everydesk-agent, everydesk-pam, everydesk-client, everydesk-host-ui
+Description: acesso remoto RDP: acessar outros computadores e deixar este ser acessado
+ Um instalador para o computador inteiro. O app EveryDesk acessa outros
+ computadores por RDP e, na aba "Este computador", deixa este ser acessado:
+ endpoints, quem pode entrar e de onde, energia e auditoria.
+ .
+ Inclui o everydesk-agentd (serviço de sistema com usuário dedicado), o
+ everydesk-session-agent (serviço de usuário por sessão gráfica), o servidor
+ RDP próprio (everydesk-rdpd: entra-se com o usuário e a senha da conta, com
+ NLA), o painel de privacidade, a CLI everydeskctl, o perfil AppArmor do agente e o gancho PAM
+ de retomada presencial, ligado sozinho ao SDDM e à tela de bloqueio do KDE.
+ O agente não abre portas: endpoints exigem autorização de administrador.
+ .
+ O motor RDP do app vem do bundle. No Ubuntu 24.04 é o IronRDP, porque o
+ FreeRDP da distribuição não é da série 3.33 que o motor FreeRDP exige. O
+ IronRDP não tem RD Gateway, áudio, área de transferência nem o pipeline
+ gráfico (RDPGFX) que o KRdp exige.
+
+Package: everydesk-lan
+Architecture: any
+Depends: ${misc:Depends},
+         ${shlibs:Depends},
+         everydesk (= ${binary:Version})
+Description: API de status do EveryDesk na LAN (opcional)
+ Serviço sem privilégio que expõe, só para clientes pareados por mTLS, o
+ estado de privacidade por endpoint e repassa pedidos de compartilhamento ao
+ painel. Vem desligado: exige /etc/everydesk/lan.toml com clientes pareados.

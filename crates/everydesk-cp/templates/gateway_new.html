@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block heading %}
+  <a class="eyebrow" href="/console/gateways">{% include "icons/chevron-left.svg" %}{{ t.nav_gateways() }}</a>
+  <h1>{{ t.gw_new_title() }}</h1>
+{%- endblock %}
+{% block content %}
+<div class="form-page">
+{%- if let Some(e) = error %}
+<div class="notice bad" role="alert">{% include "icons/alert-octagon.svg" %}<div class="notice-body"><p>{{ e }}</p></div></div>
+{%- endif %}
+<section class="panel">
+  <form method="post" action="/console/gateways" class="panel-body form-grid">
+    <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+    <label class="field"><span class="field-label">{{ t.col_name() }}</span><input type="text" name="name" maxlength="100" required value="{{ name }}" autocomplete="off"{% if error.is_none() %} autofocus{% endif %}></label>
+    <label class="field"><span class="field-label">{{ t.gw_host() }}</span><input type="text" name="host" maxlength="253" required value="{{ host }}" autocomplete="off" spellcheck="false" placeholder="{{ t.gw_host_placeholder() }}"></label>
+    <label class="field"><span class="field-label">{{ t.gw_port() }}</span><input type="number" name="port" min="1" max="65535" value="{{ port }}"></label>
+    <label class="field"><span class="field-label">{{ t.col_transport() }}</span>
+      <select name="transport">
+        {%- for (value, label) in transports %}
+        <option value="{{ value }}"{% if value == &transport %} selected{% endif %}>{{ label }}</option>
+        {%- endfor %}
+      </select>
+    </label>
+    <label class="field"><span class="field-label">{{ t.col_route() }}</span>
+      <select name="route">
+        {%- for (value, label) in routes %}
+        <option value="{{ value }}"{% if value == &route %} selected{% endif %}>{{ label }}</option>
+        {%- endfor %}
+      </select>
+    </label>
+    <label class="field span-all"><span class="field-label">{{ t.gw_cert() }}</span><input type="text" name="cert_sha256" class="mono" maxlength="95" value="{{ cert }}" autocomplete="off" spellcheck="false"><span class="hint">{{ t.gw_cert_hint() }}</span></label>
+    <div class="form-actions"><button type="submit">{{ t.gw_create() }}</button><a class="button secondary" href="/console/gateways">{{ t.action_cancel() }}</a></div>
+  </form>
+</section>
+<p class="notice">{% include "icons/info.svg" %}<span>{{ t.gw_lead() }} (<code>ED-ROUTE-001</code>).</span></p>
+</div>
+{% endblock %}

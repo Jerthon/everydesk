@@ -1,0 +1,5 @@
+# KDC do MIT para o laboratório do Kerberos do servidor próprio (T-191, lab/kdc/kdc.sh).
+FROM registry.fedoraproject.org/fedora:44
+RUN dnf -y install --setopt=install_weak_deps=False krb5-server krb5-workstation && dnf clean all
+COPY realm.sh /usr/local/bin/realm.sh
+ENTRYPOINT ["/usr/local/bin/realm.sh"]

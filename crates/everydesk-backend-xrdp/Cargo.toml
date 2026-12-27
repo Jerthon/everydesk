@@ -1,0 +1,21 @@
+[package]
+name = "everydesk-backend-xrdp"
+description = "Adaptador do backend xrdp + xorgxrdp (REMOTE_LOGIN/VIRTUAL_HEADLESS)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+everydesk-core.workspace = true
+everydesk-probe.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

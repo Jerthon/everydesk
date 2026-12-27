@@ -1,0 +1,4 @@
+#Type Path                   Mode User         Group        Age
+d     /var/lib/everydesk-cp  0750 everydesk-cp everydesk-cp -
+# cp.toml guarda a URL do banco e caminhos de chaves: legível pelo serviço, alterável só por root.
+d     /etc/everydesk-cp      0750 root         everydesk-cp -

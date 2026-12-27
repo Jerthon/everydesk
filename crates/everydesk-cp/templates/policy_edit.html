@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block heading %}
+  <a class="eyebrow" href="/console/policies">{% include "icons/chevron-left.svg" %}{{ t.nav_policies() }}</a>
+  <h1>{{ name }}</h1>
+  <div class="title-tags"><span class="tag">{{ profile }}</span><span class="tag">v{{ version }}</span>{% if is_default %}<span class="badge info">{{ t.pol_default_badge() }}</span>{% endif %}</div>
+{%- endblock %}
+{% block content %}
+{%- if let Some(v) = saved %}
+<div class="notice ok" role="status">{% include "icons/check-circle.svg" %}<div class="notice-body"><p>{{ t.pol_saved(v) }}</p></div></div>
+{%- endif %}
+{%- if let Some(e) = error %}
+<div class="notice bad" role="alert">{% include "icons/alert-octagon.svg" %}<div class="notice-body"><p>{{ e }}</p></div></div>
+{%- endif %}
+<section class="panel">
+  <header class="panel-head">
+    <h2>{{ t.pol_document() }}</h2>
+    <p class="panel-note">{{ t.pol_invariants_note() }}</p>
+    <ul class="tag-list">
+      <li><code class="tag code">physical_screen_private_by_default</code></li>
+      <li><code class="tag code">fail_closed_on_curtain_loss</code></li>
+      <li><code class="tag code">share_requires_remote_consent</code></li>
+      <li><code class="tag code">lock_on_disconnect</code></li>
+      <li><code class="tag code">local_input_blocked</code></li>
+    </ul>
+  </header>
+  {%- if layout.is_admin %}
+  <form method="post" action="/console/policies/{{ id }}" class="panel-body">
+    <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+    <label for="document" class="sr-only">{{ t.pol_document_label() }}</label>
+    <textarea id="document" name="document" rows="28" spellcheck="false" required>{{ document }}</textarea>
+    <div class="form-actions editor-actions"><button type="submit">{{ t.pol_publish() }}</button></div>
+  </form>
+  {%- else %}
+  <div class="panel-body"><pre>{{ document }}</pre></div>
+  {%- endif %}
+</section>
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.pol_history() }}</h2></header>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_version() }}</th><th scope="col">{{ t.col_published() }}</th><th scope="col">{{ t.col_author() }}</th></tr></thead>
+    <tbody>
+    {%- for v in versions %}
+    <tr><td><span class="tag">v{{ v.version }}</span></td><td>{{ v.created }}</td><td>{{ v.author }}</td></tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

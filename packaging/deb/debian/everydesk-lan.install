@@ -1,0 +1,3 @@
+target/release/everydesk-lan usr/libexec/everydesk/
+packaging/systemd/everydesk-lan.service usr/lib/systemd/system/
+packaging/config/lan.toml.example usr/share/everydesk/examples/

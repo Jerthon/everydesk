@@ -1,0 +1,65 @@
+[Unit]
+Description=EveryDesk — agente de sistema do host
+Requires=dbus.socket
+After=dbus.socket systemd-logind.service
+
+[Service]
+Type=notify
+NotifyAccess=main
+ExecStart=/usr/libexec/everydesk/everydesk-agentd
+User=everydesk
+Group=everydesk
+Restart=on-failure
+RestartSec=2s
+WatchdogSec=10s
+UMask=0077
+# O agente guarda em memória os hashes NT das contas (T-193): um core dump os levaria para o disco.
+LimitCORE=0
+
+StateDirectory=everydesk
+StateDirectoryMode=0750
+LogsDirectory=everydesk
+LogsDirectoryMode=0750
+# Somente leitura para o agente: /etc/everydesk é root:everydesk 0750 (tmpfiles) e ProtectSystem=strict
+# não o libera para escrita.
+ConfigurationDirectory=everydesk
+ConfigurationDirectoryMode=0750
+# /run/everydesk/reclaim.sock: gancho opcional pam_everydesk. 0755 para o greeter e a
+# tela de bloqueio alcançarem o socket; a autorização é por SO_PEERCRED no agente.
+RuntimeDirectory=everydesk
+RuntimeDirectoryMode=0755
+
+# CAP_KILL existe só para encerrar o processo do servidor RDP como último recurso do fail-closed
+#, quando parar a unit do backend não responde; nunca para aplicativos do usuário.
+AmbientCapabilities=CAP_KILL
+CapabilityBoundingSet=CAP_KILL
+NoNewPrivileges=yes
+
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+# Sem ProtectProc=/ProcSubset= restritivos: as sondas e o monitor de invariantes leem /proc de
+# processos de outros usuários (dono de porta, processo do backend RDP).
+# Sem PrivateNetwork=: /proc/net precisa refletir as portas reais do host (ED-PORT-001).
+RestrictAddressFamilies=AF_UNIX AF_NETLINK AF_INET AF_INET6
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+KeyringMode=private
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

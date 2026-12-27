@@ -1,0 +1,157 @@
+# Regras locais de SAST. Ficam no repositório em vez de baixar pacotes do registro semgrep.dev:
+# serviço de terceiro não homologado não entra na CI (política da organização), e assim a varredura
+# roda sem rede e sem telemetria (--metrics=off).
+rules:
+  # --- Proibições do projeto ------------------------------------------------------------------------
+  - id: everydesk-cert-validation-disabled
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      Validação de certificado desativada. É proibido aceitar certificado sem validação
+      ou sem fixação explícita (Pinned{sha256}); use o trust store do SO, a CA corporativa ou a
+      fixação do perfil.
+    pattern-either:
+      - pattern: $BUILDER.danger_accept_invalid_certs(true)
+      - pattern: $BUILDER.danger_accept_invalid_hostnames(true)
+      - pattern: '"/cert:ignore"'
+      - pattern: '"/cert-ignore"'
+
+  - id: everydesk-secret-in-log
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      Possível segredo em log. É proibido registrar senhas, tokens, tickets Kerberos e
+      chaves em qualquer saída; registre apenas o estado (ex.: presente/ausente).
+    pattern-regex: '\b(?:trace|debug|info|warn|error)!\([^)\n]*\b(?:password|passwd|senha|secret|token|ticket|private_key)\s*=[^=]'
+
+  # --- Rust -----------------------------------------------------------------------------------------
+  - id: everydesk-shell-command
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      Linha de comando interpretada pelo shell (`-c`) abre espaço para injeção. Chame o binário
+      direto com argumentos separados (CommandRunner/SystemRunner) e nunca monte comando com texto
+      externo. Executar um script versionado com argumentos separados não cai nesta regra.
+    pattern-either:
+      - pattern: $C::new("sh").arg("-c")
+      - pattern: $C::new("bash").arg("-c")
+      - pattern: $C::new("sh").args(["-c", ...])
+      - pattern: $C::new("bash").args(["-c", ...])
+
+  - id: everydesk-sql-built-with-format
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      SQL montado com format!: risco de injeção. Use query!/query_as! ou bind() com parâmetros.
+    pattern-either:
+      - pattern: sqlx::query(&format!(...))
+      - pattern: sqlx::query_as(&format!(...))
+      - pattern: sqlx::query_scalar(&format!(...))
+      - pattern: sqlx::query(format!(...).as_str())
+
+  - id: everydesk-unsafe-outside-ffi
+    languages: [rust]
+    severity: ERROR
+    message: >-
+      `unsafe` fora das fronteiras de FFI aprovadas (freerdp-sys, motor FreeRDP, pam_everydesk,
+      everydesk-pam-client, everydesk-ffi, carga da libopenh264 no everydesk-h264, e os módulos do V4L, do
+      AAudio, do xkbcommon e da sandbox do servidor). O workspace nega unsafe_code; justifique com
+      comentário e mova para a fronteira.
+    pattern: unsafe { ... }
+    paths:
+      exclude:
+        - crates/freerdp-sys/
+        - crates/everydesk-rdp/src/freerdp/
+        - crates/everydesk-rdp/src/engine/freerdp*
+        - crates/pam-everydesk/
+        - crates/everydesk-pam-client/
+        - crates/everydesk-ffi/
+        - crates/everydesk-agent-win/src/win/
+        - crates/everydesk-rdpd/h264/
+        - crates/everydesk-rdp/src/camera/v4l.rs
+        - crates/everydesk-rdp/src/iron/audio/aaudio.rs
+        - crates/everydesk-rdpd/src/keymap.rs
+        - crates/everydesk-rdpd/src/front/sandbox.rs
+        - fuzz/
+
+  - id: everydesk-world-writable-mode
+    languages: [rust]
+    severity: ERROR
+    message: Permissão de arquivo gravável por todos; estado e configuração do agente usam 0600/0640.
+    pattern-either:
+      - pattern: $X.mode(0o777)
+      - pattern: $X.mode(0o666)
+      - pattern: std::fs::Permissions::from_mode(0o777)
+      - pattern: std::fs::Permissions::from_mode(0o666)
+
+  - id: everydesk-weak-hash
+    languages: [rust]
+    severity: WARNING
+    message: MD5/SHA-1 não servem para integridade nem impressão digital; use SHA-256 (sha2).
+    pattern-either:
+      - pattern: md5::compute(...)
+      - pattern: sha1::Sha1::new()
+      - pattern: Sha1::new()
+
+  - id: everydesk-plain-http-url
+    languages: [rust]
+    severity: WARNING
+    message: >-
+      URL http:// fora de loopback. Control Plane, canal da matriz e atualizações exigem HTTPS.
+    patterns:
+      - pattern-regex: '"http://(?!127\.0\.0\.1|localhost|\[::1\])[^"]+"'
+      # Testes precisam de URLs http:// justamente para provar que são recusadas.
+      - pattern-not-inside: |
+          mod tests { ... }
+    paths:
+      exclude:
+        - "*/tests/*"
+        - "*/tests.rs"
+        - "*/itest.rs"
+        - fuzz/
+
+  # --- Segredos versionados ---------------------------------------------------------------------------
+  - id: everydesk-private-key-in-repo
+    languages: [generic]
+    severity: ERROR
+    message: Chave privada no repositório. Gere chaves de teste em tempo de teste e guarde as reais fora do git.
+    pattern-regex: '-----BEGIN (?:RSA |EC |DSA |OPENSSH |ENCRYPTED |)PRIVATE KEY-----|untrusted comment: minisign encrypted secret key'
+    paths:
+      exclude:
+        - .github/semgrep/
+
+  - id: everydesk-cloud-token-in-repo
+    languages: [generic]
+    severity: ERROR
+    message: Token de serviço no repositório; revogue-o e use secret da CI ou variável de ambiente.
+    pattern-regex: '\b(?:AKIA[0-9A-Z]{16}|gh[pousr]_[A-Za-z0-9]{36,}|xox[abprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{35}|glpat-[A-Za-z0-9_-]{20,})\b'
+
+  # --- GitHub Actions -------------------------------------------------------------------------------
+  - id: everydesk-gha-script-injection
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      Texto controlado por terceiros interpolado em `run:` vira injeção de comando no runner.
+      Passe por variável de ambiente (env:) e referencie como "$VAR".
+    pattern-regex: 'run:.*\$\{\{\s*github\.(?:event\.(?:issue|pull_request|comment|review|review_comment|head_commit|pages|commits|discussion)|head_ref)[^}]*\}\}'
+    paths:
+      include:
+        - .github/workflows/
+
+  - id: everydesk-gha-unpinned-action
+    languages: [yaml]
+    severity: ERROR
+    message: Ação de terceiro sem SHA fixo pode mudar sem aviso (cadeia de suprimentos, T-412); fixe o commit de 40 dígitos.
+    pattern-regex: 'uses:\s*(?!\./|docker://)[^\s@]+@(?![0-9a-f]{40}\b)\S+'
+    paths:
+      include:
+        - .github/workflows/
+
+  - id: everydesk-gha-pull-request-target
+    languages: [yaml]
+    severity: WARNING
+    message: pull_request_target roda com segredos sobre código de fork; use pull_request salvo necessidade revisada.
+    pattern-regex: '^\s*pull_request_target\s*:'
+    paths:
+      include:
+        - .github/workflows/

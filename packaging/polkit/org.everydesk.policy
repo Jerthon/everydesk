@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<!-- allow_any (sessões remotas por SSH e processos fora de sessão) fica no mínimo necessário. -->
+<!-- org.freedesktop.policykit.owner: o agentd roda como "everydesk" (ADR-024), não como root, e o
+     polkit só aceita CheckAuthorization para outro usuário vindo de root ou do dono declarado da ação
+     (encontrado na VM de laboratório, T-150). -->
+<policyconfig>
+  <vendor>EveryDesk</vendor>
+  <vendor_url>https://github.com/Jerthon/everydesk</vendor_url>
+
+  <action id="org.everydesk.agent.read-state">
+    <description>Read the EveryDesk host state</description>
+    <description xml:lang="pt_BR">Ler o estado do host EveryDesk</description>
+    <message>Authentication is required to read the EveryDesk host state</message>
+    <message xml:lang="pt_BR">É necessária autenticação para ler o estado do host EveryDesk</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>yes</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+
+  <!-- allow_inactive=auth_self: em SeatSwitch a sessão remota fica inativa no seat0 e, sem isso,
+       o pedido do próprio titular falharia. O agente ainda exige que o chamador pertença à sessão alvo. -->
+  <action id="org.everydesk.share.request">
+    <description>Show this remote session on the computer's physical screen</description>
+    <description xml:lang="pt_BR">Exibir esta sessão remota na tela física do computador</description>
+    <message>Authentication is required to share this session with the physical screen</message>
+    <message xml:lang="pt_BR">É necessária autenticação para compartilhar esta sessão com a tela física</message>
+    <defaults>
+      <allow_any>no</allow_any>
+      <allow_inactive>auth_self</allow_inactive>
+      <allow_active>auth_self</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+
+  <action id="org.everydesk.share.revoke">
+    <description>Stop sharing the session with the physical screen</description>
+    <description xml:lang="pt_BR">Encerrar o compartilhamento da sessão com a tela física</description>
+    <message>Authentication is required to stop sharing the session</message>
+    <message xml:lang="pt_BR">É necessária autenticação para encerrar o compartilhamento da sessão</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>yes</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+
+  <action id="org.everydesk.unattended.manage">
+    <description>Manage unattended remote access</description>
+    <description xml:lang="pt_BR">Gerenciar o acesso remoto não assistido</description>
+    <message>Authentication is required to manage unattended remote access to this computer</message>
+    <message xml:lang="pt_BR">É necessária autenticação para gerenciar o acesso remoto não assistido a este computador</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+
+  <action id="org.everydesk.endpoint.provision">
+    <description>Provision remote access endpoints</description>
+    <description xml:lang="pt_BR">Provisionar endpoints de acesso remoto</description>
+    <message>Authentication is required to provision a remote access endpoint</message>
+    <message xml:lang="pt_BR">É necessária autenticação para provisionar um endpoint de acesso remoto</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+
+  <action id="org.everydesk.audit.read">
+    <description>Read your own EveryDesk audit events</description>
+    <description xml:lang="pt_BR">Ler os próprios eventos de auditoria do EveryDesk</description>
+    <message>Authentication is required to read your EveryDesk audit events</message>
+    <message xml:lang="pt_BR">É necessária autenticação para ler seus eventos de auditoria do EveryDesk</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>yes</allow_inactive>
+      <allow_active>yes</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+
+  <!-- Um único conjunto de defaults por ação: o caso "auth_admin (todos)" só é
+       expressável como ação separada, checada quando o filtro pede eventos de outros usuários. -->
+  <action id="org.everydesk.audit.read-all">
+    <description>Read the EveryDesk audit events of all users</description>
+    <description xml:lang="pt_BR">Ler os eventos de auditoria do EveryDesk de todos os usuários</description>
+    <message>Authentication is required to read the audit events of all users</message>
+    <message xml:lang="pt_BR">É necessária autenticação para ler os eventos de auditoria de todos os usuários</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+
+  <!-- Atualizar ou reverter a matriz de compatibilidade pelo canal. A matriz em si só é aceita
+       com assinatura confiável; a ação controla quando a consulta/reversão acontece. -->
+  <action id="org.everydesk.matrix.update">
+    <description>Update or roll back the EveryDesk compatibility matrix</description>
+    <description xml:lang="pt_BR">Atualizar ou reverter a matriz de compatibilidade do EveryDesk</description>
+    <message>Authentication is required to update or roll back the compatibility matrix</message>
+    <message xml:lang="pt_BR">É necessária autenticação para atualizar ou reverter a matriz de compatibilidade</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+
+  <!-- Keytab do TERMSRV do servidor próprio: quem a instala decide qual conta de serviço do domínio
+       atende o host. Sem _keep: a chave vale para todos os acessos de conta de domínio. -->
+  <action id="org.everydesk.kerberos.manage">
+    <description>Install or remove the TERMSRV keytab of the EveryDesk server</description>
+    <description xml:lang="pt_BR">Instalar ou remover a keytab do TERMSRV do servidor EveryDesk</description>
+    <message>Authentication is required to change the Kerberos key that domain accounts use on this computer</message>
+    <message xml:lang="pt_BR">É necessária autenticação para trocar a chave Kerberos que as contas de domínio usam neste computador</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.owner">unix-user:everydesk</annotate>
+  </action>
+</policyconfig>

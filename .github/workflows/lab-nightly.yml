@@ -1,0 +1,142 @@
+# Suítes noturnas da bancada física (T-160).
+# Só agenda e disparo manual: runner self-hosted nunca executa código de pull request de terceiros.
+# Sem a variável de repositório EVERYDESK_LAB_ENABLED=true os jobs são pulados, para não ficarem na fila à
+# espera de um runner que não existe.
+# Os valores da bancada vêm de variáveis e segredos do ambiente "lab", nunca deste arquivo.
+name: Laboratório noturno
+
+on:
+  schedule:
+    - cron: "30 4 * * *"
+  workflow_dispatch:
+    inputs:
+      cycles:
+        description: Ciclos de handoff por combinação (a homologação exige 50)
+        required: true
+        default: "50"
+
+permissions:
+  contents: read
+
+# A bancada é um recurso físico único: execuções simultâneas misturariam capturas.
+concurrency:
+  group: everydesk-lab
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  CYCLES: ${{ inputs.cycles || '50' }}
+  # PLACEHOLDER(lab): cadastrar como variáveis do ambiente "lab".
+  LAB_HOST: ${{ vars.EVERYDESK_LAB_HOST }}
+  LAB_UID: ${{ vars.EVERYDESK_LAB_UID }}
+  LAB_CAPTURE_DEVICES: ${{ vars.EVERYDESK_LAB_CAPTURE_DEVICES }}
+  LAB_MODELS_DIR: ${{ vars.EVERYDESK_LAB_MODELS_DIR }}
+  LAB_INTEROP_TARGETS: ${{ vars.EVERYDESK_LAB_INTEROP_TARGETS }}
+
+jobs:
+  interop:
+    name: Interoperabilidade (cliente × KRdp/GRD/Windows)
+    if: vars.EVERYDESK_LAB_ENABLED == 'true'
+    runs-on: [self-hosted, everydesk-lab]
+    environment: lab
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Compilar ferramentas de laboratório
+        run: cargo build --manifest-path lab/Cargo.toml --release --locked --bin ed-session-probe
+      - name: Matriz de conexões com verificação de integridade de sessão
+        env:
+          # PLACEHOLDER(lab): credencial de transporte do endpoint de teste.
+          LAB_RDP_PASSWORD: ${{ secrets.EVERYDESK_LAB_RDP_PASSWORD }}
+        run: |
+          set -euo pipefail
+          probe=lab/target/release/ed-session-probe
+          out="$RUNNER_TEMP/evidence/interop"
+          mkdir -p "$out"
+          status=0
+          # Códigos das ferramentas de lab: 1 = falha do produto (segue coletando), 2 = bancada quebrada (aborta).
+          check() { "$@" || { rc=$?; [ "$rc" -eq 1 ] || exit "$rc"; status=1; }; }
+          for target in $LAB_INTEROP_TARGETS; do
+            dir="$out/$target"
+            mkdir -p "$dir"
+            "$probe" snapshot --uid "$LAB_UID" --output "$dir/before.json"
+            # PLACEHOLDER(lab): driver de conexão da T-160 (cliente EveryDesk e FreeRDP com certificado
+            # fixado por SHA-256, nunca /cert:ignore), com o mesmo contrato de saída 0/1/2.
+            check lab/scripts/interop-connect.sh --target "$target" --report "$dir/connection.json"
+            "$probe" snapshot --uid "$LAB_UID" --output "$dir/after.json"
+            check "$probe" diff "$dir/before.json" "$dir/after.json" --output "$dir/integrity.json"
+          done
+          exit "$status"
+      - name: Publicar evidências
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lab-interop-${{ github.run_id }}
+          path: ${{ runner.temp }}/evidence/interop
+          if-no-files-found: warn
+          retention-days: 30
+
+  privacy:
+    name: Privacidade física e integridade (PoC G)
+    runs-on: [self-hosted, everydesk-lab]
+    environment: lab
+    # Só serializa o uso da bancada: falha de interoperabilidade não pode pular a suíte de privacidade.
+    needs: interop
+    if: ${{ !cancelled() && vars.EVERYDESK_LAB_ENABLED == 'true' }}
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      - name: Compilar ferramentas de laboratório
+        run: >-
+          cargo build --manifest-path lab/Cargo.toml --release --locked
+          --features privacy-lab/v4l2 --bin ed-privacy-lab --bin ed-session-probe
+      - name: Ciclos de handoff com captura das saídas físicas
+        run: |
+          set -euo pipefail
+          [[ "$CYCLES" =~ ^[1-9][0-9]*$ ]] || { echo "cycles inválido: $CYCLES" >&2; exit 2; }
+          lab=lab/target/release/ed-privacy-lab
+          probe=lab/target/release/ed-session-probe
+          out="$RUNNER_TEMP/evidence/privacy"
+          mkdir -p "$out"
+          status=0
+          check() { "$@" || { rc=$?; [ "$rc" -eq 1 ] || exit "$rc"; status=1; }; }
+          for cycle in $(seq 1 "$CYCLES"); do
+            dir="$out/cycle-$cycle"
+            mkdir -p "$dir"
+            "$probe" snapshot --uid "$LAB_UID" --output "$dir/before.json"
+            pids=()
+            for device in $LAB_CAPTURE_DEVICES; do
+              "$lab" capture --device "$device" --output "$dir/frames-$(basename "$device")" --seconds 90 &
+              pids+=("$!")
+            done
+            # PLACEHOLDER(lab): driver de um ciclo de handoff (bloquear, conectar, transientes de tela,
+            # desconectar e retomar presencialmente) com o mesmo contrato de saída 0/1/2.
+            check lab/scripts/handoff-cycle.sh --host "$LAB_HOST" --cycle "$cycle"
+            for pid in "${pids[@]}"; do wait "$pid"; done
+            "$probe" snapshot --uid "$LAB_UID" --output "$dir/after.json"
+            check "$probe" diff "$dir/before.json" "$dir/after.json" --output "$dir/integrity.json"
+            for device in $LAB_CAPTURE_DEVICES; do
+              name=$(basename "$device")
+              check "$lab" classify --models "$LAB_MODELS_DIR" --input "$dir/frames-$name" \
+                --report "$dir/privacy-$name.json" --failures-dir "$dir/failures-$name"
+              # Guardar só os frames de falha e os hashes de todos.
+              rm -rf "$dir/frames-$name"
+            done
+          done
+          exit "$status"
+      - name: Publicar evidências
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lab-privacy-${{ github.run_id }}
+          path: ${{ runner.temp }}/evidence/privacy
+          if-no-files-found: warn
+          retention-days: 30

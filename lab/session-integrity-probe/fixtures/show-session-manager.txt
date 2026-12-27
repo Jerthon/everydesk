@@ -1,0 +1,13 @@
+Id=4
+User=1001
+Timestamp=Sun 2026-11-22 09:00:01 -03
+TimestampMonotonic=21500000
+VTNr=0
+Seat=
+Scope=
+Leader=2402
+Type=unspecified
+Class=manager
+Active=yes
+State=active
+LockedHint=yes

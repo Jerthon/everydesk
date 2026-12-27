@@ -1,0 +1,4 @@
+# Rótulos dos runners self-hosted da bancada física (lab-nightly.yml).
+self-hosted-runner:
+  labels:
+    - everydesk-lab

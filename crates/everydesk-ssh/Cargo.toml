@@ -1,0 +1,36 @@
+[package]
+name = "everydesk-ssh"
+description = "Terminal SSH e SFTP do cliente, com credenciais e política próprias."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+everydesk-core.workspace = true
+everydesk-client-core = { path = "../everydesk-client-core" }
+async-trait.workspace = true
+hex.workspace = true
+# ring em vez do aws-lc-rs padrão: evita compilar a libcrypto em C nos alvos móveis e no Windows.
+# RSA fica porque chaves de usuário RSA ainda são comuns em ambiente corporativo (só assinatura).
+# Sem flate2: compressão no SSH quase não ajuda em enlaces atuais e é superfície de ataque
+# (RUSTSEC-2026-0493 foi uma bomba de descompressão). ≥ 0.65: sem os RUSTSEC de 2026 do russh.
+russh = { version = "0.65", default-features = false, features = ["ring", "rsa"] }
+russh-sftp = "4"
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+zeroize = "1.8"
+
+[dev-dependencies]
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

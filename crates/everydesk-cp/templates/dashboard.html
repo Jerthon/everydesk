@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block actions %}
+  <div class="page-actions">
+    <span class="chip"><span class="chip-dot" aria-hidden="true"></span>{{ t.dash_updated_at(updated_at) }}</span>
+    {%- if layout.is_admin %}
+    <a class="button" href="/console/devices/tokens/new">{% include "icons/plus.svg" %}{{ t.dev_new_token() }}</a>
+    {%- endif %}
+  </div>
+{%- endblock %}
+{% block content %}
+<section class="kpis" aria-label="{{ t.summary() }}">
+  <div class="kpi">
+    <div class="kpi-top"><span class="kpi-label">{{ t.dash_hosts_online() }}</span><span class="kpi-icon">{% include "icons/hosts.svg" %}</span></div>
+    <p class="kpi-value">{{ hosts_online }}<span class="kpi-of"> / {{ hosts_total }}</span></p>
+    <div class="kpi-foot"><p class="kpi-note">{{ hosts_note }}</p></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-top"><span class="kpi-label">{{ t.dash_clients() }}</span><span class="kpi-icon">{% include "icons/clients.svg" %}</span></div>
+    <p class="kpi-value">{{ clients_total }}</p>
+    <div class="kpi-foot"><p class="kpi-note">{{ t.dash_clients_note() }}</p></div>
+  </div>
+  <div class="kpi">
+    <div class="kpi-top"><span class="kpi-label">{{ t.dash_live_sessions() }}</span><span class="kpi-icon">{% include "icons/sessions.svg" %}</span></div>
+    <p class="kpi-value">{{ live_sessions }}</p>
+    <div class="kpi-foot"><p class="kpi-note">{{ sessions_note }}</p></div>
+  </div>
+  <div class="kpi{% if propagation.over %} alert-bad{% endif %}">
+    <div class="kpi-top"><span class="kpi-label">{{ t.dash_revocation() }}</span><span class="kpi-icon">{% include "icons/stopwatch.svg" %}</span></div>
+    <p class="kpi-value">{{ propagation.p95 }}<span class="kpi-of small"> {{ t.dash_p95_window() }}</span></p>
+    <div class="kpi-foot">
+      {%- if let Some(ms) = propagation.p95_ms %}
+      <div class="target-meter"><meter min="0" max="6000" low="3000" high="5000" optimum="0" value="{{ ms }}" aria-hidden="true"></meter></div>
+      {%- endif %}
+      <p class="kpi-note">{{ t.dash_target() }}</p>
+    </div>
+  </div>
+</section>
+
+<div class="grid">
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.dash_privacy_title() }}</h2><span class="panel-meta">{{ t.count_sessions(live_sessions) }}</span></header>
+  <div class="panel-body">
+  {%- if privacy.rows.is_empty() %}
+    <p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.dash_privacy_empty() }}</span></p>
+  {%- else %}
+    <ul class="bars">
+    {%- for c in privacy.rows %}
+      <li><div class="bar-top"><span class="badge {{ c.css }}">{{ c.label }}</span><span class="count">{{ c.count }}</span></div><meter class="{{ c.css }}" min="0" max="{{ privacy.total }}" value="{{ c.count }}" aria-hidden="true"></meter></li>
+    {%- endfor %}
+    </ul>
+  {%- endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.dash_denied_title() }}</h2><span class="panel-meta">{{ t.count_total(denied.total) }}</span></header>
+  {%- if denied.rows.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/check-circle.svg" %}<span>{{ t.dash_denied_empty() }}</span></p></div>
+  {%- else %}
+  <ul class="rows">
+  {%- for c in denied.rows %}
+    <li>{% if !c.code.is_empty() %}<code class="code-chip">{{ c.code }}</code>{% endif %}<span class="grow">{{ c.label }}</span><span class="count">{{ c.count }}</span></li>
+  {%- endfor %}
+  </ul>
+  {%- endif %}
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.dash_revocations_title() }}</h2><span class="panel-meta">{{ t.dash_target() }}</span></header>
+  <dl class="stats">
+    <div><dt>{{ t.dash_samples() }}</dt><dd>{{ propagation.samples }}</dd></div>
+    <div><dt>p95</dt><dd>{{ propagation.p95 }}</dd></div>
+    <div><dt>{{ t.dash_max() }}</dt><dd>{{ propagation.max }}</dd></div>
+    <div><dt>{{ t.dash_over_target() }}</dt><dd class="{% if propagation.over_target == 0 %}ok{% else %}bad{% endif %}">{{ propagation.over_target }}</dd></div>
+  </dl>
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.dash_versions_title() }}</h2><span class="panel-meta">{{ t.count_devices(versions.total) }}</span></header>
+  <div class="panel-body">
+  {%- if versions.rows.is_empty() %}
+    <p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.dash_no_active_devices() }}</span></p>
+  {%- else %}
+    <ul class="bars">
+    {%- for c in versions.rows %}
+      <li><div class="bar-top"><code>{{ c.label }}</code><span class="count">{{ c.count }}</span></div><meter min="0" max="{{ versions.total }}" value="{{ c.count }}" aria-hidden="true"></meter></li>
+    {%- endfor %}
+    </ul>
+  {%- endif %}
+  </div>
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.dash_private_existing_title() }}</h2><code class="panel-meta">PRIVATE_EXISTING</code></header>
+  {%- if private_existing.rows.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.dash_no_active_hosts() }}</span></p></div>
+  {%- else %}
+  <ul class="rows">
+  {%- for c in private_existing.rows %}
+    <li><span class="badge {{ c.css }}" title="{{ c.code }}">{{ c.label }}</span>{% if !c.detail.is_empty() %}<code class="dim">{{ c.detail }}</code>{% endif %}<span class="count">{{ c.count }}</span></li>
+  {%- endfor %}
+  </ul>
+  {%- endif %}
+</section>
+</div>
+{% endblock %}

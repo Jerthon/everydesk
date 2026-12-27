@@ -1,0 +1,27 @@
+[package]
+name = "netbench-server"
+description = "Servidor RDP de marcadores da bancada de rede (T-310): quadros numerados e eco do input."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ed-netbench-server"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+async-trait = "0.1"
+bytes = "1"
+ironrdp-pdu = "0.9"
+ironrdp-server = { version = "0.13", default-features = false }
+rcgen = "0.14"
+rustls = { version = "0.23", default-features = false, features = ["ring"] }
+sha2.workspace = true
+hex.workspace = true
+tokio = { version = "1", features = ["rt", "macros", "time", "net"] }
+
+[lints]
+workspace = true

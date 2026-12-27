@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block actions %}
+{%- if layout.is_admin %}
+  <div class="page-actions"><a class="button" href="/console/policies/new">{% include "icons/plus.svg" %}{{ t.pol_new() }}</a></div>
+{%- endif %}
+{%- endblock %}
+{% block content %}
+<section class="panel">
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_name() }}</th><th scope="col">{{ t.col_profile() }}</th><th scope="col">{{ t.col_version() }}</th><th scope="col">{{ t.col_published() }}</th><th scope="col" class="num">{{ t.col_hosts() }}</th><th scope="col">{{ t.col_default() }}</th></tr></thead>
+    <tbody>
+    {%- for p in policies %}
+    <tr>
+      <td><a class="cell-main" href="/console/policies/{{ p.id }}">{{ p.name }}</a></td>
+      <td>{{ p.profile }}</td>
+      <td><span class="tag">v{{ p.version }}</span></td>
+      <td>{{ p.signed_at }}</td>
+      <td class="num">{{ p.hosts }}</td>
+      <td>{% if p.is_default %}<span class="badge info">{{ t.pol_default_badge() }}</span>{% else if layout.is_admin %}<form method="post" action="/console/policies/{{ p.id }}/default"><input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}"><button type="submit" class="link">{{ t.pol_make_default() }}</button></form>{% endif %}</td>
+    </tr>
+    {%- else %}
+    <tr><td colspan="6" class="empty">{{ t.pol_empty() }}</td></tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

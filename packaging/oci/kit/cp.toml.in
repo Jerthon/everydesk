@@ -1,0 +1,67 @@
+# /etc/everydesk-cp/cp.toml da instância, gerado por prepare.sh a partir de crates/everydesk-cp/cp.example.toml.
+# Segredos ficam fora deste arquivo, em /run/secrets/everydesk-cp (URLs do Postgres e segredo do cliente
+# OIDC do console); a imagem os entrega ao processo sem passar pelo ambiente do contêiner.
+
+listen = "0.0.0.0:8443"
+public_url = "@CP_URL@"
+signing_key_path = "/etc/everydesk-cp/keys/cp_ed25519.pem"
+# Clientes chegam direto ao CP (TLS no processo). Com proxy reverso na frente, liste o IP dele aqui para
+# o CP aceitar o X-Forwarded-For: o IP de origem do cliente é o que vai para a liberação no firewall do host.
+trusted_proxies = []
+default_policy_profile = "corporate"
+policy_validity_minutes = 15
+dynamic_grant_minutes = 5
+host_online_window_secs = 120
+log_format = "json"
+database_max_connections = 10
+# O contêiner `migrate` aplica as migrações com o papel dono do schema; o CP roda com o papel da
+# aplicação (sem DDL e sem UPDATE/DELETE em events) e o de retenção.
+run_migrations = false
+
+[tls]
+cert_path = "/etc/everydesk-cp/tls/fullchain.pem"
+key_path = "/etc/everydesk-cp/tls/privkey.pem"
+
+[oidc]
+issuer = "@ISSUER@"
+audience = "everydesk-cp"
+client_id = "everydesk-console"
+# Cliente público dos apps (device code, sem segredo), publicado em /v1/cp/oidc.
+native_client_id = "everydesk-app"
+client_secret_file = "/run/secrets/everydesk-cp/oidc-client-secret"
+scopes = ["openid", "profile"]
+roles_claim = "realm_access.roles"
+groups_claim = "groups"
+mfa_amr = ["mfa"]
+mfa_second_factors = ["otp", "hwk", "swk", "fido", "sms", "tel", "sc", "face", "fpt", "iris", "retina", "vbm"]
+mfa_acr = []
+mfa_required_roles = ["admin", "operator"]
+jwks_refresh_secs = 600
+allowed_algorithms = ["RS256", "PS256", "ES256", "EdDSA"]
+
+[oidc.role_mapping]
+admin = ["everydesk-admin"]
+operator = ["everydesk-operator"]
+
+[console]
+session_hours = 8
+idle_minutes = 30
+
+# Prazos de retenção (LGPD), ajustáveis à política da empresa.
+[retention]
+events_days = 180
+sessions_days = 180
+ip_truncate_days = 90
+interval_minutes = 60
+
+[rate_limit]
+enroll_max = 10
+enroll_window_secs = 600
+auth_failures_max = 20
+auth_failures_window_secs = 300
+
+# Canal opcional de arquivos já assinados (matriz e manifestos): monte o diretório no
+# contêiner `cp` e descomente.
+# [channel]
+# dir = "/var/lib/everydesk-cp/channel"
+# trusted_keys = ["RWQ...chave pública minisign em base64..."]

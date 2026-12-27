@@ -1,0 +1,20 @@
+# Quadlet do Control Plane, gerado por prepare.sh: o systemd sobe o pod no boot e o reinicia se cair.
+#   sem root: cp everydesk-cp-pod.kube ~/.config/containers/systemd/ && loginctl enable-linger "$USER"
+#             systemctl --user daemon-reload && systemctl --user start everydesk-cp-pod
+#   root:     cp everydesk-cp-pod.kube /etc/containers/systemd/
+#             systemctl daemon-reload && systemctl start everydesk-cp-pod
+[Unit]
+Description=EveryDesk Control Plane (PostgreSQL, Keycloak e CP)
+Wants=network-online.target
+After=network-online.target
+
+[Kube]
+Yaml=@DIR@/pod.yaml
+@KUBE_NETWORK@
+
+[Service]
+# Na primeira subida o Keycloak cria o schema e importa o realm.
+TimeoutStartSec=600
+
+[Install]
+WantedBy=default.target

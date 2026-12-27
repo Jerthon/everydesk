@@ -1,0 +1,26 @@
+// Política de ACL do Headscale (HuJSON) para o EveryDesk.
+// Deny por padrão: só o grupo autorizado chega à porta RDP dos hosts marcados, e nada mais.
+{
+  "groups": {
+    "group:acesso-remoto": ["maria@exemplo.com.br", "joao@exemplo.com.br"]
+  },
+  "tagOwners": {
+    "tag:everydesk-host": ["group:admins"]
+  },
+  "acls": [
+    {
+      "action": "accept",
+      "src": ["group:acesso-remoto"],
+      // 3389 (ou a porta do endpoint) apenas; SSH e outros serviços ficam fora.
+      "dst": ["tag:everydesk-host:3389"]
+    }
+  ],
+  // Testes da política: o Headscale recusa a ACL se algum falhar.
+  "tests": [
+    {
+      "src": "maria@exemplo.com.br",
+      "accept": ["tag:everydesk-host:3389"],
+      "deny": ["tag:everydesk-host:22"]
+    }
+  ]
+}

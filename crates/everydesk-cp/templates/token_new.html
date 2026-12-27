@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block heading %}
+  <a class="eyebrow" href="/console/devices">{% include "icons/chevron-left.svg" %}{{ t.nav_devices() }}</a>
+  <h1>{{ t.dev_new_token_title() }}</h1>
+{%- endblock %}
+{% block subtitle %}
+  <p class="subtitle">{{ t.dev_new_token_note() }}</p>
+{%- endblock %}
+{% block content %}
+<div class="form-page">
+<section class="panel">
+  <form method="post" action="/console/devices/tokens" class="panel-body form-grid">
+    <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+    <label class="field"><span class="field-label">{{ t.dev_label() }}</span><input type="text" name="label" maxlength="120" autocomplete="off"><span class="hint">{{ t.dev_label_hint() }}</span></label>
+    <label class="field"><span class="field-label">{{ t.col_kind() }}</span>
+      <select name="kind">
+        <option value="host">{{ t.kind_host() }}</option>
+        <option value="client">{{ t.kind_client() }}</option>
+      </select>
+    </label>
+    <label class="field"><span class="field-label">{{ t.dev_owner() }}</span>
+      <select name="owner_user_id">
+        <option value="">—</option>
+        {%- for u in users %}
+        <option value="{{ u.id }}">{{ u.label }}</option>
+        {%- endfor %}
+      </select>
+      <span class="hint">{{ t.dev_owner_hint() }}</span>
+    </label>
+    <label class="field"><span class="field-label">{{ t.dev_valid_hours() }}</span><input type="number" name="valid_hours" min="1" max="8760"><span class="hint">{{ t.dev_valid_hours_hint() }}</span></label>
+    <div class="form-actions"><button type="submit">{{ t.dev_generate() }}</button><a class="button secondary" href="/console/devices">{{ t.action_cancel() }}</a></div>
+  </form>
+</section>
+</div>
+{% endblock %}

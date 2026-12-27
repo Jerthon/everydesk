@@ -1,0 +1,555 @@
+{
+  "@@locale": "pt",
+  "appTitle": "EveryDesk",
+  "appSubtitle": "Este computador",
+  "accountPasswordConfirm": "Confirmar senha",
+  "accountPasswordConfirmed": "Senha confirmada.",
+  "accountPasswordField": "Senha desta conta",
+  "accountPasswordHelp": "O mstsc entra com o usuário e a senha desta conta. O EveryDesk guarda só o hash da senha, que vem do login e do desbloqueio da tela. Confirme aqui se ainda não digitou a senha desde que criou o endpoint, ou se trocou a senha nas configurações do sistema.",
+  "accountPasswordMissing": "Senha da conta ainda não confirmada",
+  "accountPasswordRefused": "O sistema recusou a senha.",
+  "accountPasswordStored": "Senha da conta confirmada",
+  "accountPasswordTitle": "Senha da conta para o acesso remoto",
+  "acknowledgementAccept": "Li e aceito; o agente registra quem aceitou, quando e o texto exibido.",
+  "acknowledgementText": "Ao habilitar o acesso não assistido, este computador poderá ser acessado remotamente sem ninguém presente, pelos usuários, redes e horários definidos aqui. Durante o acesso a tela física fica protegida e bloqueada, e cada conexão é registrada na auditoria. Você pode revogar a qualquer momento, e a revogação encerra as sessões em curso.",
+  "acknowledgementTitle": "Aceite do acesso não assistido",
+  "addWindow": "Adicionar janela de horário",
+  "agentStoppedHelp": "Com o agente parado, este computador não aceita acesso remoto. Iniciar pede a senha de administrador.",
+  "apply": "Aplicar",
+  "assistedHelp": "Libere a tela física para alguém acompanhar a sua sessão remota. A liberação é temporária, exige a sua senha (polkit) e pode ser revogada a qualquer momento.",
+  "assistedTitle": "Acesso assistido (compartilhar a minha sessão)",
+  "auditAll": "Todos os usuários (administrador)",
+  "auditEmpty": "Nenhum evento registrado.",
+  "auditHelp": "Por padrão você vê só os seus eventos; ver todos exige autenticação de administrador.",
+  "auditTitle": "Registro de auditoria",
+  "backend": "Backend",
+  "backendName": "{backend, select, everydesk{EveryDesk} krdp{KRdp} grd{GNOME Remote Desktop} xrdp{xrdp} windows_native{Windows} other{{backend}}}",
+  "@backendName": {
+    "placeholders": {
+      "backend": {
+        "type": "String"
+      }
+    }
+  },
+  "backendsTitle": "Backends e modos",
+  "bindAddress": "IP de escuta",
+  "bindAddressHelp": "* para todos; restrinja a origem pelo firewall",
+  "bindInvalid": "Use * para todos os endereços, ou um IP deste computador.",
+  "cancel": "Cancelar",
+  "capabilityStatus": "{status, select, SUPPORTED{suportado} PARTIAL{parcial} UNSUPPORTED{não suportado} other{{status}}}",
+  "@capabilityStatus": {
+    "placeholders": {
+      "status": {
+        "type": "String"
+      }
+    }
+  },
+  "certificateFingerprint": "Impressão SHA-256 do certificado",
+  "clearSearch": "Limpar a pesquisa",
+  "confirm": "Confirmar",
+  "connectivityTitle": "Teste de conectividade",
+  "copy": "Copiar",
+  "cpDeviceId": "Dispositivo: {id}",
+  "@cpDeviceId": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "cpEnroll": "Registrar",
+  "cpEnrolledAt": "Registrado em {url}",
+  "@cpEnrolledAt": {
+    "placeholders": {
+      "url": {
+        "type": "String"
+      }
+    }
+  },
+  "cpEnrollHostIntro": "Registre este host no Control Plane com o token de uso único do administrador. A chave do host nasce aqui e só a pública vai ao servidor.",
+  "cpLastHeartbeat": "Último contato: {when}",
+  "@cpLastHeartbeat": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "cpPolicyVersion": "Política na versão {version}",
+  "@cpPolicyVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "cpRevoked": "Dispositivo revogado no Control Plane",
+  "cpToken": "Token de uso único",
+  "cpTokenHelp": "Vale para um único registro; não é guardado.",
+  "cpUrl": "Endereço do Control Plane",
+  "create": "Criar",
+  "currentUserAdded": "Seu usuário ({name}) foi incluído entre os titulares permitidos.",
+  "@currentUserAdded": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "curtain": "Cortina: {mechanism, select, SeatSwitch{troca de sessão no seat (greeter na tela física)} CompositorOutputs{saídas físicas desligadas pelo compositor} other{{mechanism}}}",
+  "@curtain": {
+    "placeholders": {
+      "mechanism": {
+        "type": "String"
+      }
+    }
+  },
+  "devicesTitle": "Dispositivo e Control Plane",
+  "disabled": "desativado",
+  "done": "Concluído",
+  "enabled": "ativado",
+  "endpointCreated": "Endpoint criado",
+  "endpointId": "Identificador",
+  "endpointIdHelp": "Letras minúsculas sem acento, números, - e _.",
+  "endpointIdRequired": "Informe um identificador.",
+  "endpointIdTaken": "Já existe um endpoint com esse identificador.",
+  "endpointsHelp": "Cada endpoint é um IP e uma porta. O do backend EveryDesk pode oferecer mais de um modo, e quem conecta escolhe qual usar; nos outros backends, o endpoint tem um modo só. Modos fora de PRIVATE_EXISTING abrem outra sessão ou deixam a tela física visível.",
+  "endpointsTitle": "Endpoints",
+  "enrolled": "Host registrado.",
+  "errorAccessDenied": "Ação não autorizada: o polkit recusou ou a autenticação foi cancelada.",
+  "errorAgentMissing": "O agente do EveryDesk não está em execução. Inicie-o no cartão Serviço, em Status.",
+  "everydeskCreated": "Quem acessa entra com o usuário e a senha desta conta.",
+  "everydeskLoginHelp": "Quem acessa entra com o usuário e a senha desta conta, com NLA, pelo mstsc ou pelo app EveryDesk. Não há senha de suporte.",
+  "explicitOptIn": "Confirmo que este endpoint não atende a sessão existente com a tela protegida.",
+  "featureName": "{feature, select, AUDIO_OUT{Áudio remoto} AUDIO_IN{Microfone do cliente} CLIPBOARD_TEXT{Clipboard de texto} DYNAMIC_RESOLUTION{Resolução dinâmica} MULTIMONITOR{Vários monitores} SHARED_ASSISTANCE_IN_PLACE{Compartilhar sem reconectar} SHARED_ASSISTANCE_RECONNECT{Compartilhar com reconexão} other{{feature}}}",
+  "@featureName": {
+    "placeholders": {
+      "feature": {
+        "type": "String"
+      }
+    }
+  },
+  "firewallManaged": "Firewall gerido pelo agente ({rules} regras)",
+  "@firewallManaged": {
+    "placeholders": {
+      "rules": {
+        "type": "int"
+      }
+    }
+  },
+  "firewallTitle": "Firewall",
+  "firewallUnmanaged": "Firewall fora da gestão do agente: a restrição de origem vale só na autorização.",
+  "groupId": "Grupo {id}",
+  "@groupId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "handoffState": "{state, select, LOCAL_ACTIVE{Em uso no computador} LOCAL_LOCKED{Bloqueada no computador} PREPARE_HANDOFF{Preparando o acesso} PRIVATE_REMOTE_ACTIVE{Acesso remoto privado} PRIVATE_DISCONNECTED{Remota, desconectada} SHARED_ASSISTANCE{Assistência compartilhada} LOCAL_RECLAIM{Retomada no computador} FAIL_CLOSED{Bloqueada por segurança} other{{state}}}",
+  "@handoffState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "hostCaptureNever": "O microfone e a câmera físicos deste computador nunca vão para quem acessa.",
+  "installedVersion": "EveryDesk {version}",
+  "@installedVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "listening": "escutando",
+  "logindAdminHelp": "Como administrador: crie /etc/systemd/logind.conf.d/50-everydesk.conf com [Login] e IdleAction=ignore, e rode systemctl kill -s HUP systemd-logind.",
+  "logindSuspends": "O sistema suspende por inatividade (IdleAction={action})",
+  "@logindSuspends": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixChannelError": "Última consulta ao canal falhou: {error}",
+  "@matrixChannelError": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixEntries": "{count} combinações na matriz de compatibilidade",
+  "@matrixEntries": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixFromChannel": "Matriz de compatibilidade {serial}, do canal da organização, com {count, plural, =1{1 combinação conhecida} other{{count} combinações conhecidas}}",
+  "@matrixFromChannel": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixFromPackage": "Matriz de compatibilidade {serial}, do pacote, com {count, plural, =1{1 combinação conhecida} other{{count} combinações conhecidas}}",
+  "@matrixFromPackage": {
+    "placeholders": {
+      "serial": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "matrixHelp": "A matriz lista o que já se sabe que falha em cada combinação de sistema e servidor RDP. Ela vem no pacote; com um canal configurado pela organização, chega assinada por ele.",
+  "matrixNone": "Sem matriz de compatibilidade: valem só as sondas deste computador",
+  "matrixOutcome": "{outcome, select, up_to_date{A matriz já é a mais nova ({serial}).} installed{Matriz {serial} instalada.} rolled_back{De volta à matriz {serial}.} other{{outcome} {serial}}}",
+  "@matrixOutcome": {
+    "placeholders": {
+      "outcome": {
+        "type": "String"
+      },
+      "serial": {
+        "type": "String"
+      }
+    }
+  },
+  "matrixUnavailable": "Matriz de compatibilidade indisponível: valem só as sondas deste computador ({error}).",
+  "@matrixUnavailable": {
+    "placeholders": {
+      "error": {
+        "type": "String"
+      }
+    }
+  },
+  "mediaAudioOut": "Som deste computador",
+  "mediaAudioOutHelp": "O que toca aqui sai no computador de quem acessa.",
+  "mediaBlockedByPolicy": "Bloqueado pela política deste computador.",
+  "mediaCamera": "Câmera de quem acessa",
+  "mediaCameraHelp": "Navegadores, OBS e outros programas daqui que usam câmeras do PipeWire veem a câmera de quem acessa, quando ela também está ligada no app do outro lado.",
+  "mediaHelp": "Recursos de cada servidor nesta versão; o que a política proíbe não chega a quem acessa.",
+  "mediaMicrophoneIn": "Microfone de quem acessa",
+  "mediaMicrophoneInHelp": "Os programas daqui ouvem o microfone de quem acessa, se ele também o ligar no app dele.",
+  "mediaNeedsAgent": "O agente em execução não tem estas opções; reinicie o serviço em Status.",
+  "mediaTitle": "O que cada servidor oferece",
+  "minutes": "{count} min",
+  "@minutes": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "modeName": "{mode, select, AUTO{Automático} PRIVATE_EXISTING{Sessão existente, privada} SHARED_ASSISTANCE{Sessão existente, compartilhada} REMOTE_LOGIN{Novo login (sessão separada)} VIRTUAL_HEADLESS{Sessão virtual sem monitor} SHADOW{Observação} other{{mode}}}",
+  "@modeName": {
+    "placeholders": {
+      "mode": {
+        "type": "String"
+      }
+    }
+  },
+  "navAccess": "Autorizações",
+  "navAudit": "Registros",
+  "navConnectivity": "Conectividade",
+  "navMedia": "Mídia",
+  "navPower": "Energia",
+  "navSessions": "Sessões",
+  "navStatus": "Status",
+  "newEndpoint": "Novo endpoint",
+  "noBackends": "Nenhum backend RDP detectado.",
+  "noCurtain": "Sem mecanismo de cortina: modo privado indisponível",
+  "noEndpoints": "Nenhum endpoint provisionado.",
+  "noOwnSession": "Sessão gráfica própria não identificada (XDG_SESSION_ID ausente).",
+  "noSessions": "Nenhuma sessão gráfica no momento.",
+  "notListening": "não escuta",
+  "port": "Porta",
+  "portInvalid": "Use uma porta de 1 a 65535.",
+  "portTaken": "Porta já usada pelo endpoint {id}.",
+  "@portTaken": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "powerFailed": "Não foi possível mudar a configuração de energia.",
+  "powerHelp": "Para aceitar acesso remoto, este computador precisa estar ligado e acordado. Estas opções valem para esta conta, com o computador na tomada; na bateria, o sistema segue como está.",
+  "powerHours": "{hours, plural, =1{Após 1 hora} other{Após {hours} horas}}",
+  "@powerHours": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "powerIdleLabel": "Suspender quando ninguém usa",
+  "powerIdleNeverHelp": "O computador fica acordado esperando o acesso remoto.",
+  "powerIdleUnsupported": "Este ambiente gráfico não é configurado pelo EveryDesk; use as configurações de energia do sistema.",
+  "powerIdleWarning": "Suspenso, o computador não aceita acesso remoto até alguém acordá-lo.",
+  "powerLidAdmin": "Neste ambiente gráfico, a ação da tampa é do sistema (logind), e só o administrador a muda.",
+  "powerLidChoice": "{choice, select, nothing{Não fazer nada} lock{Bloquear a tela} suspend{Suspender} other{{choice}}}",
+  "@powerLidChoice": {
+    "placeholders": {
+      "choice": {
+        "type": "String"
+      }
+    }
+  },
+  "powerLidLabel": "Ao fechar a tampa",
+  "powerMinutes": "Após {minutes} min",
+  "@powerMinutes": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "powerNever": "Nunca",
+  "powerRecommended": "Usar o recomendado para acesso remoto",
+  "powerSystemDefault": "Padrão do sistema",
+  "powerTitle": "Energia na tomada",
+  "principalAdd": "Adicionar",
+  "principalAlready": "{name} já está na lista.",
+  "@principalAlready": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "principalGid": "GID {id}",
+  "@principalGid": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "principalGroup": "Grupo",
+  "principalNameOrId": "Nome ou número (UID/GID)",
+  "principalNotFound": "Conta ou grupo não encontrado: {name}",
+  "@principalNotFound": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "principalRemove": "Remover {name}",
+  "@principalRemove": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "principalsCount": "{users, plural, =0{nenhum usuário} =1{1 usuário} other{{users} usuários}} · {groups, plural, =0{nenhum grupo} =1{1 grupo} other{{groups} grupos}}",
+  "@principalsCount": {
+    "placeholders": {
+      "users": {
+        "type": "int"
+      },
+      "groups": {
+        "type": "int"
+      }
+    }
+  },
+  "principalsEmpty": "Nenhum usuário ou grupo permitido. Sem titular, o acesso não assistido não liga.",
+  "principalsHelp": "Quem pode acessar sem ninguém presente. Contas e grupos de domínio são resolvidos pelo SSSD.",
+  "principalsNoMatch": "Nenhum resultado para \"{query}\".",
+  "@principalsNoMatch": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "principalsSearch": "Pesquisar usuário ou grupo",
+  "principalsTitle": "Usuários e grupos permitidos",
+  "principalUid": "UID {id}",
+  "@principalUid": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "principalUser": "Usuário",
+  "principalYou": "você",
+  "privacyStateName": "{state, select, LOCAL_ONLY{Só local} PREPARING{Preparando a proteção} PRIVATE_ACTIVE{Privado: tela física protegida} SHARED_EXPLICIT{Compartilhado com a tela física} LOCKED_DISCONNECTED{Desconectado e bloqueado} LOCAL_RECLAIM{Retomada presencial} UNSUPPORTED{Modo privado não suportado} ERROR_FAIL_CLOSED{Falha fechada: sessão bloqueada} other{{state}}}",
+  "@privacyStateName": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "provisionAccountPasswordHelp": "Informe a senha agora para quem acessa já entrar com ela. Em branco, ela é confirmada no próximo login ou desbloqueio da tela.",
+  "provisionAccountPasswordStoredHelp": "Senha já confirmada. Informe só se a trocou nas configurações do sistema.",
+  "publiclyExposed": "EXPOSTO publicamente",
+  "refresh": "Atualizar",
+  "remediation": "Como resolver",
+  "remediationTitle": "Pendências e correções",
+  "remoteMediaHelp": "Valem para o servidor do EveryDesk desta conta, a partir da próxima conexão. A Área de trabalho remota do KDE, a do GNOME e o xrdp seguem as configurações deles.",
+  "remoteMediaTitle": "Som, microfone e câmera no acesso remoto",
+  "remove": "Remover",
+  "removeEndpointBody": "Remover o endpoint {id}? O backend volta à configuração anterior.",
+  "@removeEndpointBody": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "removeEndpointTitle": "Remover endpoint",
+  "revokeShare": "Revogar compartilhamento",
+  "rollbackMatrix": "Voltar à matriz anterior",
+  "save": "Salvar",
+  "saved": "Configuração salva.",
+  "serviceAction": "{action, select, start{Iniciar} stop{Parar} restart{Reiniciar} other{{action}}}",
+  "@serviceAction": {
+    "placeholders": {
+      "action": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceFailed": "O systemd recusou a ação: {message}",
+  "@serviceFailed": {
+    "placeholders": {
+      "message": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceName": "{unit, select, agent{Agente do EveryDesk} server{Servidor de acesso desta sessão} other{{unit}}}",
+  "@serviceName": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceSince": "desde {when}",
+  "@serviceSince": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceState": "{state, select, active{Em execução} reloading{Em execução} activating{Iniciando…} deactivating{Parando…} failed{Falhou} inactive{Parado} missing{Não instalado} other{Estado desconhecido}}",
+  "@serviceState": {
+    "placeholders": {
+      "state": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceStopBody": "{unit, select, agent{Este computador deixa de aceitar acesso remoto, e o acesso não assistido para de valer até o agente voltar. Ele volta ao reiniciar o computador ou pelo botão Iniciar. Parar pede a senha de administrador.} other{Quem estiver conectado por esta sessão cai, e ela deixa de aceitar conexões até o servidor voltar pelo botão Iniciar ou no próximo login.}}",
+  "@serviceStopBody": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceStopTitle": "{unit, select, agent{Parar o agente do EveryDesk?} other{Parar o servidor de acesso desta sessão?}}",
+  "@serviceStopTitle": {
+    "placeholders": {
+      "unit": {
+        "type": "String"
+      }
+    }
+  },
+  "serviceTitle": "Serviço",
+  "sessionEndpoint": "endpoint {id}",
+  "@sessionEndpoint": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionLabel": "Sessão {id}",
+  "@sessionLabel": {
+    "placeholders": {
+      "id": {
+        "type": "String"
+      }
+    }
+  },
+  "sessionMode": "Modo de sessão",
+  "sessionModes": "Modos de sessão",
+  "sessionModesHelp": "Marque um ou os dois. Com os dois, quem conecta pelo app EveryDesk escolhe o modo; os outros clientes RDP entram no privado.",
+  "sessionsTitle": "Sessões",
+  "shareControl": "Controle",
+  "shareDuration": "Duração",
+  "shareGranted": "Compartilhamento liberado.",
+  "shareMySession": "Compartilhar a minha sessão",
+  "shareRevoked": "Compartilhamento revogado.",
+  "shareViewOnly": "Só visualizar",
+  "sourceNetworks": "Redes de origem (CIDR)",
+  "sourceNetworksHelp": "Uma por linha; vazio aceita só redes locais e VPN. O agente aplica no firewall.",
+  "systemLogin": "Permitir entrar com a senha da conta deste computador",
+  "systemLoginCreated": "No app de quem vai acessar, ligue \"Entrar com a senha da conta do computador\" no perfil desta conexão e use o usuário e a senha da conta.",
+  "systemLoginHelp": "O titular entra com a senha que já usa aqui. O servidor passa a aceitar só TLS, sem NLA, inclusive para a senha aleatória de suporte, que continua valendo.",
+  "testPorts": "Testar portas locais",
+  "timeWindows": "Janelas de horário",
+  "transportPassword": "Senha de transporte (NLA)",
+  "transportPasswordOnce": "Anote agora: ela não será exibida de novo e não é a senha da sua conta.",
+  "unattendedEnabled": "Habilitar acesso não assistido",
+  "unattendedEnabledHelp": "Sem habilitar, o agente recusa qualquer acesso remoto.",
+  "unattendedNotReadable": "Não foi possível ler a configuração gravada no agente. Para não substituí-la sem mostrar, o app não salva daqui; use `sudo everydeskctl unattended enable`.",
+  "unattendedTitle": "Acesso não assistido",
+  "unmanagedListeners": "Portas RDP fora do produto: {ports}",
+  "@unmanagedListeners": {
+    "placeholders": {
+      "ports": {
+        "type": "String"
+      }
+    }
+  },
+  "updateMatrix": "Procurar matriz nova",
+  "updatesViaSystem": "O EveryDesk se atualiza pelo gerenciador de pacotes do sistema (Discover, Software, apt ou dnf), junto com os outros programas.",
+  "userId": "Usuário {id}",
+  "@userId": {
+    "placeholders": {
+      "id": {
+        "type": "int"
+      }
+    }
+  },
+  "versionTitle": "Versão e atualizações",
+  "versionUnknown": "fora do pacote (desenvolvimento)",
+  "virtualMonitorTitle": "Monitor virtual e cortina",
+  "vpnDown": "inativa",
+  "vpnTitle": "VPN",
+  "vpnUp": "ativa",
+  "wakeOnLanHelp": "O computador suspenso ou desligado acorda com um pacote enviado pela rede. Vale a partir da próxima vez que a conexão ligar, e a BIOS também precisa permitir.",
+  "wakeOnLanNone": "Nenhuma conexão cabeada ativa.",
+  "wakeOnLanTitle": "Acordar pela rede (Wake-on-LAN)",
+  "warningSeparateSession": "Isto NÃO atende a sessão existente: abre outra sessão no host.",
+  "warningSharedVisible": "A sessão existente fica visível na tela física do host.",
+  "weekday": "{day, select, mon{seg} tue{ter} wed{qua} thu{qui} fri{sex} sat{sáb} sun{dom} other{{day}}}",
+  "@weekday": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "windowEnd": "Fim (HH:MM)",
+  "windowStart": "Início (HH:MM)"
+}

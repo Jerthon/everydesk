@@ -1,0 +1,15 @@
+Id=3
+User=1001
+Timestamp=Sun 2026-11-22 09:00:00 -03
+TimestampMonotonic=21456789
+VTNr=2
+Seat=seat0
+Remote=no
+Service=sddm
+Scope=session-3.scope
+Leader=2310
+Type=wayland
+Class=user
+Active=yes
+State=active
+LockedHint=no

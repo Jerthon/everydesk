@@ -1,0 +1,7 @@
+name: everydesk_catalog
+description: "Catálogo de códigos ED-* do EveryDesk em português e inglês, compartilhado pelos apps."
+publish_to: 'none'
+version: 1.0.0
+
+environment:
+  sdk: ^3.14.0

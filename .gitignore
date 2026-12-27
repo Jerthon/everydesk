@@ -1,0 +1,23 @@
+/target/
+/lab/target/
+**/*.rs.bk
+*.profraw
+/homologation/evidence/**/raw/
+# Gerados pelo cargo-fuzz (T-413); a CI noturna recria o corpus a cada execução.
+/fuzz/target/
+/fuzz/corpus/
+/fuzz/artifacts/
+/fuzz/coverage/
+/crates/everydesk-rdpd/fuzz/target/
+/crates/everydesk-rdpd/fuzz/corpus/
+/crates/everydesk-rdpd/fuzz/artifacts/
+/crates/everydesk-rdpd/fuzz/coverage/
+# Instaladores gerados localmente por packaging/local-build/.
+/dist/
+# Instância local do Control Plane (segredos, certificado) e o .env do compose, gerados por prepare.sh.
+/packaging/oci/kit/instance*/
+/packaging/oci/kit/.env
+# Senha, keytab e cache do laboratório do KDC (lab/kdc/kdc.sh).
+/lab/kdc/instance/
+docs/.temp/
+__pycache__/

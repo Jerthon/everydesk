@@ -1,0 +1,25 @@
+[package]
+name = "pam-everydesk"
+description = "Gancho PAM opcional de retomada presencial e do hash NT do servidor próprio; nunca altera o resultado da autenticação"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "pam_everydesk"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+# O mesmo cálculo do hash NT que o `everydeskctl` usa na confirmação de senha.
+everydesk-pam-client.workspace = true
+# `connect` sem bloquear no socket do agente: o std não tem.
+rustix = { version = "1", default-features = false, features = ["net", "std"] }
+zeroize = "1.8"
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

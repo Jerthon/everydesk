@@ -1,0 +1,76 @@
+# Política de cadeia de suprimentos (SPEC §10.5, SEC-09, T-001, T-412), formato do cargo-deny 0.22.
+# Sem [graph].targets: todos os alvos (Linux, Windows, macOS, Android, iOS) entram na verificação.
+
+[graph]
+# Features opcionais também: os motores RDP (freerdp, ironrdp) são opcionais, e sem isto o grafo
+# auditado não teria as dependências que de fato vão para o binário do cliente.
+all-features = true
+
+[advisories]
+# Toda vulnerabilidade conhecida já é erro; não existe nível configurável para elas.
+yanked = "deny"
+unmaintained = "workspace"
+# Unsound em dependência transitiva continua sendo risco de memória no binário final.
+unsound = "all"
+unused-ignored-advisory = "deny"
+# Exceções exigem motivo e prazo. Todas abaixo estão só na cadeia opcional do IronRDP (feature
+# `ironrdp` de everydesk-rdp, ironrdp-connector 0.12 → sspi 0.23 → winscard 0.4); o servidor de teste
+# saiu do workspace (crates/rdp-test-server) e o Control Plane saiu da cadeia do rsa (jsonwebtoken 9).
+# Conferido em 2026-11-23 após subir a família IronRDP: as 10 continuam presentes no grafo.
+ignore = [
+    { id = "RUSTSEC-2023-0071", expiry = "2027-02-28", reason = "rsa 0.10.0-rc.18 por dois caminhos: (1) picky rc.26/sspi 0.23/winscard 0.4 no motor IronRDP, onde operações com chave privada só existem nos ramos de smartcard/PKINIT, desativados (NTLM com senha); (2) russh 0.65/ssh-key 0.7 no terminal SSH, onde a chave privada RSA só é usada se o usuário importar uma (a gerada é Ed25519) e assina uma vez por login, sem oráculo de descriptografia para o Marvin medir. Reavaliar quando o rsa 0.10 final sair ou se smartcard for habilitado. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0574", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0575", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0576", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0577", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0578", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0579", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0580", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0581", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+    { id = "RUSTSEC-2026-0582", expiry = "2027-02-28", reason = "heapless 0.7 entra só por iso7816 0.1 <- winscard 0.4 <- sspi 0.23 (feature scard fixada pelo ironrdp-connector 0.12), na feature opcional `ironrdp` do cliente. O código de smartcard não é alcançado: o motor usa usuário e senha (NTLM). O iso7816 0.2 já usa heapless 0.9, mas o winscard 0.4.x ainda exige ^0.1; cai quando o winscard subir. Decisão técnica de 2026-11-23." },
+]
+
+[licenses]
+# Tudo o que não está em `allow` é negado. GPL, AGPL e LGPL nunca entram: o produto não linka
+# código copyleft (GRD, KRdp e xrdp são processos externos; SPEC §2.1 item 8).
+allow = [
+    "Apache-2.0",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "CDLA-Permissive-2.0",
+    "ISC",
+    "MIT",
+    "Unicode-3.0",
+    "Zlib",
+    # MPL-2.0 é copyleft fraco por arquivo: permitido só para dependências usadas sem modificação
+    # e PENDENTE de parecer jurídico na revisão de licenças (T-008) antes do primeiro release.
+    "MPL-2.0",
+]
+exceptions = [
+    # Unlicense é dedicação ao domínio público, figura que a Lei 9.610/98 não reconhece por inteiro;
+    # liberada só para o ksni (bandeja do painel) e PENDENTE de parecer jurídico (T-008).
+    { crate = "ksni", allow = ["Unlicense"] },
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+# Crates do workspace têm `publish = false` e a licença do próprio projeto (MIT).
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# Dependências por caminho entre crates privados do workspace não têm versão.
+allow-wildcard-paths = true
+highlight = "all"
+
+[bans.workspace-dependencies]
+duplicates = "warn"
+include-path-dependencies = true
+unused = "warn"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

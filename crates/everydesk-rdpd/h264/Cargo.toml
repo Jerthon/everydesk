@@ -1,0 +1,23 @@
+[package]
+name = "everydesk-h264"
+description = "Codificador H.264 do servidor próprio: a libopenh264 do sistema, carregada em tempo de execução"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.98"
+license = "MIT"
+publish = false
+
+[dependencies]
+anyhow = "1"
+# Só a carga em tempo de execução: com a feature `source` o OpenH264 seria compilado aqui, e só o
+# binário distribuído pela Cisco tem a licença de patente (Q10).
+openh264 = { version = "0.9", default-features = false, features = ["libloading"] }
+# Só os tipos da opção de taxa de bits (`SetOption`); sem a `source`, pelo mesmo motivo.
+openh264-sys2 = { version = "0.9", default-features = false }
+yuv = "0.8"
+
+[lints.rust]
+unsafe_code = "deny"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }

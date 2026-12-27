@@ -1,0 +1,86 @@
+# Exemplo de /etc/everydesk-cp/cp.toml. Segredos ficam fora deste arquivo:
+#   DATABASE_URL / DATABASE_RETENTION_URL      URLs do Postgres (com senha)
+#   EVERYDESK_OIDC_CLIENT_SECRET               segredo do cliente OIDC do console
+# Um teste do crate carrega este arquivo, então ele precisa continuar válido.
+
+listen = "0.0.0.0:8443"
+# Emissor dos tokens de conexão e base do redirect OIDC (`<public_url>/console/callback`).
+public_url = "https://cp.example.com"
+# Gerada com `everydesk-cp keygen --out ...` (PKCS#8, modo 0600; o CP recusa permissões abertas).
+signing_key_path = "/etc/everydesk-cp/cp_ed25519.pem"
+# Só pares TCP desta lista podem informar o IP de origem via X-Forwarded-For.
+trusted_proxies = ["127.0.0.1/32", "::1/128"]
+default_policy_profile = "corporate"
+# Validade da política assinada no cache do agente.
+policy_validity_minutes = 15
+# Duração da liberação dinâmica do IP do cliente no firewall do host.
+dynamic_grant_minutes = 5
+host_online_window_secs = 120
+log_format = "json"
+
+# Papel da aplicação, sem UPDATE/DELETE em `events` quando os papéis everydesk_app e
+# everydesk_retention existem antes da migração. Prefira DATABASE_URL a gravar a senha aqui.
+# Com o papel da aplicação restrito, defina também DATABASE_RETENTION_URL (papel everydesk_retention):
+# o CP recusa iniciar se o papel de retenção não puder expurgar e anonimizar.
+database_url = "postgres://everydesk_app@db.example.com/everydesk?sslmode=verify-full"
+database_max_connections = 10
+# O papel da aplicação não tem DDL: aplique as migrações antes com `everydesk-cp migrate`, usando em
+# DATABASE_URL o papel dono do schema. Em instalações de papel único pode ficar `true`.
+run_migrations = false
+
+# Sem esta seção o CP escuta em HTTP e registra aviso: use apenas atrás de proxy reverso com TLS.
+[tls]
+cert_path = "/etc/everydesk-cp/tls/fullchain.pem"
+key_path = "/etc/everydesk-cp/tls/privkey.pem"
+
+[oidc]
+issuer = "https://sso.example.com/realms/everydesk"
+audience = "everydesk-cp"
+client_id = "everydesk-console"
+# Cliente público dos apps EveryDesk (device code/PKCE, sem segredo), publicado em /v1/cp/oidc.
+# No IdP: habilite o Device Authorization Grant e o escopo offline_access para esse cliente.
+# native_client_id = "everydesk-app"
+client_secret_file = "/etc/everydesk-cp/oidc_client_secret"
+scopes = ["openid", "profile"]
+# Keycloak: realm_access.roles · Entra ID: roles
+roles_claim = "realm_access.roles"
+groups_claim = "groups"
+# `mfa` sozinho comprova MFA; os demais métodos só contam junto de outro (ex.: pwd + otp).
+mfa_amr = ["mfa"]
+mfa_second_factors = ["otp", "hwk", "swk", "fido", "sms", "tel", "sc", "face", "fpt", "iris", "retina", "vbm"]
+mfa_acr = []
+mfa_required_roles = ["admin", "operator"]
+jwks_refresh_secs = 600
+allowed_algorithms = ["RS256", "PS256", "ES256", "EdDSA"]
+
+[oidc.role_mapping]
+admin = ["everydesk-admin"]
+operator = ["everydesk-operator"]
+
+[console]
+session_hours = 8
+idle_minutes = 30
+
+# Prazos de retenção (LGPD), ajustáveis à política da empresa.
+[retention]
+events_days = 180
+sessions_days = 180
+ip_truncate_days = 90
+interval_minutes = 60
+
+[rate_limit]
+enroll_max = 10
+enroll_window_secs = 600
+auth_failures_max = 20
+auth_failures_window_secs = 300
+
+# Exporter Prometheus opcional; só aceita endereço de loopback.
+[metrics]
+listen = "127.0.0.1:9464"
+
+# Canal opcional de arquivos já assinados (matriz de homologação e manifestos de atualização),
+# servido em GET /v1/channel. Cada arquivo precisa da assinatura `<nome>.minisig` feita
+# fora do CP; o CP só confere com estas chaves públicas antes de servir e o agente verifica de novo.
+# [channel]
+# dir = "/var/lib/everydesk-cp/channel"
+# trusted_keys = ["RWQ...chave pública minisign em base64..."]

@@ -1,0 +1,16 @@
+[package]
+name = "everydesk-login-notice"
+description = "Faixa de aviso de acesso remoto na tela de login do Plasma Login."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+fontdue = "0.9"
+smithay-client-toolkit = { version = "0.21", default-features = false, features = ["calloop"] }

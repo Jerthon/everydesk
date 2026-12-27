@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=EveryDesk
+Name[pt_BR]=EveryDesk
+GenericName=Remote Desktop
+GenericName[pt_BR]=Área de trabalho remota
+Comment=Access your computers over RDP and let this one be accessed, with the physical screen protected
+Comment[pt_BR]=Acesse seus computadores por RDP e deixe este ser acessado, com a tela física protegida
+Exec=everydesk
+Icon=org.everydesk.EveryDesk
+Terminal=false
+Categories=Network;RemoteAccess;
+Keywords=RDP;remote;desktop;remoto;host;privacy;privacidade;
+StartupWMClass=org.everydesk.EveryDesk

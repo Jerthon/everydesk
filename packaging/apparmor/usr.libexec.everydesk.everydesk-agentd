@@ -1,0 +1,129 @@
+# Perfil AppArmor do everydesk-agentd para KDE Neon (equivalente ao módulo SELinux).
+abi <abi/3.0>,
+
+include <tunables/global>
+
+# attach_disconnected: a unit roda num namespace de montagem próprio (ProtectSystem=, PrivateTmp=), e os
+# sockets criados fora dele (D-Bus do sistema, journald, sd_notify, systemd-creds) chegam ao AppArmor como
+# caminho desconectado. Sem a flag, a conexão dá EACCES e o agente não sobe (T-229).
+profile everydesk-agentd /usr/libexec/everydesk/everydesk-agentd flags=(attach_disconnected) {
+  include <abstractions/base>
+  # Resolução de identidades AD/SSSD via NSS.
+  include <abstractions/nameservice>
+  include <abstractions/dbus-strict>
+
+  # CAP_KILL: último recurso do fail-closed para encerrar o servidor RDP.
+  capability kill,
+  # Ler /proc/<pid>/fd de outros usuários falha por DAC de qualquer forma; negar em silêncio evita
+  # que o próprio agente reporte ED-SEL-001 falso.
+  deny capability dac_override,
+  deny capability dac_read_search,
+  deny capability sys_ptrace,
+
+  network unix stream,
+  network unix dgram,
+  network netlink raw,
+  network inet stream,
+  network inet6 stream,
+  network inet dgram,
+  network inet6 dgram,
+
+  # O servidor RDP (krdpserver, gnome-remote-desktop, xrdp) roda sem confinamento; a restrição a
+  # "só o servidor RDP" é aplicada pelo agente (PID da unit do backend).
+  signal (send) set=(term, kill) peer=unconfined,
+  signal (receive) set=(term, kill, hup, int) peer=unconfined,
+
+  /usr/libexec/everydesk/everydesk-agentd mr,
+
+  /etc/everydesk/ r,
+  /etc/everydesk/** r,
+  owner /var/lib/everydesk/ rw,
+  owner /var/lib/everydesk/** rwk,
+  owner /var/log/everydesk/ rw,
+  owner /var/log/everydesk/** rw,
+  /usr/share/everydesk/** r,
+  # Base do xrdp.ini gerado pelo agente em /var/lib/everydesk/xrdp (o original nunca é escrito).
+  /etc/xrdp/xrdp.ini r,
+
+  # Sondas de ambiente.
+  /etc/os-release r,
+  /usr/lib/os-release r,
+  @{PROC}/ r,
+  # comm identifica o krdpserver no último recurso do fail-closed: sem ele o agente não acha
+  # o processo e dá o servidor por encerrado.
+  @{PROC}/[0-9]*/{stat,status,cmdline,cgroup,loginuid,sessionid,comm} r,
+  @{PROC}/@{pid}/net/{tcp,tcp6,udp,udp6} r,
+  @{PROC}/sys/kernel/{osrelease,hostname} r,
+  @{PROC}/sys/kernel/random/boot_id r,
+  @{sys}/class/drm/ r,
+  @{sys}/devices/**/drm/** r,
+  # O AppArmor vê o caminho depois dos links de /sys/class: o fabricante da GPU fica no dispositivo PCI,
+  # fora de drm/, e a versão do driver no módulo.
+  @{sys}/devices/**/vendor r,
+  @{sys}/module/*/version r,
+  # Interfaces de VPN (WireGuard, tun) na sonda de rede.
+  @{sys}/class/net/ r,
+  @{sys}/devices/**/net/*/{uevent,operstate} r,
+  @{sys}/class/tty/tty0/active r,
+  @{sys}/kernel/security/apparmor/{,**} r,
+  @{sys}/fs/selinux/enforce r,
+  # Sonda de energia: o que o logind faz com a tampa (HandleLidSwitch*), com os drop-ins.
+  /etc/systemd/logind.conf r,
+  /{etc,usr/lib}/systemd/logind.conf.d/{,*.conf} r,
+  # O runtime do Rust dimensiona as threads pela cota de CPU da unit (cgroup v2).
+  @{sys}/fs/cgroup/**/cpu.max r,
+
+  # sd_notify (READY/WATCHDOG) e journald.
+  /run/systemd/notify w,
+  # Socket do gancho pam_everydesk.
+  /run/everydesk/ rw,
+  /run/everydesk/reclaim.sock rw,
+  # Aviso de acesso remoto para a tela de login, escrito por rename.
+  /run/everydesk/login-notice{,.tmp} rw,
+  /run/systemd/journal/socket w,
+  /run/systemd/journal/stdout rw,
+
+  # Versões dos backends instalados vêm de dpkg-query.
+  /usr/bin/dpkg-query ix,
+  /var/lib/dpkg/{,**} r,
+  /etc/dpkg/{,**} r,
+
+  # Perfis do GRD são provisionados com grdctl.
+  /usr/bin/grdctl Cx -> grdctl,
+
+  # Selagem do hash NT (T-193), onde o systemd tem o serviço Varlink de credenciais (256 ou mais novo).
+  /usr/bin/systemd-creds ix,
+  /run/systemd/io.systemd.Credentials rw,
+
+  # API própria no barramento de sistema; a autorização por método é feita via polkit.
+  dbus (bind) bus=system name="org.everydesk.Agent1",
+  dbus (receive) bus=system path="/org/everydesk/Agent1"
+       interface="org.everydesk.Agent1",
+  dbus (receive) bus=system path="/org/everydesk/Agent1"
+       interface="org.freedesktop.DBus.{Introspectable,Properties,Peer}",
+  dbus (send) bus=system path="/org/everydesk/Agent1",
+
+  dbus (send) bus=system path="/org/freedesktop/DBus" interface="org.freedesktop.DBus"
+       member="{RequestName,ReleaseName,GetConnectionCredentials,GetConnectionUnixUser,GetConnectionUnixProcessID}"
+       peer=(name="org.freedesktop.DBus"),
+
+  dbus (send, receive) bus=system peer=(name="org.freedesktop.login1"),
+  dbus (receive) bus=system path="/org/freedesktop/login1{,/**}",
+  dbus (send) bus=system path="/org/freedesktop/PolicyKit1/Authority"
+       interface="org.freedesktop.PolicyKit1.Authority",
+  dbus (send, receive) bus=system path="/org/freedesktop/systemd1{,/**}",
+  dbus (send, receive) bus=system path="/org/fedoraproject/FirewallD1{,/**}",
+  dbus (send, receive) bus=system path="/org/gnome/RemoteDesktop{,/**}",
+  dbus (receive) bus=system interface="org.freedesktop.DBus.Properties",
+
+  profile grdctl flags=(attach_disconnected) {
+    include <abstractions/base>
+    include <abstractions/dbus-strict>
+
+    /usr/bin/grdctl mr,
+    dbus (send, receive) bus=system path="/org/gnome/RemoteDesktop{,/**}",
+  }
+
+  # Ajustes locais do administrador sobrevivem a atualizações do pacote (criado pelo dh_apparmor).
+  include if exists <local/usr.libexec.everydesk.everydesk-agentd>
+}

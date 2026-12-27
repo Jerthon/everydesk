@@ -1,0 +1,21 @@
+# Trecho do config.yaml do Headscale (servidor self-hosted compatível com Tailscale).
+# O login dos dispositivos passa pelo IdP corporativo (OIDC), onde o MFA é exigido. O segredo do
+# cliente OIDC fica em arquivo do servidor, nunca neste YAML nem no repositório.
+
+server_url: https://headscale.exemplo.com.br
+prefixes:
+  # Faixa CGNAT padrão; o agente EveryDesk já trata 100.64.0.0/10 como origem de VPN.
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+
+oidc:
+  only_start_if_oidc_is_available: true
+  issuer: https://sso.exemplo.com.br/realms/corp
+  client_id: headscale
+  client_secret_path: /etc/headscale/oidc_client_secret
+  scope: ["openid", "profile", "email", "groups"]
+  # Só quem está no grupo entra na tailnet; o IdP aplica MFA a esse fluxo.
+  allowed_groups:
+    - acesso-remoto
+  # Revalida o login periodicamente: conta desligada no IdP perde a VPN.
+  expiry: 720h

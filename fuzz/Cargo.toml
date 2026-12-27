@@ -1,0 +1,115 @@
+# Alvos cargo-fuzz dos parsers próprios (T-413). Workspace separado do raiz: exige nightly e
+# sanitizers. Rodar: `cargo +nightly fuzz run <alvo> -a -- -max_total_time=60`.
+[package]
+name = "everydesk-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+license = "MIT"
+
+[package.metadata]
+cargo-fuzz = true
+
+[workspace]
+members = ["."]
+
+[dependencies]
+arbitrary = { version = "1.5.0", features = ["derive"] }
+everydesk-backend-krdp = { path = "../crates/everydesk-backend-krdp" }
+everydesk-core = { path = "../crates/everydesk-core" }
+everydesk-cp = { path = "../crates/everydesk-cp" }
+everydesk-probe = { path = "../crates/everydesk-probe" }
+everydesk-update = { path = "../crates/everydesk-update", default-features = false }
+http = "1.5.0"
+libfuzzer-sys = "0.4.13"
+minisign = "0.10.0"
+semver = "1.0.28"
+serde_json = "1"
+toml = "1"
+
+[profile.release]
+debug = 1
+
+[[bin]]
+name = "matrix"
+path = "fuzz_targets/matrix.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "matrix_signature"
+path = "fuzz_targets/matrix_signature.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "policy"
+path = "fuzz_targets/policy.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "profile"
+path = "fuzz_targets/profile.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "dbus_payloads"
+path = "fuzz_targets/dbus_payloads.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "cp_api"
+path = "fuzz_targets/cp_api.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "edv1"
+path = "fuzz_targets/edv1.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "sse"
+path = "fuzz_targets/sse.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "identity"
+path = "fuzz_targets/identity.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "krdp_ini"
+path = "fuzz_targets/krdp_ini.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "proc_net_tcp"
+path = "fuzz_targets/proc_net_tcp.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "update_manifest"
+path = "fuzz_targets/update_manifest.rs"
+test = false
+doc = false
+bench = false

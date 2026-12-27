@@ -1,0 +1,61 @@
+[package]
+name = "everydesk-agentd"
+description = "Agente de sistema do host Linux (D-Bus org.everydesk.Agent1)."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+anyhow.workspace = true
+async-trait.workspace = true
+base64 = "0.22"
+ed25519-dalek = { version = "3", features = ["pkcs8", "pem"] }
+everydesk-audit.workspace = true
+everydesk-backend-grd.workspace = true
+everydesk-backend-krdp.workspace = true
+everydesk-backend-rdpd.workspace = true
+everydesk-backend-xrdp.workspace = true
+everydesk-broker.workspace = true
+everydesk-core.workspace = true
+# Conferência NTLMv2 do NLA do servidor próprio (T-193): a mesma conta do modo de teste do servidor.
+everydesk-pam-client.workspace = true
+# Conferência do ticket Kerberos do NLA do servidor próprio com a keytab do TERMSRV (T-191).
+everydesk-kerberos.workspace = true
+everydesk-probe.workspace = true
+everydesk-update = { workspace = true, features = ["net"] }
+futures-util.workspace = true
+getrandom = "0.4.3"
+hex.workspace = true
+# Fuso do sistema para o "desde" do aviso de login, sem `unsafe` num processo com várias threads.
+jiff = { version = "1.0", default-features = false, features = ["std", "tz-system", "tzdb-zoneinfo"] }
+metrics = "0.24.6"
+metrics-exporter-prometheus = { version = "0.18.3", default-features = false, features = ["http-listener"] }
+nix.workspace = true
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls-no-provider", "json", "stream"] }
+rustls = { version = "0.23.46", default-features = false, features = ["ring", "std", "tls12", "logging"] }
+sd-notify.workspace = true
+serde.workspace = true
+serde_jcs = "0.4.0"
+serde_json.workspace = true
+sha2.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+toml.workspace = true
+tracing.workspace = true
+tracing-journald.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
+zbus.workspace = true
+zeroize = "1.8"
+
+[dev-dependencies]
+everydesk-kerberos = { workspace = true, features = ["testing"] }
+minisign.workspace = true
+tempfile.workspace = true
+tokio = { workspace = true, features = ["test-util"] }

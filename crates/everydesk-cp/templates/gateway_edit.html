@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block heading %}
+  <a class="eyebrow" href="/console/gateways">{% include "icons/chevron-left.svg" %}{{ t.nav_gateways() }}</a>
+  <h1>{{ name }}</h1>
+{%- endblock %}
+{% block content %}
+{%- if saved %}
+<div class="notice ok" role="status">{% include "icons/check-circle.svg" %}<div class="notice-body"><p>{{ t.gw_saved() }}</p></div></div>
+{%- endif %}
+{%- if let Some(e) = error %}
+<div class="notice bad" role="alert">{% include "icons/alert-octagon.svg" %}<div class="notice-body"><p>{{ e }}</p></div></div>
+{%- endif %}
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.gw_details() }}</h2></header>
+  <div class="panel-body">
+    <dl class="facts">
+      <div><dt>{{ t.col_id() }}</dt><dd><code>{{ id }}</code></dd></div>
+      <div><dt>{{ t.col_address() }}</dt><dd><code>{{ host }}:{{ port }}</code></dd></div>
+      <div><dt>{{ t.col_pinned_cert() }}</dt><dd>{% if cert_display.is_empty() %}<span class="muted">{{ t.cert_ca_chain() }}</span>{% else %}<code class="fp">{% for c in cert_display %}<span>{{ c }}</span>{% if !loop.last %}<wbr>{% endif %}{% endfor %}</code>{% endif %}</dd></div>
+    </dl>
+  </div>
+  {%- if layout.is_admin %}
+  <form method="post" action="/console/gateways/{{ id }}" class="panel-section">
+    <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+    <h3>{{ t.gw_edit() }}</h3>
+    <div class="form-grid">
+      <label class="field"><span class="field-label">{{ t.col_name() }}</span><input type="text" name="name" maxlength="100" required value="{{ name }}" autocomplete="off"></label>
+      <label class="field"><span class="field-label">{{ t.gw_host() }}</span><input type="text" name="host" maxlength="253" required value="{{ host }}" autocomplete="off" spellcheck="false"></label>
+      <label class="field"><span class="field-label">{{ t.gw_port() }}</span><input type="number" name="port" min="1" max="65535" value="{{ port }}"></label>
+      <label class="field"><span class="field-label">{{ t.col_transport() }}</span>
+        <select name="transport">
+          {%- for (value, label) in transports %}
+          <option value="{{ value }}"{% if value == &transport %} selected{% endif %}>{{ label }}</option>
+          {%- endfor %}
+        </select>
+      </label>
+      <label class="field"><span class="field-label">{{ t.col_route() }}</span>
+        <select name="route">
+          {%- for (value, label) in routes %}
+          <option value="{{ value }}"{% if value == &route %} selected{% endif %}>{{ label }}</option>
+          {%- endfor %}
+        </select>
+      </label>
+      <label class="field span-all"><span class="field-label">{{ t.gw_cert() }}</span><input type="text" name="cert_sha256" class="mono" maxlength="95" value="{{ cert }}" autocomplete="off" spellcheck="false"><span class="hint">{{ t.gw_cert_hint() }}</span></label>
+      <div class="form-actions"><button type="submit">{{ t.action_save() }}</button></div>
+    </div>
+  </form>
+  {%- endif %}
+</section>
+
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.gw_assigned_hosts() }}</h2></header>
+  <div class="panel-body">
+  {%- if hosts.is_empty() %}
+    <p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.gw_no_hosts() }}</span></p>
+  {%- else %}
+    <ul class="link-list">
+    {%- for h in hosts %}
+      <li><a href="/console/hosts/{{ h.id }}">{{ h.name }}</a> <span class="badge {{ h.status_css }}">{{ h.status }}</span></li>
+    {%- endfor %}
+    </ul>
+  {%- endif %}
+  </div>
+</section>
+
+{%- if layout.is_admin && hosts.is_empty() %}
+<section class="panel danger-zone">
+  <header class="panel-head"><h2>{{ t.gw_delete_title() }}</h2><p class="panel-note">{{ t.gw_delete_note() }}</p></header>
+  <div class="panel-body">
+    <form method="post" action="/console/gateways/{{ id }}/delete">
+      <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+      <button type="submit" class="danger solid">{{ t.gw_delete_action() }}</button>
+    </form>
+  </div>
+</section>
+{%- endif %}
+{% endblock %}

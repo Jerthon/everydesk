@@ -1,0 +1,50 @@
+[package]
+name = "everydesk-ffi"
+description = "Superfície FFI do núcleo do cliente para a UI."
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[lib]
+# `cdylib` carregada pelo app Flutter (dart:ffi) e pelos runners nativos; `rlib` para os testes.
+crate-type = ["rlib", "cdylib"]
+
+[features]
+default = []
+# Motor do produto (ADR-002); com os dois compilados, o FreeRDP é o padrão.
+freerdp = ["everydesk-client-core/freerdp"]
+ironrdp = ["everydesk-client-core/ironrdp"]
+
+[dependencies]
+everydesk-client-core = { path = "../everydesk-client-core" }
+everydesk-core.workspace = true
+everydesk-ssh = { path = "../everydesk-ssh" }
+async-trait.workspace = true
+base64 = "0.22"
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+uuid.workspace = true
+zeroize = "1.8"
+
+# Bandeja do app (StatusNotifierItem); no Windows e no Android não há.
+[target.'cfg(target_os = "linux")'.dependencies]
+ksni = "0.4"
+
+# Ponte com o Android (Keystore do cofre e verificador TLS da plataforma); as versões são as que o
+# `reqwest` já traz.
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.22"
+rustls-platform-verifier = "0.7"
+
+[dev-dependencies]
+everydesk-rdp = { path = "../everydesk-rdp", features = ["fake"] }
+tempfile.workspace = true

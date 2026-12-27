@@ -1,0 +1,79 @@
+# Matriz de homologação do EveryDesk (ADR-021, SPEC §6.4 e §14.7).
+#
+# Só esta matriz libera modos P0. Uma entrada PASS exige pacote de evidências assinado (PoC G/H/E,
+# 50 ciclos) e revisão de engenharia + segurança. Ausência de entrada = não homologado (ED-PRIV-001).
+# A primeira entrada que casa com o ambiente vale; a ordem do arquivo faz parte do contrato.
+#
+# Distribuição: o agente só carrega este arquivo acompanhado de `matrix.toml.minisig` assinado por uma
+# chave confiável (embutida no build oficial ou em /etc/everydesk/matrix-keys.d/*.pub). Para laboratório:
+#   minisign -G -p everydesk-lab.pub -s everydesk-lab.key
+#   minisign -S -s everydesk-lab.key -m matrix.toml -t "serial=1"
+# A série no comentário confiável (SPEC §13.2) só pode crescer: o canal ignora série igual ou menor.
+# Nunca versione chaves secretas neste repositório.
+
+schema_version = 1
+
+# KRdp 6.7 não tem o modo Exclusive/Unattended (introduzido no Plasma 6.8, PRD §2 fato 8):
+# sem ele a console física continua exibindo a sessão. Combinação do host de desenvolvimento.
+[[entry]]
+id = "fedora-44-kde-6.7-krdp"
+distro = { id = "fedora", version = "44" }
+desktop = "KDE"
+compositor = { name = "kwin_wayland", version = ">=6.7, <6.8" }
+backend = { id = "krdp", version = ">=6.7, <6.8" }
+evidence = "PRD v1.2 §2 (fato 8) e §5.3; ambiente detectado por `everydeskctl probe` em 2026-11-22"
+
+[entry.results]
+PRIVATE_EXISTING = "UNSUPPORTED"
+SHARED_ASSISTANCE_IN_PLACE = "UNSUPPORTED"
+
+# GRD stock: Desktop Sharing espelha a console e o bloqueio pode interromper o RDP (PRD §5.3, [S36]).
+# PRIVATE_EXISTING no GNOME depende do gate T-016 (handoff Mutter/GDM/GRD homologado).
+[[entry]]
+id = "fedora-gnome-grd-stock"
+distro = { id = "fedora", version = ">=44" }
+desktop = "GNOME"
+compositor = { name = "gnome-shell", version = "*" }
+backend = { id = "grd", version = ">=46" }
+evidence = "PRD v1.2 §5.3 e §10.1; [S4] [S36]"
+
+[entry.results]
+PRIVATE_EXISTING = "UNSUPPORTED"
+SHARED_ASSISTANCE_IN_PLACE = "UNSUPPORTED"
+
+# KRdp 6.8: `ExclusiveMode` no krdpserverrc troca o seat0 para o greeter via
+# org.freedesktop.DisplayManager.Seat.SwitchToGreeter, cria telas virtuais para o remoto e chama Lock/Unlock
+# na própria sessão logind. O GDM não implementa essa interface (só org.gnome.DisplayManager), então a
+# cortina não acontece com GDM.
+[[entry]]
+id = "fedora-44-kde-6.8-krdp-gdm"
+distro = { id = "fedora", version = "44" }
+desktop = "KDE"
+compositor = { name = "kwin_wayland", version = ">=6.8, <6.9" }
+backend = { id = "krdp", version = ">=6.8, <6.9" }
+display_manager = { name = "gdm", version = "*" }
+evidence = "krdpserver 6.8.3 usa SwitchToGreeter (org.freedesktop.DisplayManager); GDM expõe apenas org.gnome.DisplayManager"
+
+[entry.results]
+PRIVATE_EXISTING = "UNSUPPORTED"
+SHARED_ASSISTANCE_IN_PLACE = "UNSUPPORTED"
+
+# Plasma Login Manager (padrão do Fedora 44 KDE, unit plasmalogin.service, PAM plasmalogin*) e SDDM
+# implementam SwitchToGreeter. Laboratório virtual (2026-11-24, VM Fedora 44 KDE 6.8.3): com uma conexão
+# NLA, seat0 passou para o greeter `plasmalogin` (classe greeter) e a sessão do titular ficou inativa e
+# desbloqueada; ao desconectar, ela ficou bloqueada com o seat ainda no greeter. VM não substitui o
+# laboratório físico (GPU, monitores e áudio reais, PoC G-KDE T-015/T-161): sem resultado para
+# PRIVATE_EXISTING a combinação fica não homologada (ED-PRIV-001) e só o modo laboratório a testa.
+# O compartilhamento reinicia o servidor (ExclusiveMode=false), então nunca é "no lugar".
+[[entry]]
+id = "fedora-44-kde-6.8-krdp"
+distro = { id = "fedora", version = "44" }
+desktop = "KDE"
+compositor = { name = "kwin_wayland", version = ">=6.8, <6.9" }
+backend = { id = "krdp", version = ">=6.8, <6.9" }
+display_manager = { name = "plasmalogin|sddm", version = "*" }
+curtain_mechanism = "SeatSwitch"
+evidence = "krdpserver 6.8.3: kcfg ExclusiveMode, SwitchToGreeter e Lock/Unlock do logind; VM Fedora 44 KDE com plasmalogin (2026-11-24); aguardando PoC G-KDE física"
+
+[entry.results]
+SHARED_ASSISTANCE_IN_PLACE = "UNSUPPORTED"

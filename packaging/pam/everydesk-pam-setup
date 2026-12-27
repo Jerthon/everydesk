@@ -1,0 +1,101 @@
+#!/bin/sh
+# Liga o gancho pam_everydesk (retomada presencial) às pilhas do greeter e da tela de
+# bloqueio, e só a elas: numa pilha comum (system-auth, common-auth) um sudo dentro da sessão remota
+# encerraria o próprio acesso remoto. No passwd entra só a fase password, que não faz retomada: ela
+# entrega ao agente o hash NT da senha nova (servidor próprio, SPEC §6.18).
+# Chamado pelos scriptlets do pacote.
+# Uso: everydesk-pam-setup install | remove
+set -eu
+
+SERVICES="plasmalogin sddm kde gdm-password"
+PASSWORD_SERVICES="passwd"
+TAG="# everydesk: retomada presencial (pam_everydesk)"
+PASSWORD_TAG="# everydesk: hash NT da senha nova (pam_everydesk)"
+MANAGED="# everydesk: cópia gerenciada"
+
+# As duas fases são necessárias: ao devolver a sessão já aberta, o Plasma Login passa só pela fase
+# account. O "-" evita erro no log se o módulo sumir antes da linha.
+hook_lines() {
+    printf '%s\n' "$TAG" "-auth optional pam_everydesk.so" "-account optional pam_everydesk.so"
+}
+
+# No fim da pilha: o módulo precisa rodar depois de quem grava a senha nova.
+password_lines() {
+    printf '%s\n' "$PASSWORD_TAG" "-password optional pam_everydesk.so"
+}
+
+relabel() {
+    command -v restorecon >/dev/null 2>&1 && restorecon "$1" 2>/dev/null || :
+}
+
+# Pilha do fornecedor em /usr/lib/pam.d sem cópia em /etc: a cópia gerenciada é refeita a cada
+# mudança do original (gatilho do pacote), para nunca congelar uma pilha antiga.
+write_managed() {
+    vendor=$1 target=$2 lines=$3
+    [ -s "$vendor" ] || return 0
+    tmp=$(mktemp "$target.everydesk.XXXXXX")
+    {
+        echo "$MANAGED de $vendor: refeita quando ela muda e apagada na desinstalação"
+        cat "$vendor"
+        $lines
+    } >"$tmp"
+    chmod 0644 "$tmp"
+    mv -f "$tmp" "$target"
+    relabel "$target"
+}
+
+install_service() {
+    svc=$1 lines=$2
+    vendor=/usr/lib/pam.d/$svc
+    target=/etc/pam.d/$svc
+    if [ -f "$target" ] && head -n 1 "$target" | grep -qF "$MANAGED"; then
+        if [ -f "$vendor" ]; then
+            write_managed "$vendor" "$target" "$lines"
+        else
+            rm -f "$target"
+        fi
+    elif [ -f "$target" ]; then
+        # Arquivo da distribuição ou do administrador: acrescenta uma vez, sem duplicar linhas
+        # postas à mão.
+        if ! grep -q 'pam_everydesk\.so' "$target"; then
+            $lines >>"$target"
+            relabel "$target"
+        fi
+    elif [ -f "$vendor" ]; then
+        write_managed "$vendor" "$target" "$lines"
+    fi
+}
+
+install_hook() {
+    for svc in $SERVICES; do
+        install_service "$svc" hook_lines
+    done
+    for svc in $PASSWORD_SERVICES; do
+        install_service "$svc" password_lines
+    done
+}
+
+remove_hook() {
+    for svc in $SERVICES $PASSWORD_SERVICES; do
+        target=/etc/pam.d/$svc
+        [ -f "$target" ] || continue
+        if head -n 1 "$target" | grep -qF "$MANAGED"; then
+            rm -f "$target"
+        else
+            sed -i -e "/^$TAG\$/d" -e "/^$PASSWORD_TAG\$/d" \
+                -e '/^-auth optional pam_everydesk\.so$/d' \
+                -e '/^-account optional pam_everydesk\.so$/d' \
+                -e '/^-password optional pam_everydesk\.so$/d' "$target"
+            relabel "$target"
+        fi
+    done
+}
+
+case ${1:-} in
+    install) install_hook ;;
+    remove) remove_hook ;;
+    *)
+        echo "uso: $0 install|remove" >&2
+        exit 2
+        ;;
+esac

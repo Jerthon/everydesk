@@ -1,0 +1,36 @@
+[package]
+name = "canary-apps"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "ed-canary-state"
+path = "src/bin/ed-canary-state.rs"
+
+[[bin]]
+name = "ed-canary-visual"
+path = "src/bin/ed-canary-visual.rs"
+
+[[bin]]
+name = "ed-canary-input"
+path = "src/bin/ed-canary-input.rs"
+
+[dependencies]
+anyhow.workspace = true
+canary-pattern.workspace = true
+clap.workspace = true
+hex.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+softbuffer.workspace = true
+winit.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

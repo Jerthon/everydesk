@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block heading %}
+  <a class="eyebrow" href="/console/policies">{% include "icons/chevron-left.svg" %}{{ t.nav_policies() }}</a>
+  <h1>{{ t.pol_new_title() }}</h1>
+{%- endblock %}
+{% block subtitle %}
+  <p class="subtitle">{{ t.pol_new_note() }}</p>
+{%- endblock %}
+{% block content %}
+<div class="form-page">
+{%- if let Some(e) = error %}
+<div class="notice bad" role="alert">{% include "icons/alert-octagon.svg" %}<div class="notice-body"><p>{{ e }}</p></div></div>
+{%- endif %}
+<section class="panel">
+  <form method="post" action="/console/policies" class="panel-body form-grid">
+    <input type="hidden" name="csrf_token" value="{{ layout.csrf_token }}">
+    <label class="field"><span class="field-label">{{ t.col_name() }}</span><input type="text" name="name" required maxlength="100" value="{{ name }}" autocomplete="off"{% if error.is_none() %} autofocus{% endif %}></label>
+    <label class="field"><span class="field-label">{{ t.col_profile() }}</span>
+      <select name="profile">
+        <option value="corporate">{{ t.profile_corporate() }}</option>
+        <option value="personal"{% if personal %} selected{% endif %}>{{ t.profile_personal() }}</option>
+      </select>
+      <span class="hint">{{ t.pol_profile_hint() }}</span>
+    </label>
+    <div class="form-actions"><button type="submit">{{ t.pol_create() }}</button><a class="button secondary" href="/console/policies">{{ t.action_cancel() }}</a></div>
+  </form>
+</section>
+</div>
+{% endblock %}

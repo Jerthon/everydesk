@@ -1,0 +1,52 @@
+# Cadeia de suprimentos do servidor RDP próprio (workspace separado, SPEC §6.18), no formato do
+# cargo-deny 0.22: a política do workspace principal, com as exceções deste grafo.
+
+[graph]
+all-features = true
+
+[advisories]
+yanked = "deny"
+unmaintained = "workspace"
+unsound = "all"
+unused-ignored-advisory = "deny"
+# Todas pela família antiga do IronRDP que o ironrdp-server 0.13 exige (Q12): sspi 0.21 → winscard 0.3
+# → iso7816 0.1 → heapless 0.7, e picky 7.0.0-rc.25 → rsa 0.10.0-rc.18. O servidor só aceita NLA com
+# NTLM sobre o hash NT; os ramos de smartcard, PKINIT e chave privada RSA não são alcançados, e o TLS
+# usa o rustls com o ring. Caem com o ironrdp-server da família nova. Decisão técnica de 2026-12-03.
+ignore = [
+    { id = "RUSTSEC-2026-0620", expiry = "2027-02-28", reason = "curve25519-dalek 5.0.0-rc.1, versão exata exigida pelo picky 7.0.0-rc.25 (sspi 0.21). O erro é só do backend AVX-512, que nesta versão exige --cfg curve25519_dalek_backend=\"unstable_avx512\" e o compilador nightly; os pacotes saem com o Rust estável e sem esse cfg." },
+    { id = "RUSTSEC-2023-0071", expiry = "2027-02-28", reason = "rsa 0.10.0-rc.18 via picky 7.0.0-rc.25 (sspi 0.21): o servidor não decifra nem assina com RSA por este crate; o CredSSP só lê a chave pública do TLS." },
+    { id = "RUSTSEC-2026-0574", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+    { id = "RUSTSEC-2026-0575", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+    { id = "RUSTSEC-2026-0576", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+    { id = "RUSTSEC-2026-0577", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+    { id = "RUSTSEC-2026-0578", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+    { id = "RUSTSEC-2026-0579", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+    { id = "RUSTSEC-2026-0580", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+    { id = "RUSTSEC-2026-0581", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+    { id = "RUSTSEC-2026-0582", expiry = "2027-02-28", reason = "heapless 0.7 via iso7816 0.1 <- winscard 0.3 <- sspi 0.21: código de smartcard que o NLA com NTLM não alcança." },
+]
+
+[licenses]
+# Tudo o que não está em `allow` é negado; nada copyleft.
+allow = ["Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "ISC", "MIT", "Unicode-3.0"]
+exceptions = [
+    # Só no build (system-deps → cfg-expr, para achar o libpipewire): não vai para o binário.
+    { crate = "target-lexicon", allow = ["Apache-2.0 WITH LLVM-exception"] },
+]
+confidence-threshold = 0.9
+
+[licenses.private]
+ignore = true
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+highlight = "all"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

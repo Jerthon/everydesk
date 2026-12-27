@@ -1,0 +1,4 @@
+# Usuário dedicado do everydesk-agentd (ADR-024); as regras polkit concedem privilégios
+# somente a ele.
+#Type Name      ID  GECOS                            Home directory      Shell
+u     everydesk -   "EveryDesk — agente do host"     /var/lib/everydesk  -

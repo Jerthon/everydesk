@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc cdcc0222a9900564eaa2465e525cc0bbedb80e8f084c5caae426729a35cd2558 # shrinks to start_locked = false, steps = [(AgentRestarted { persisted: Some(LocalReclaim), transport: None }, Context { private_existing_supported: false, shared_in_place_supported: false, allow_takeover_unlocked: false, physical_share_allowed: false, share_max_secs: 1, handoff_timeout_secs: 15, inhibit_sleep: false, target_active_on_seat: false, target_locked: false })]

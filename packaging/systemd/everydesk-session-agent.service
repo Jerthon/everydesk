@@ -1,0 +1,25 @@
+[Unit]
+Description=EveryDesk — agente da sessão gráfica
+PartOf=graphical-session.target
+After=graphical-session.target
+# Fora de uma sessão gráfica não há backend por usuário nem áudio a rotear.
+Requisite=graphical-session.target
+
+[Service]
+Type=exec
+ExecStart=/usr/libexec/everydesk/everydesk-session-agent
+Restart=on-failure
+RestartSec=2s
+
+NoNewPrivileges=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictNamespaces=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=graphical-session.target

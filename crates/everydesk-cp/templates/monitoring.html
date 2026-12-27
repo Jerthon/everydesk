@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block actions %}
+  <div class="page-actions"><span class="chip live"><span class="chip-dot" aria-hidden="true"></span>{{ t.mon_live_note() }}</span></div>
+{%- endblock %}
+{% block content %}
+<section class="kpis five" aria-label="{{ t.summary() }}">
+  <div class="kpi">
+    <div class="kpi-top"><span class="kpi-label">{{ t.dash_hosts_online() }}</span><span class="kpi-icon">{% include "icons/hosts.svg" %}</span></div>
+    <p class="kpi-value">{{ summary.online }}<span class="kpi-of"> / {{ summary.total }}</span></p>
+    <div class="kpi-foot"><p class="kpi-note">{{ hosts_note }}</p></div>
+  </div>
+  <div class="kpi{% if summary.degraded > 0 %} alert-warn{% endif %}">
+    <div class="kpi-top"><span class="kpi-label">{{ t.mon_degraded() }}</span><span class="kpi-icon">{% include "icons/monitoring.svg" %}</span></div>
+    <p class="kpi-value">{{ summary.degraded }}</p>
+    <div class="kpi-foot"><p class="kpi-note">{{ t.mon_degraded_note() }}</p></div>
+  </div>
+  <div class="kpi{% if summary.fail_closed > 0 %} alert-bad{% endif %}">
+    <div class="kpi-top"><span class="kpi-label">{{ t.mon_fail_closed() }}</span><span class="kpi-icon">{% include "icons/lock.svg" %}</span></div>
+    <p class="kpi-value">{{ summary.fail_closed }}</p>
+    <div class="kpi-foot"><p class="kpi-note">{{ t.mon_fail_closed_note() }}</p></div>
+  </div>
+  <div class="kpi{% if summary.cert_alerts > 0 %} alert-bad{% endif %}">
+    <div class="kpi-top"><span class="kpi-label">{{ t.mon_cert_alerts() }}</span><span class="kpi-icon">{% include "icons/certificates.svg" %}</span></div>
+    <p class="kpi-value">{{ summary.cert_alerts }}</p>
+    <div class="kpi-foot"><p class="kpi-note">{% if summary.cert_alerts > 0 %}<a href="/console/certificates">{{ t.mon_review_certs() }}</a>{% else %}{{ t.mon_cert_alerts_note() }}{% endif %}</p></div>
+  </div>
+  <div class="kpi{% if summary.divergent > 0 %} alert-warn{% endif %}">
+    <div class="kpi-top"><span class="kpi-label">{{ t.mon_matrix_divergent() }}</span><span class="kpi-icon">{% include "icons/dashboard.svg" %}</span></div>
+    <p class="kpi-value">{{ summary.divergent }}</p>
+    <div class="kpi-foot"><p class="kpi-note">{{ t.mon_matrix_divergent_note() }}</p></div>
+  </div>
+</section>
+
+<section class="panel">
+  <header class="panel-head">
+    <h2>{{ t.nav_hosts() }}</h2>
+    <span class="panel-meta">{{ t.count_hosts(summary.total) }}</span>
+    <p class="panel-note">{{ t.mon_hosts_note() }}</p>
+  </header>
+  <div class="panel-body">
+    <div class="notice {{ matrix_css }}">{% if matrix_css == "ok" %}{% include "icons/check-circle.svg" %}{% else if matrix_css == "muted" %}{% include "icons/info.svg" %}{% else %}{% include "icons/alert-triangle.svg" %}{% endif %}<div class="notice-body"><p>{{ matrix_status }}</p></div></div>
+  </div>
+  <div class="table-wrap tall">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_host() }}</th><th scope="col">{{ t.mon_col_heartbeat() }}</th><th scope="col">{{ t.col_health() }}</th><th scope="col">{{ t.mon_col_environment() }}</th><th scope="col">{{ t.mon_col_backends() }}</th><th scope="col">{{ t.col_private_session() }}</th><th scope="col">{{ t.col_live_sessions() }}</th><th scope="col">{{ t.col_certificates() }}</th></tr></thead>
+    <tbody id="monitoring-rows" hx-get="/console/monitoring/hosts" hx-trigger="every 15s" hx-swap="innerHTML" aria-live="polite">
+    {% include "monitoring_rows.html" %}
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<div class="grid wide-first">
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.mon_inventory_title() }}</h2></header>
+  {%- if inventory.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.dash_no_active_hosts() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.mon_col_combination() }}</th><th scope="col">PRIVATE_EXISTING</th><th scope="col" class="num">{{ t.col_hosts() }}</th></tr></thead>
+    <tbody>
+    {%- for i in inventory %}
+    <tr><td>{{ i.combination }}</td><td><code>{{ i.private_existing }}</code></td><td class="num">{{ i.hosts }}</td></tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+</section>
+<section class="panel">
+  <header class="panel-head"><h2>{{ t.mon_versions_title() }}</h2></header>
+  {%- if versions.is_empty() %}
+  <div class="panel-body"><p class="empty">{% include "icons/inbox.svg" %}<span>{{ t.dash_no_active_hosts() }}</span></p></div>
+  {%- else %}
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th scope="col">{{ t.col_version() }}</th><th scope="col" class="num">{{ t.col_hosts() }}</th></tr></thead>
+    <tbody>
+    {%- for v in versions %}
+    <tr><td><code>{{ v.version }}</code></td><td class="num">{{ v.hosts }}</td></tr>
+    {%- endfor %}
+    </tbody>
+  </table>
+  </div>
+  {%- endif %}
+</section>
+</div>
+{% endblock %}

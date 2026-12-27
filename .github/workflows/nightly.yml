@@ -1,0 +1,180 @@
+# Suítes noturnas sem bancada física (T-412, T-413): fuzzing dos parsers próprios,
+# harnesses de fuzzing do FreeRDP na versão fixada e verificação de build reprodutível.
+name: Noturno
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: Segundos de fuzzing por alvo
+        required: true
+        type: number
+        default: 600
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  FUZZ_SECONDS: ${{ inputs.seconds || '600' }}
+  # Nightly fixado: sanitizers e cargo-fuzz mudam entre nightlies; atualizar de propósito.
+  NIGHTLY: nightly-2026-11-22
+  # FreeRDP 3.34.1 (tag), por commit: tag é móvel, commit não.
+  FREERDP_COMMIT: fe1886e0d4a32b2570d7546c27cf47fb2b58973a
+
+jobs:
+  cargo-fuzz:
+    name: cargo-fuzz (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        target:
+          - matrix
+          - matrix_signature
+          - policy
+          - profile
+          - dbus_payloads
+          - cp_api
+          - edv1
+          - sse
+          - identity
+          - krdp_ini
+          - proc_net_tcp
+          - update_manifest
+        include:
+          # Servidor próprio (T-195): workspace de fuzzing à parte, com as cópias do IronRDP.
+          - { target: acceptor, dir: crates/everydesk-rdpd/fuzz }
+          - { target: credssp, dir: crates/everydesk-rdpd/fuzz }
+          - { target: failure_limit, dir: crates/everydesk-rdpd/fuzz }
+          - { target: rdp_input, dir: crates/everydesk-rdpd/fuzz }
+          - { target: clipboard_text, dir: crates/everydesk-rdpd/fuzz }
+          - { target: canvas, dir: crates/everydesk-rdpd/fuzz }
+    env:
+      FUZZ_DIR: ${{ matrix.dir || 'fuzz' }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Dependências nativas (libdbus-sys)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev
+      - name: Nightly e cargo-fuzz
+        run: |
+          rustup toolchain install "$NIGHTLY" --profile minimal
+          cargo +"$NIGHTLY" install cargo-fuzz --version 0.13.2 --locked
+      - name: Fuzzing com asserções de debug e checagem de overflow
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          [[ "$FUZZ_SECONDS" =~ ^[0-9]+$ ]] || { echo "::error::seconds inválido"; exit 1; }
+          cargo +"$NIGHTLY" fuzz run --fuzz-dir "$FUZZ_DIR" "$TARGET" -a -- \
+            -max_total_time="$FUZZ_SECONDS" -rss_limit_mb=4096 -print_final_stats=1
+      - name: Entradas que quebraram (reproduzir com `cargo fuzz run <alvo> <arquivo>`)
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-crash-${{ matrix.target }}
+          path: ${{ env.FUZZ_DIR }}/artifacts/${{ matrix.target }}/
+          retention-days: 30
+
+  freerdp-fuzzers:
+    name: Harnesses de fuzzing do FreeRDP (versão fixada)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Dependências de build
+        run: >-
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends
+          clang lld cmake ninja-build pkg-config git libssl-dev zlib1g-dev libkrb5-dev libcjson-dev
+          libicu-dev libusb-1.0-0-dev
+      # Clone por commit em vez de action de terceiros: o código do FreeRDP só é compilado e
+      # executado dentro deste job, sem credenciais.
+      - name: FreeRDP no commit fixado
+        run: |
+          git init freerdp
+          git -C freerdp fetch --depth 1 https://github.com/FreeRDP/FreeRDP.git "$FREERDP_COMMIT"
+          git -C freerdp checkout --detach FETCH_HEAD
+      - name: Configurar com o preset do oss-fuzz, sanitizer de endereço e libFuzzer
+        run: >-
+          CC=clang CXX=clang++ cmake -S freerdp -B build -G Ninja
+          -C freerdp/ci/cmake-preloads/config-oss-fuzz.cmake
+          -DOSS_FUZZ=OFF -DBUILD_FUZZERS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DCMAKE_C_FLAGS="-Wno-pre-c23-compat -fsanitize=address -fno-omit-frame-pointer"
+          -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address"
+      - run: cmake --build build --target fuzzers
+      - name: Rodar cada harness
+        run: |
+          set -euo pipefail
+          # Valor vem de disparo manual: expansão aritmética com texto arbitrário executaria comandos.
+          [[ "$FUZZ_SECONDS" =~ ^[0-9]+$ ]] || { echo "::error::seconds inválido"; exit 1; }
+          mkdir -p crashes
+          status=0
+          per=$(( FUZZ_SECONDS / 6 ))
+          for fuzzer in $(find build -type f -perm -u+x -name 'TestFuzz*' | sort); do
+            name=$(basename "$fuzzer")
+            echo "::group::$name"
+            "$fuzzer" -max_total_time="$per" -rss_limit_mb=4096 -artifact_prefix="crashes/$name-" || status=1
+            echo "::endgroup::"
+          done
+          exit "$status"
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: freerdp-fuzz-crashes
+          path: crashes/
+          retention-days: 30
+
+  reproducible:
+    name: Build reprodutível (dois diretórios, mesmos binários)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: a
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: b
+          persist-credentials: false
+      - name: Dependências nativas (keyring → libdbus-sys, sqlx → sqlite)
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev libsqlite3-dev
+      - name: Compilar duas vezes em caminhos diferentes
+        run: |
+          set -euo pipefail
+          SOURCE_DATE_EPOCH=$(git -C a log -1 --format=%ct)
+          export SOURCE_DATE_EPOCH
+          for dir in a b; do
+            (cd "$dir" && rustup toolchain install && \
+              RUSTFLAGS="--remap-path-prefix=$GITHUB_WORKSPACE/$dir=/build --remap-path-prefix=$HOME/.cargo=/cargo" \
+              cargo build --release --locked -p everydesk-agentd -p everydesk-ctl -p everydesk-session-agent)
+          done
+      - name: Comparar SHA-256
+        run: |
+          set -euo pipefail
+          for bin in everydesk-agentd everydeskctl everydesk-session-agent; do
+            sha256sum "a/target/release/$bin" "b/target/release/$bin"
+            [ "$(sha256sum < "a/target/release/$bin")" = "$(sha256sum < "b/target/release/$bin")" ] || {
+              echo "::error::$bin difere entre os dois builds"; exit 1; }
+          done
+
+  netbench:
+    name: Bancada de rede (T-310, loopback)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain de rust-toolchain.toml
+        run: rustup toolchain install
+      # Servidor de marcadores em workspace à parte: usa a família antiga do ironrdp-server publicado.
+      - name: Compilar o servidor de marcadores
+        run: cargo build --manifest-path lab/Cargo.toml --release --locked --bin ed-netbench-server
+      # O teste em namespace de usuário fica ignorado: o Ubuntu 24.04 restringe userns sem root.
+      - name: Testes da bancada
+        env:
+          NETBENCH_SERVER: ${{ github.workspace }}/lab/target/release/ed-netbench-server
+        run: cargo test --manifest-path lab/netbench/Cargo.toml --release --locked
