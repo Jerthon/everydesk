@@ -4,7 +4,7 @@ description = "Servidor RDP de teste (IronRDP) para os testes de loopback dos mo
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.98"
-license = "MIT"
+license = "Apache-2.0"
 publish = false
 
 # Workspace próprio: o ironrdp-server publicado (0.13) ainda usa a família antiga do IronRDP, que

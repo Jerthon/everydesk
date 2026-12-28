@@ -4,13 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; style-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
-<title>EveryDesk: a sua sessão do Linux, no celular ou em outro computador</title>
-<meta name="description" content="Acesse do celular ou de outro computador a sessão que já está aberta no seu Linux. Pela rede local ou VPN, sem conta e com código aberto.">
+<title>EveryDesk: acesse seus aparelhos com segurança</title>
+<meta name="description" content="Acesse Linux, Windows e servidores pelo celular ou por outro computador. Conexão criptografada e direta, sem conta e com código aberto.">
 <meta name="theme-color" content="#1753ca">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
-<meta property="og:title" content="EveryDesk: a sua sessão do Linux, onde você estiver">
-<meta property="og:description" content="Acesse do celular ou de outro computador a sessão que já está aberta no seu Linux.">
+<meta property="og:title" content="EveryDesk: acesse seus aparelhos com segurança">
+<meta property="og:description" content="Linux, Windows e servidores, pelo celular ou por outro computador. Conexão criptografada e direta.">
 <meta property="og:url" content="{{site}}">
 <meta property="og:image" content="{{site}}static/capa.png">
 <link rel="canonical" href="{{site}}">
@@ -21,30 +21,157 @@
 <body>
 <a class="skip" href="#baixar">Ir para os downloads</a>
 
+<svg class="defs" width="0" height="0" aria-hidden="true">
+    <symbol id="sessao" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
+      <rect width="640" height="360" fill="#8cc4f1"/>
+      <path d="M0 250C150 180 260 330 420 250S600 190 640 210V360H0Z" fill="#5da4e6"/>
+      <path d="M0 310C180 250 330 370 640 290V360H0Z" fill="#3b83d8"/>
+      <rect x="70" y="34" width="430" height="262" rx="7" fill="#fff"/>
+      <path d="M77 34h416a7 7 0 0 1 7 7v23H70V41a7 7 0 0 1 7-7Z" fill="#dfe8f3"/>
+      <text x="86" y="54" class="t">Orçamento 2027.ods</text>
+      <circle cx="482" cy="49" r="5" fill="#8fa3bb"/><circle cx="465" cy="49" r="5" fill="#b9c7d8"/>
+      <g class="t">
+        <text x="86" y="92">Categoria</text><text x="250" y="92">Previsto</text><text x="350" y="92">Gasto</text>
+        <text x="86" y="126">Aluguel</text><text x="250" y="126">24.000</text><text x="350" y="126">24.000</text>
+        <text x="86" y="156">Equipamentos</text><text x="250" y="156">18.500</text><text x="350" y="156">9.720</text>
+        <text x="86" y="186">Internet</text><text x="250" y="186">3.600</text><text x="350" y="186">3.480</text>
+        <text x="86" y="216">Viagens</text><text x="250" y="216">12.000</text><text x="350" y="216">4.150</text>
+        <text x="86" y="246">Treinamento</text><text x="250" y="246">6.000</text><text x="350" y="246">2.900</text>
+      </g>
+      <path d="M70 102.500h430M70 136.500h430M70 166.500h430M70 196.500h430M70 226.500h430M70 256.500h430M238.500 72v224M338.500 72v224M430.500 72v224" stroke="#d5dfea" fill="none"/>
+      <rect x="338.500" y="196.500" width="92" height="30" fill="none" stroke="#1753ca" stroke-width="2.500"/>
+      <g class="rdp">
+        <rect x="352" y="128" width="236" height="150" rx="7" fill="#051027"/>
+        <text x="368" y="158" class="m">~/projetos $ make</text>
+        <text x="368" y="182" class="m">compilando 42 de 57</text>
+        <rect x="368" y="198" width="204" height="8" rx="4" fill="#24406f"/>
+        <rect x="368" y="198" width="150" height="8" rx="4" fill="#2bb9f2"/>
+      </g>
+      <rect y="330" width="640" height="30" fill="#eef4fb"/>
+      <rect x="10" y="336" width="18" height="18" rx="4" fill="#1753ca"/>
+      <rect x="38" y="336" width="18" height="18" rx="4" fill="#2f9e6e"/>
+      <rect x="66" y="336" width="18" height="18" rx="4" fill="#051027"/>
+      <text x="590" y="350" class="t">14:20</text>
+      <path d="M402 204l0 25 6-5.500 4.500 10 4.500-2-4.500-9.500 8-.500Z" fill="#051027" stroke="#fff" stroke-width="1.500"/>
+    </symbol>
+    <symbol id="windows" viewBox="0 0 320 180" preserveAspectRatio="xMidYMid slice">
+      <rect width="320" height="180" fill="#cfe3f8"/>
+      <circle cx="236" cy="66" r="92" fill="#a9cdf2"/><circle cx="262" cy="84" r="58" fill="#7fb4ea"/>
+      <rect x="30" y="16" width="216" height="136" rx="5" fill="#fff"/>
+      <path d="M35 16h206a5 5 0 0 1 5 5v13H30V21a5 5 0 0 1 5-5Z" fill="#dfe8f3"/>
+      <text x="40" y="30" class="s">Relatório de dezembro.docx</text>
+      <rect x="48" y="48" width="110" height="9" rx="2" fill="#051027"/>
+      <path d="M48 70.500h180M48 80.500h180M48 90.500h148M48 106.500h180M48 116.500h180M48 126.500h96" stroke="#b9c7d8" stroke-width="3"/>
+      <rect y="162" width="320" height="18" fill="#eef4fb"/>
+      <rect x="122" y="165" width="12" height="12" rx="3" fill="#1753ca"/><rect x="140" y="165" width="12" height="12" rx="3" fill="#43536e"/><rect x="158" y="165" width="12" height="12" rx="3" fill="#2bb9f2"/><rect x="176" y="165" width="12" height="12" rx="3" fill="#2f9e6e"/>
+    </symbol>
+</svg>
+
 <div class="field">
   <header class="bar wrap">
     <a class="brand" href="#topo"><img src="static/marca.png" alt="" width="44" height="44">EveryDesk</a>
     <nav aria-label="Seções">
+      <a href="#seguranca">Segurança</a>
       <a href="#baixar">Baixar</a>
       <a href="#como-usar">Como usar</a>
-      <a href="#seguranca">Segurança</a>
       <a href="{{repo}}">Código no GitHub</a>
     </nav>
   </header>
 
   <main id="topo" class="hero wrap">
+    <h1><span>Acesse qualquer aparelho seu,</span> <span>com segurança.</span></h1>
     <div class="pitch">
-      <h1><span>Sua sessão continua aberta.</span> <span>Entre nela pelo celular.</span></h1>
-      <p>O EveryDesk mostra no celular ou em outro computador os mesmos programas e documentos que você deixou abertos no Linux. A conexão vai direto de um aparelho ao outro, pela rede local ou pela sua VPN.</p>
+      <p>Linux, Windows ou servidor: do celular ou de outro computador, o EveryDesk abre a tela, o terminal e os arquivos. A conexão é criptografada e vai direto de um ao outro.</p>
       <p class="actions">
         <a class="button" href="#baixar">Baixar o EveryDesk{{#release}} {{version}}{{/release}}</a>
         <span>Grátis, com código aberto</span>
       </p>
     </div>
+    <svg class="lineup" viewBox="0 0 1180 340" preserveAspectRatio="xMinYMax slice" role="img" aria-label="Um celular ligado por um cabo protegido a um notebook Linux, um computador Windows e um servidor">
+      <g class="cable">
+        <path d="M170 196C262 196 206 40 318 40H1040C1088 40 1100 74 1100 150" pathLength="1"/>
+        <path class="late" d="M396 40C452 40 465 66 465 116" pathLength="1"/>
+        <path class="later" d="M772 40C828 40 840 62 840 100" pathLength="1"/>
+      </g>
+      <g>
+        <circle cx="318" cy="40" r="29" fill="#fff"/>
+        <path d="M309 37v-7a9 9 0 0 1 18 0v7" fill="none" stroke="#1753ca" stroke-width="4.500"/>
+        <rect x="303" y="36" width="30" height="21" rx="4" fill="#1753ca"/>
+      </g>
+      <g>
+        <rect x="14" y="26" width="164" height="314" rx="22" fill="#051027"/>
+        <rect x="23" y="35" width="146" height="296" rx="14" fill="#fff"/>
+        <path d="M37 35h118a14 14 0 0 1 14 14v37H23V49a14 14 0 0 1 14-14Z" fill="#edf4fb"/>
+        <text x="36" y="71" class="h">Acessar</text>
+        <g class="s">
+          <rect x="36" y="104" width="30" height="21" rx="3" fill="#1753ca"/><rect x="32" y="128" width="38" height="4" rx="2" fill="#1753ca"/>
+          <text x="80" y="115" class="n">Notebook</text><text x="80" y="130">Linux</text>
+          <path d="M36 148.500h120M36 208.500h120" stroke="#cfdcea"/>
+          <rect x="34" y="164" width="34" height="22" rx="3" fill="#1753ca"/><rect x="44" y="189" width="14" height="4" rx="2" fill="#1753ca"/>
+          <text x="80" y="175" class="n">Escritório</text><text x="80" y="190">Windows</text>
+          <rect x="40" y="222" width="22" height="32" rx="3" fill="#1753ca"/><path d="M45 230.500h12M45 236.500h12" stroke="#fff" stroke-width="2"/>
+          <text x="80" y="235" class="n">Arquivos</text><text x="80" y="250">Servidor</text>
+        </g>
+        <rect x="36" y="284" width="120" height="30" rx="8" fill="#1753ca"/>
+        <text x="96" y="303" class="w">Nova conexão</text>
+      </g>
+      <g>
+        <rect x="292" y="112" width="346" height="212" rx="12" fill="#051027"/>
+        <svg x="301" y="121" width="328" height="190"><use href="#sessao"/></svg>
+        <path d="M258 322h414v6a12 12 0 0 1-12 12H270a12 12 0 0 1-12-12Z" fill="#051027"/>
+        <rect x="430" y="322" width="70" height="6" rx="3" fill="#43536e"/>
+      </g>
+      <g>
+        <path d="M822 280h36v52h42v8H780v-8h42Z" fill="#051027"/>
+        <rect x="694" y="96" width="292" height="190" rx="10" fill="#051027"/>
+        <svg x="702" y="104" width="276" height="174" preserveAspectRatio="none"><use href="#windows"/></svg>
+      </g>
+      <g>
+        <rect x="1030" y="144" width="140" height="196" rx="10" fill="#051027"/>
+        <g fill="#24406f"><rect x="1042" y="156" width="116" height="34" rx="4"/><rect x="1042" y="198" width="116" height="34" rx="4"/></g>
+        <g fill="#2bb9f2"><circle cx="1144" cy="173" r="4"/><circle cx="1144" cy="215" r="4"/></g>
+        <path d="M1052 173.500h54M1052 215.500h54" stroke="#4d74b8" stroke-width="4" stroke-dasharray="4 4"/>
+        <text x="1042" y="262" class="m c">$ uptime</text><text x="1042" y="282" class="m c">ligado há</text><text x="1042" y="302" class="m c">212 dias</text>
+        <rect x="1110" y="293" width="7" height="12" fill="#2bb9f2"/>
+      </g>
+    </svg>
+  </main>
+</div>
 
+<section class="wrap">
+  <h2>O que você acessa</h2>
+  <p class="lead">Do celular Android ou de um computador com Fedora, Ubuntu ou KDE Neon. Fora da rede local, use a sua VPN ou o RD Gateway da empresa.</p>
+  <div class="targets">
+    <div>
+      <h3>Linux com KDE Plasma</h3>
+      <p>Você entra na sua sessão, com os programas e documentos que estavam abertos.</p>
+      <p><b>Nele:</b> instale o EveryDesk.</p>
+    </div>
+    <div>
+      <h3>Windows 10 e 11 Pro</h3>
+      <p>A área de trabalho inteira, com a sua conta do Windows.</p>
+      <p><b>Nele:</b> só ligue a Área de Trabalho Remota nas Configurações.</p>
+    </div>
+    <div>
+      <h3>Servidores e o que mais tiver SSH</h3>
+      <p>Terminal e troca de arquivos por SFTP com servidor, NAS ou roteador, por senha ou chave.</p>
+      <p><b>Nele:</b> nada, basta o SSH ligado.</p>
+    </div>
+  </div>
+</section>
+
+<section id="seguranca" class="field guard">
+  <div class="wrap">
+    <h2>Só entra quem você deixa</h2>
+    <dl>
+      <div><dt>Ninguém no meio</dt><dd>Não há conta para criar nem servidor nosso por onde a sua tela passe. O app não envia estatísticas de uso.</dd></div>
+      <div><dt>Identidade conferida</dt><dd>Na primeira conexão, você confere a impressão digital do aparelho. Se ela mudar depois, o app recusa a conexão.</dd></div>
+      <div><dt>Porta fechada até você liberar</dt><dd>O computador com EveryDesk só aceita conexão das redes que você escolher.</dd></div>
+      <div><dt>Senha no cofre do sistema</dt><dd>O app só guarda a senha se você deixar. No Android, a chave desse cofre não sai do celular.</dd></div>
+    </dl>
     <div class="scene">
       <fieldset class="modes">
-        <legend>O que aparece no monitor do escritório</legend>
+        <legend>O que aparece no monitor enquanto você acessa o seu Linux</legend>
         <input type="radio" name="modo" id="privado" checked>
         <label for="privado">Sessão privada</label>
         <input type="radio" name="modo" id="compartilhada">
@@ -52,41 +179,6 @@
       </fieldset>
 
       <div class="desk" aria-hidden="true">
-        <svg class="defs" width="0" height="0">
-          <symbol id="sessao" viewBox="0 0 640 360" preserveAspectRatio="xMidYMid slice">
-            <rect width="640" height="360" fill="#8cc4f1"/>
-            <path d="M0 250C150 180 260 330 420 250S600 190 640 210V360H0Z" fill="#5da4e6"/>
-            <path d="M0 310C180 250 330 370 640 290V360H0Z" fill="#3b83d8"/>
-            <rect x="70" y="34" width="430" height="262" rx="7" fill="#fff"/>
-            <path d="M77 34h416a7 7 0 0 1 7 7v23H70V41a7 7 0 0 1 7-7Z" fill="#dfe8f3"/>
-            <text x="86" y="54" class="t">Orçamento 2027.ods</text>
-            <circle cx="482" cy="49" r="5" fill="#8fa3bb"/><circle cx="465" cy="49" r="5" fill="#b9c7d8"/>
-            <g class="t">
-              <text x="86" y="92">Categoria</text><text x="250" y="92">Previsto</text><text x="350" y="92">Gasto</text>
-              <text x="86" y="126">Aluguel</text><text x="250" y="126">24.000</text><text x="350" y="126">24.000</text>
-              <text x="86" y="156">Equipamentos</text><text x="250" y="156">18.500</text><text x="350" y="156">9.720</text>
-              <text x="86" y="186">Internet</text><text x="250" y="186">3.600</text><text x="350" y="186">3.480</text>
-              <text x="86" y="216">Viagens</text><text x="250" y="216">12.000</text><text x="350" y="216">4.150</text>
-              <text x="86" y="246">Treinamento</text><text x="250" y="246">6.000</text><text x="350" y="246">2.900</text>
-            </g>
-            <path d="M70 102.500h430M70 136.500h430M70 166.500h430M70 196.500h430M70 226.500h430M70 256.500h430M238.500 72v224M338.500 72v224M430.500 72v224" stroke="#d5dfea" fill="none"/>
-            <rect x="338.500" y="196.500" width="92" height="30" fill="none" stroke="#1753ca" stroke-width="2.500"/>
-            <g class="rdp">
-              <rect x="352" y="128" width="236" height="150" rx="7" fill="#051027"/>
-              <text x="368" y="158" class="m">~/projetos $ make</text>
-              <text x="368" y="182" class="m">compilando 42 de 57</text>
-              <rect x="368" y="198" width="204" height="8" rx="4" fill="#24406f"/>
-              <rect x="368" y="198" width="150" height="8" rx="4" fill="#2bb9f2"/>
-            </g>
-            <rect y="330" width="640" height="30" fill="#eef4fb"/>
-            <rect x="10" y="336" width="18" height="18" rx="4" fill="#1753ca"/>
-            <rect x="38" y="336" width="18" height="18" rx="4" fill="#2f9e6e"/>
-            <rect x="66" y="336" width="18" height="18" rx="4" fill="#051027"/>
-            <text x="590" y="350" class="t">14:20</text>
-            <path d="M402 204l0 25 6-5.500 4.500 10 4.500-2-4.500-9.500 8-.500Z" fill="#051027" stroke="#fff" stroke-width="1.500"/>
-          </symbol>
-        </svg>
-
         <svg class="link" viewBox="0 0 700 420">
           <path d="M470 150C560 40 760 20 660 260" pathLength="1"/>
         </svg>
@@ -106,11 +198,11 @@
         <div class="phone"><svg><use href="#sessao"/></svg></div>
       </div>
 
-      <p class="caption for-private"><b>Privada:</b> quem passa pela sua mesa vê só a tela de login. Teclado e mouse de lá não mexem na sessão.</p>
+      <p class="caption for-private"><b>Privada:</b> quem passa pela sua mesa vê só a tela de login. Ao desconectar, a sessão fica bloqueada.</p>
       <p class="caption for-shared"><b>Compartilhada:</b> o monitor acompanha tudo o que você faz de longe. Serve para ajudar alguém ou apresentar algo.</p>
     </div>
-  </main>
-</div>
+  </div>
+</section>
 
 <section id="baixar" class="wrap">
   <h2>Baixar</h2>
@@ -207,19 +299,9 @@
   </div>
 </section>
 
-<section id="seguranca" class="wrap split">
-  <h2>Feito para ficar ligado sem preocupar</h2>
-  <dl>
-    <div><dt>Ninguém no meio</dt><dd>Não há conta para criar nem servidor nosso por onde a sua tela passe. O app não envia estatísticas de uso.</dd></div>
-    <div><dt>Porta fechada até você liberar</dt><dd>O computador só aceita conexão das redes que você escolher. Com o firewalld, quem está fora delas nem chega à porta.</dd></div>
-    <div><dt>Certificado conferido</dt><dd>O app guarda o certificado de cada computador e recusa a conexão se ele mudar sem aviso.</dd></div>
-    <div><dt>Quem está na mesa tem prioridade</dt><dd>Entrar com a sua conta no próprio computador encerra o acesso remoto. Ao desconectar, a sessão fica bloqueada.</dd></div>
-  </dl>
-</section>
-
 <footer class="field">
   <div class="wrap">
-    <p>EveryDesk é software livre, sob a <a href="{{repo}}/blob/main/LICENSE">licença MIT</a>.</p>
+    <p>EveryDesk é software livre, sob a <a href="{{repo}}/blob/main/LICENSE">licença Apache 2.0</a>.</p>
     <p><a href="{{repo}}">Código</a> <a href="{{releases}}">Todas as versões</a> <a href="{{repo}}/issues">Relatar um problema</a></p>
   </div>
 </footer>

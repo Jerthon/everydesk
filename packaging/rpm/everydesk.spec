@@ -25,7 +25,7 @@ Name:           everydesk
 Version:        1.0.0
 Release:        1%{?dist}
 Summary:        Acesso remoto RDP: acessar outros computadores e deixar este ser acessado
-License:        MIT
+License:        Apache-2.0
 URL:            https://github.com/Jerthon/everydesk
 Source0:        %{name}-%{version}.tar.gz
 Source1:        %{name}-%{version}-vendor.tar.gz
@@ -332,7 +332,7 @@ fi
 %systemd_postun_with_restart everydesk-cp.service
 
 %files
-%license LICENSE
+%license LICENSE NOTICE
 %dir %{_libexecdir}/everydesk
 %{_libexecdir}/everydesk/everydesk-agentd
 %{_libexecdir}/everydesk/everydesk-session-agent
@@ -381,14 +381,14 @@ fi
 %endif
 
 %files lan
-%license LICENSE
+%license LICENSE NOTICE
 %{_libexecdir}/everydesk/everydesk-lan
 %{_unitdir}/everydesk-lan.service
 %{_sysusersdir}/everydesk-lan.conf
 %{_datadir}/everydesk/examples/lan.toml.example
 
 %files cp
-%license LICENSE
+%license LICENSE NOTICE
 %{_bindir}/everydesk-cp
 %{_unitdir}/everydesk-cp.service
 %{_sysusersdir}/everydesk-cp.conf

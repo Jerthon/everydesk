@@ -4,7 +4,7 @@ description = "Codificador H.264 do servidor próprio: a libopenh264 do sistema,
 version = "1.0.0"
 edition = "2024"
 rust-version = "1.98"
-license = "MIT"
+license = "Apache-2.0"
 publish = false
 
 [dependencies]

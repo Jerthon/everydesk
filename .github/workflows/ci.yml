@@ -35,28 +35,43 @@ jobs:
   clippy:
     name: Clippy
     runs-on: ubuntu-24.04
+    # O motor padrão do cliente exige o FreeRDP 3.33 ou 3.34; o Ubuntu 24.04 do runner só tem o 3.5.
+    container:
+      image: registry.fedoraproject.org/fedora:44
     steps:
+      - name: Dependências do sistema
+        run: >-
+          dnf -y install --setopt=install_weak_deps=False git gcc gcc-c++ clang clang-devel
+          pkgconf-pkg-config freerdp-devel dbus-devel sqlite-devel rustup
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Dependências nativas (keyring → libdbus-sys, sqlx → sqlite)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev libsqlite3-dev
       - name: Toolchain de rust-toolchain.toml
-        run: rustup toolchain install
+        run: |
+          rustup-init -y --no-modify-path --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo clippy --workspace --all-targets --locked -- -D warnings
 
   test:
     name: Testes do workspace
     runs-on: ubuntu-24.04
+    container:
+      image: registry.fedoraproject.org/fedora:44
     steps:
+      - name: Dependências do sistema
+        run: >-
+          dnf -y install --setopt=install_weak_deps=False git gcc gcc-c++ clang clang-devel
+          pkgconf-pkg-config freerdp-devel dbus-devel sqlite-devel dbus-daemon rustup
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Dependências nativas (keyring → libdbus-sys, sqlx → sqlite)
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends pkg-config libdbus-1-dev libsqlite3-dev
       - name: Toolchain de rust-toolchain.toml
-        run: rustup toolchain install
+        run: |
+          rustup-init -y --no-modify-path --default-toolchain none
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+          "$HOME/.cargo/bin/rustup" toolchain install
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test --workspace --locked
 
@@ -202,7 +217,8 @@ jobs:
       - name: Dependências do sistema
         run: >-
           dnf -y install --setopt=install_weak_deps=False --enablerepo=fedora-cisco-openh264 git gcc clang
-          clang-devel pkgconf-pkg-config pipewire-devel freerdp-devel dbus-daemon rustup openh264
+          clang-devel pkgconf-pkg-config pipewire-devel freerdp-devel dbus-daemon
+          libxkbcommon xkeyboard-config rustup openh264
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
@@ -217,7 +233,8 @@ jobs:
       - name: Formatação, clippy (com e sem a captura) e testes
         working-directory: crates/everydesk-rdpd
         run: |
-          cargo fmt --all --check
+          # Com --all, o fmt entraria nas cópias de third_party/, que seguem o formato da origem.
+          cargo fmt -p everydesk-rdpd -p everydesk-h264 --check
           cargo clippy --workspace --all-targets --locked -- -D warnings
           cargo clippy --workspace --all-targets --locked --no-default-features -- -D warnings
           cargo test --workspace --locked

@@ -54,7 +54,7 @@ exceptions = [
 confidence-threshold = 0.9
 
 [licenses.private]
-# Crates do workspace têm `publish = false` e a licença do próprio projeto (MIT).
+# Crates do workspace têm `publish = false` e a licença do próprio projeto (Apache-2.0).
 ignore = true
 
 [bans]

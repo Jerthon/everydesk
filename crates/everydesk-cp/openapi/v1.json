@@ -4,8 +4,8 @@
     "title": "EveryDesk Control Plane",
     "description": "API REST v1 do Control Plane self-hosted. Usuários usam bearer OIDC; dispositivos assinam cada requisição com Ed25519 nos cabeçalhos X-EveryDesk-Device, X-EveryDesk-Timestamp, X-EveryDesk-Nonce e X-EveryDesk-Signature, sobre \"EDv1\\n{METHOD}\\n{path_and_query}\\n{timestamp}\\n{nonce}\\n{sha256_hex(body)}\".",
     "license": {
-      "name": "MIT",
-      "identifier": "MIT"
+      "name": "Apache-2.0",
+      "identifier": "Apache-2.0"
     },
     "version": "1"
   },

@@ -1347,7 +1347,7 @@ async fn kerberos_ticket_is_checked_only_for_the_domain_owner_with_the_keytab() 
     let principals = vec![format!("TERMSRV/{HOST}@{REALM} (kvno 2, etype 18)")];
     // Quem roda o teste passa a ser conta de domínio: fora do passwd.
     let local = std::fs::read(&world.state.passwd).unwrap();
-    std::fs::write(&world.state.passwd, "root:x:0:0::/root:/bin/sh\n").unwrap();
+    std::fs::write(&world.state.passwd, "outra:x:4242:4242::/:/bin/sh\n").unwrap();
 
     // Sem a keytab, o servidor próprio não aceita a conta de domínio, e diz o que falta.
     let spec = everydesk_endpoint(uid, true)
