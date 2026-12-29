@@ -277,7 +277,6 @@ fn harness_with(
     let effects = Arc::new(FakeEffects::default());
     let mut cfg = BrokerConfig::new(dir.path());
     cfg.grace = Duration::from_millis(0);
-    cfg.stale_after = Duration::from_millis(200);
     let (broker, _handle, rx) = Broker::new(
         cfg,
         effects.clone(),
@@ -295,6 +294,9 @@ fn harness_with(
 }
 
 const T: &str = "tcp:3389:10.0.0.5:5000";
+
+/// Só para os testes de vencimento: nos demais, um disco lento venceria as observações no meio do teste.
+const SHORT_STALE: Duration = Duration::from_millis(200);
 
 impl Harness {
     async fn tick(&mut self) {
@@ -471,6 +473,7 @@ async fn target_back_on_console_unlocked_is_a_violation() {
 async fn stale_audio_report_fails_closed() {
     let mut h = harness(CapabilityStatus::Supported);
     h.reach_private_active().await;
+    h.broker.cfg.stale_after = SHORT_STALE;
     tokio::time::sleep(Duration::from_millis(250)).await;
     h.tick().await;
     tokio::time::sleep(Duration::from_millis(250)).await;
@@ -1269,6 +1272,7 @@ async fn reconnect_share_survives_the_backend_restart_and_resumes_with_the_owner
     // Sessão de volta na console por consentimento: sem stream nem transporte, nada de fail-closed.
     h.observer.set_session(true, false);
     h.observer.set_seat("2", "user");
+    h.broker.cfg.stale_after = SHORT_STALE;
     h.tick().await;
     tokio::time::sleep(Duration::from_millis(250)).await;
     h.tick().await;
