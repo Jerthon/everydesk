@@ -89,7 +89,7 @@ x509-cert = { version = "0.2", default-features = false, features = ["std"] }
 # A libxkbcommon do KWin, aberta em tempo de execução, acha a tecla e o nível de cada caractere (T-258).
 xkbcommon-dl = { version = "0.4", optional = true }
 # Conferência do NLA pelo agentd (org.everydesk.Agent1), a mesma versão do workspace principal.
-zbus = { version = "6.9", default-features = false, features = ["tokio", "proxy"] }
+zbus = { version = "6.10", default-features = false, features = ["tokio", "proxy"] }
 zeroize = "1"
 # MJPEG da câmera do cliente (T-243): Rust puro, com teto de tamanho antes de alocar e saída em YCbCr,
 # sem passar por RGB.
