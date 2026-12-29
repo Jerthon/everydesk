@@ -30,6 +30,11 @@ zeroize = "1.8"
 [dev-dependencies]
 tempfile = "3"
 
+# O motor usa as cópias do RD Gateway (T-247), e o `[patch]` do workspace principal não chega aqui.
+[patch.crates-io]
+ironrdp-mstsgu = { path = "../../third_party/ironrdp-mstsgu" }
+ironrdp-tls = { path = "../../third_party/ironrdp-tls" }
+
 [lints.rust]
 unsafe_code = "deny"
 missing_debug_implementations = "warn"

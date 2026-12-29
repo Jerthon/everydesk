@@ -109,15 +109,10 @@ fuzz_target!(|input: Input| {
         (screen.width.get(), screen.height.get()),
         (input.size.width, input.size.height)
     );
-    // O codificador H.264 recusa o quadro sem isto, e o RemoteFX lê a tela inteira.
+    // Os codificadores leem até o último pixel; a sobra da última linha não vem, como no `sub` do IronRDP.
     let stride = screen.stride.get();
     assert!(stride >= width * 4, "stride {stride} < {}", width * 4);
-    assert!(
-        screen.data.len() >= stride * height,
-        "{} < {}",
-        screen.data.len(),
-        stride * height
-    );
+    assert_eq!(screen.data.len(), stride * (height - 1) + width * 4);
     let expected = model(input.size, &input.bitmaps);
     for y in 0..height {
         for x in 0..width {

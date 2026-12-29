@@ -88,7 +88,7 @@ jobs:
       - name: Dependências de build
         run: >-
           sudo apt-get update && sudo apt-get install -y --no-install-recommends
-          clang lld cmake ninja-build pkg-config git libssl-dev zlib1g-dev libkrb5-dev libcjson-dev
+          clang libclang-rt-18-dev lld cmake ninja-build pkg-config git libssl-dev zlib1g-dev libkrb5-dev libcjson-dev
           libicu-dev libusb-1.0-0-dev
       # Clone por commit em vez de action de terceiros: o código do FreeRDP só é compilado e
       # executado dentro deste job, sem credenciais.
@@ -97,15 +97,21 @@ jobs:
           git init freerdp
           git -C freerdp fetch --depth 1 https://github.com/FreeRDP/FreeRDP.git "$FREERDP_COMMIT"
           git -C freerdp checkout --detach FETCH_HEAD
+      # BUILD_SHARED_LIBS=NO, e não OFF: o FreeRDP compara com o texto "OFF" para ligar o C++ com -static,
+      # que o AddressSanitizer não aceita. As bibliotecas dele seguem estáticas.
       - name: Configurar com o preset do oss-fuzz, sanitizer de endereço e libFuzzer
         run: >-
           CC=clang CXX=clang++ cmake -S freerdp -B build -G Ninja
           -C freerdp/ci/cmake-preloads/config-oss-fuzz.cmake
-          -DOSS_FUZZ=OFF -DBUILD_FUZZERS=ON -DCMAKE_BUILD_TYPE=RelWithDebInfo
+          -DOSS_FUZZ=OFF -DBUILD_FUZZERS=ON -DBUILD_SHARED_LIBS=NO -DCMAKE_BUILD_TYPE=RelWithDebInfo
           -DCMAKE_C_FLAGS="-Wno-pre-c23-compat -fsanitize=address -fno-omit-frame-pointer"
           -DCMAKE_EXE_LINKER_FLAGS="-fsanitize=address"
       - run: cmake --build build --target fuzzers
       - name: Rodar cada harness
+        env:
+          # Cada entrada recusada vira linha de log no FreeRDP: em 100 s por alvo, seriam gigabytes. O tail
+          # cobre os alvos que ligam o log sozinhos; o relatório de falha fica no fim.
+          WLOG_LEVEL: "OFF"
         run: |
           set -euo pipefail
           # Valor vem de disparo manual: expansão aritmética com texto arbitrário executaria comandos.
@@ -116,7 +122,8 @@ jobs:
           for fuzzer in $(find build -type f -perm -u+x -name 'TestFuzz*' | sort); do
             name=$(basename "$fuzzer")
             echo "::group::$name"
-            "$fuzzer" -max_total_time="$per" -rss_limit_mb=4096 -artifact_prefix="crashes/$name-" || status=1
+            "$fuzzer" -max_total_time="$per" -rss_limit_mb=4096 -artifact_prefix="crashes/$name-" 2>&1 |
+              tail -n 200 || status=1
             echo "::endgroup::"
           done
           exit "$status"

@@ -33,7 +33,7 @@ fn parse_addr(hex: &str) -> Option<SocketAddr> {
         32 => {
             let mut bytes = [0u8; 16];
             for (i, chunk) in bytes.chunks_mut(4).enumerate() {
-                let word = u32::from_str_radix(&ip_hex[i * 8..i * 8 + 8], 16).ok()?;
+                let word = u32::from_str_radix(ip_hex.get(i * 8..i * 8 + 8)?, 16).ok()?;
                 chunk.copy_from_slice(&word.to_le_bytes());
             }
             IpAddr::V6(Ipv6Addr::from(bytes))
@@ -167,6 +167,16 @@ mod tests {
         let entries = parse_proc_net_tcp(TCP6);
         assert_eq!(entries[0].local, "[::1]:3389".parse().unwrap());
         assert_eq!(entries[0].state, TcpState::Listen);
+    }
+
+    #[test]
+    fn address_with_multibyte_text_is_skipped() {
+        // 32 bytes, com o "é" na divisa entre duas palavras: achado do fuzzing.
+        let line = format!(
+            "cab\n 0: 0000000é{0}:0D3D 0:0 0A 0 0 0 0 0 1",
+            "0".repeat(23)
+        );
+        assert!(parse_proc_net_tcp(&line).is_empty());
     }
 
     #[test]
